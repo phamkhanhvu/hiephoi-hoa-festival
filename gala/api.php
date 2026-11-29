@@ -1,5 +1,5 @@
 <?php
-// Đăng ký dự Gala "Vũ Điệu Sắc Hoa" 18/12/2026: công khai gửi đăng ký; admin xem và xuất CSV.
+// Đăng ký dự Gala "Vũ Điệu Sắc Hoa" 19/12/2026: công khai gửi đăng ký; admin xem và xuất CSV.
 declare(strict_types=1);
 $base = rtrim(str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/'))), '/') . '/';
 session_name('ttnb_sess');
