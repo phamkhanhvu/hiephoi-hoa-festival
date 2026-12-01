@@ -17,6 +17,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&subset=vietnamese,latin&display=swap">
 <style>
+.frames{display:flex;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.frames button{all:unset;cursor:pointer;width:76px;text-align:center;font-size:12px;border:2px solid transparent;border-radius:12px;padding:4px;background:#f4f4f4}
+.frames button img{width:100%;display:block;border-radius:50%}
+.frames button[aria-pressed=true]{border-color:#7b3fa0;background:#efe3f7}
+</style>
+<style>
   :root { --green: #2E9D47; --green-dark: #1E7A35; --gold: #C99A1E; --ink: #242A26; --muted: #666B68; --line: #DCD7E6; --mist: #F8F6FB; }
   * { box-sizing: border-box; }
   body {
@@ -102,6 +108,10 @@
     </div>
 
     <div class="panel">
+      <div class="step">
+        <b>Choose a frame</b>
+        <div class="frames" id="frames"><button type="button" data-f="frames/khung-festival-2026.png?v=4" aria-pressed="true"><img src="frames/th-khung-festival-2026.png" alt="" loading="lazy">Classic</button><button type="button" data-f="frames/khung-hoa-cam-tu-cau.png?v=4" aria-pressed="false"><img src="frames/th-khung-hoa-cam-tu-cau.png" alt="" loading="lazy">Hydrangea</button><button type="button" data-f="frames/khung-hoa-hong.png?v=4" aria-pressed="false"><img src="frames/th-khung-hoa-hong.png" alt="" loading="lazy">Rose</button></div>
+      </div>
       <div class="step">
         <b>1. Choose photo</b>
         <p>Use a portrait or a clear photo of your face, in JPG or PNG format.</p>
@@ -189,6 +199,10 @@
   let frameReady = false;
   frameImg.onload = () => { frameReady = true; render(); };
   frameImg.src = 'frames/khung-festival-2026.png?v=3';
+  document.querySelectorAll('#frames button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#frames button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    frameReady = false; frameImg.src = b.dataset.f;
+  }));
 
   function drawFrame() {
     if (frameReady) ctx.drawImage(frameImg, 0, 0, SIZE, SIZE);
