@@ -15,7 +15,7 @@ $dataDir = __DIR__ . '/data';
 $file = $dataDir . '/registrations.json';
 $rateFile = $dataDir . '/rate.json';
 $GROUPS = ['Chủ shop hoa', 'Vựa hoa', 'Florist', 'Nhà vườn / trang trại', 'Công ty / doanh nghiệp ngành hoa', 'Hội viên Hiệp hội', 'Người yêu hoa / du khách', 'Khác'];
-$PROGS = ['Đêm gala "Vũ Điệu Sắc Hoa" 18/12', 'Lễ kỷ niệm 20 năm Hiệp hội 18/12', 'Lễ khai mạc Festival 20/12', 'Triển lãm quốc tế hoa Lan Hồ Điệp', 'Triển lãm hoa tươi nghệ thuật quốc tế', 'Tour "Đà Lạt muôn màu sắc hoa"', 'Tour trải nghiệm Festival cùng Vietravel (17–20/12)', 'Phiên chợ Rau Hoa', 'Hội thảo KH&CN ngành hoa 22/12', 'Open Day Apollo / Hoa Chi An / THT', 'Trồng cây Mai Anh Đào 19/12'];
+$PROGS = ['Đêm gala "Vũ Điệu Sắc Hoa" 18/12', 'Lễ kỷ niệm 20 năm Hiệp hội 18/12', 'Lễ khai mạc Festival 20/12', 'Triển lãm quốc tế hoa Lan Hồ Điệp', 'Triển lãm hoa tươi nghệ thuật quốc tế', 'Tour "Đà Lạt muôn màu sắc hoa"', 'Tour trải nghiệm Festival cùng Vietravel (17–20/12)', 'Phiên chợ Rau Hoa', 'Hội thảo KH&CN ngành hoa 22/12', 'Open Day Apollo / Hoa Chi An / THT'];
 
 function out(array $a, int $c = 200): void { http_response_code($c); header('Content-Type: application/json; charset=utf-8'); echo json_encode($a, JSON_UNESCAPED_UNICODE); exit; }
 function fail(string $m, int $c = 400): void { out(['ok' => false, 'error' => $m], $c); }
