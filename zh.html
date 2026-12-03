@@ -521,7 +521,7 @@
     <div class="inner">
       <div class="sec-kicker">赞助方案</div>
       <h2 class="sec-title display-green">同行、赞助及参与政策</h2>
-      <p class="pkg-intro">共10个组别，参与并支持第十一届大叻花卉节2026的系列响应活动。第01–09组为同行与赞助形式，第10组为单独报名参加国际嘉宾与赞助商欢迎交流会。</p>
+      <p class="pkg-intro">共10个组别，参与并支持第十一届大叻花卉节2026的14项响应活动。第01–09组为同行与赞助形式，第10组为单独报名参加国际嘉宾与赞助商欢迎交流会。</p>
       <div class="packages">
         <article class="pkg c1">
           <div class="pkg-head"><h3>01. 花业人脉对接嘉宾、爱花人士</h3><span class="price">3.000.000 VNĐ</span></div>
@@ -712,22 +712,20 @@
   /* ===== CONFIG: edit data here. Order sets the programme numbering. ===== */
   const CONFIG = {
     events: [
-      { no: 1, type: "parade", title: "开幕之夜花车巡游", desc: "1辆大叻鲜花花车参加开幕之夜巡游，并在VTV1播出。", place: "林园广场", time: "2026年12月20日开幕之夜" },
-      { no: 2, type: "exhibition", title: "观世音寺对面的花卉空间", desc: "1000平方米艺术鲜花景观，展示新花卉品种和新观叶材料（马蹄莲、菊花、玫瑰、洋桔梗、蝴蝶兰、秋海棠等），含11个生产单位花卉空间和11盆参评佳作。", place: "春香湖C区", time: "2026年12月12日–2027年1月3日" },
-      { no: 3, type: "exhibition", title: "林同省国际蝴蝶兰展", desc: "2000平方米，20个蝴蝶兰景观及配套展位；越南、台湾、荷兰、中国企业参展。含开幕、最佳景观/展位评选、出口研讨与B2B对接、赠兰、致谢晚会及优质蝴蝶兰生产企业认证颁发。", place: "大叻学院", time: "2026年12月17日–23日" },
-      { no: 4, type: "exhibition", title: "国际艺术鲜花展", desc: "汇聚12位国际花艺师及越南顶尖花艺大师：作品与花艺服装展演（越南选美佳丽参与）、插花技术工作坊、花卉经营座谈、颁奖晚会及证书颁发。", place: "大叻学院", time: "2026年12月16日–23日" },
-      { no: 5, type: "parade", title: "致敬34省市1000多家花店、花商", desc: "装饰花卉自行车，并让游客在展区骑行体验。预计100多辆自行车，随后赠予大叻各高校和教育厅，由协会会员赞助单位捐赠。", place: "大叻学院", time: "2026年12月17日–23日" },
-      { no: 6, type: "ceremony", title: "协会成立20周年纪念仪式", desc: "纪念并致谢为花卉产业链作出贡献者，并成立覆盖34省市的大叻爱花人士俱乐部；为林同优质蝴蝶兰生产企业颁发证书。", place: "Dalat Palace酒店", time: "2026年12月18日14:00–16:00" },
-      { no: 7, type: "gala", title: "“花色之舞”晚会", desc: "致敬、感恩并连接花农与爱花人士：台湾、荷兰30家大型蝴蝶兰花园，各协会及国际伙伴，1000家花店、花商和企业，林同大型蝴蝶兰农场；10多位国际著名花艺师与选美佳丽带来鲜花时装秀。", place: "Dalat Palace酒店", time: "2026年12月18日18:00–21:00" },
-      { no: 8, type: "tour", title: "“大叻缤纷花色”旅游", desc: "参观代表性高科技花卉农场（Dalat Evergreen、Trường Hoàng、Thanh Hà、THT Orchid、L'amour、Chi An、YSA、Doly Farm、LangBiang Farm）及部分多肉、盆花生产点。", place: "大叻", time: "2026年12月10日–31日（3周）" },
-      { no: 9, type: "market", title: "花卉蔬菜集市", desc: "与贸易投资旅游促进中心合作：20个展位，销售鲜花、观叶植物和农业物资（每个展位1000万越南盾）。", place: "林园广场喷泉", time: "2026年12月24日–2027年1月3日" },
-      { no: 10, type: "seminar", title: "花卉科技研讨会", desc: "与科技厅共同主办：花卉科技应用、新品种及数字化转型。", place: "西贡–大叻酒店", time: "2026年12月22日" },
-      { no: 11, type: "tour", title: "花节体验与花卉产区游", desc: "与Vietravel合作：参加2026花节活动，并参观全国最大的林同鲜花产区。", place: "林同省", time: "4天3夜（2026年12月17日–20日）" },
-      { no: 12, type: "ceremony", title: "种植34棵樱花树迎接花节", desc: "34棵树象征34个省市代表团来到第十一届大叻花卉节。", place: "春香湖畔花卉空间或林园坊", time: "2026年12月19日上午" },
-      { no: 13, type: "seminar", title: "越南–以色列花卉与园艺研讨会", desc: "与以色列大使馆合作：分享以色列智能灌溉与种植技术。", place: "西贡–大叻酒店", time: "2026年11月4日" },
-      { no: 14, type: "openday", title: "Apollo开放日 · 兰花 2026", desc: "会员Apollo有限公司响应活动：参观蝴蝶兰。", place: "Apollo有限公司", time: "2026年12月17、18、19日" },
-      { no: 15, type: "openday", title: "Hoa Chi An开放日 2026", desc: "会员Hoa Chi An有限公司响应活动：参观马蹄莲、百合、红掌、大丽花等新品种。", place: "Hoa Chi An有限公司，Bãi Ruộng 2 – 乐阳", time: "2026年12月17、18、19、20日" },
-      { no: 16, type: "openday", title: "THT开放日 2026", desc: "会员THT农场股份公司响应活动：蝴蝶兰、花卉染色技术及农业AI应用。", place: "THT农场股份公司", time: "2026年12月18日" }
+      { no: 1, type: "exhibition", title: "观世音寺对面的花卉空间", desc: "1000平方米艺术鲜花景观，展示新花卉品种和新观叶材料（马蹄莲、菊花、玫瑰、洋桔梗、蝴蝶兰、秋海棠等），含11个生产单位花卉空间和11盆参评佳作。", place: "春香湖C区", time: "2026年12月12日–2027年1月3日" },
+      { no: 2, type: "exhibition", title: "林同省国际蝴蝶兰展", desc: "2000平方米，20个蝴蝶兰景观及配套展位；越南、台湾、荷兰、中国企业参展。含开幕、最佳景观/展位评选、出口研讨与B2B对接、赠兰、致谢晚会及优质蝴蝶兰生产企业认证颁发。", place: "大叻学院", time: "2026年12月17日–23日" },
+      { no: 3, type: "exhibition", title: "国际艺术鲜花展", desc: "汇聚12位国际花艺师及越南顶尖花艺大师：作品与花艺服装展演（越南选美佳丽参与）、插花技术工作坊、花卉经营座谈、颁奖晚会及证书颁发。", place: "大叻学院", time: "2026年12月16日–23日" },
+      { no: 4, type: "parade", title: "致敬34省市1000多家花店、花商", desc: "装饰花卉自行车，并让游客在展区骑行体验。预计100多辆自行车，随后赠予大叻各高校和教育厅，由协会会员赞助单位捐赠。", place: "大叻学院", time: "2026年12月17日–23日" },
+      { no: 5, type: "ceremony", title: "协会成立20周年纪念仪式", desc: "纪念并致谢为花卉产业链作出贡献者，并成立覆盖34省市的大叻爱花人士俱乐部；为林同优质蝴蝶兰生产企业颁发证书。", place: "Dalat Palace酒店", time: "2026年12月18日14:00–16:00" },
+      { no: 6, type: "gala", title: "“花色之舞”晚会", desc: "致敬、感恩并连接花农与爱花人士：台湾、荷兰30家大型蝴蝶兰花园，各协会及国际伙伴，1000家花店、花商和企业，林同大型蝴蝶兰农场；10多位国际著名花艺师与选美佳丽带来鲜花时装秀。", place: "Dalat Palace酒店", time: "2026年12月18日18:00–21:00" },
+      { no: 7, type: "tour", title: "“大叻缤纷花色”旅游", desc: "参观代表性高科技花卉农场（Dalat Evergreen、Trường Hoàng、Thanh Hà、THT Orchid、L'amour、Chi An、YSA、Doly Farm、LangBiang Farm）及部分多肉、盆花生产点。", place: "大叻", time: "2026年12月10日–31日（3周）" },
+      { no: 8, type: "market", title: "花卉蔬菜集市", desc: "与贸易投资旅游促进中心合作：20个展位，销售鲜花、观叶植物和农业物资（每个展位1000万越南盾）。", place: "林园广场喷泉", time: "2026年12月24日–2027年1月3日" },
+      { no: 9, type: "seminar", title: "花卉科技研讨会", desc: "与科技厅共同主办：花卉科技应用、新品种及数字化转型。", place: "西贡–大叻酒店", time: "2026年12月22日" },
+      { no: 10, type: "tour", title: "花节体验与花卉产区游", desc: "与Vietravel合作：参加2026花节活动，并参观全国最大的林同鲜花产区。", place: "林同省", time: "4天3夜（2026年12月17日–20日）" },
+      { no: 11, type: "seminar", title: "越南–以色列花卉与园艺研讨会", desc: "与以色列大使馆合作：分享以色列智能灌溉与种植技术。", place: "西贡–大叻酒店", time: "2026年11月4日" },
+      { no: 12, type: "openday", title: "Apollo开放日 · 兰花 2026", desc: "会员Apollo有限公司响应活动：参观蝴蝶兰。", place: "Apollo有限公司", time: "2026年12月17、18、19日" },
+      { no: 13, type: "openday", title: "Hoa Chi An开放日 2026", desc: "会员Hoa Chi An有限公司响应活动：参观马蹄莲、百合、红掌、大丽花等新品种。", place: "Hoa Chi An有限公司，Bãi Ruộng 2 – 乐阳", time: "2026年12月17、18、19、20日" },
+      { no: 14, type: "openday", title: "THT开放日 2026", desc: "会员THT农场股份公司响应活动：蝴蝶兰、花卉染色技术及农业AI应用。", place: "THT农场股份公司", time: "2026年12月18日" }
     ],
     news: [
       { title: "多样的柿子产品——大叻秋季特产迎接花节", desc: "来自春长、春山、春香的生产者出品的柿饼、柿子酒与柿子甜点。", tag: "大叻花节", url: "news-en.html#tin-2", thumb: "news/thumb-2.jpg" },
