@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tìm ảnh có bạn · Festival Hoa 2026</title>
+<meta name="description" content="Chụp một tấm selfie để tìm và tải về những ảnh có bạn tại các chương trình của Hiệp hội Hoa Đà Lạt, Festival Hoa 2026.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Festival Hoa Đà Lạt 2026">
+<meta property="og:title" content="Tìm ảnh có bạn · Festival Hoa 2026">
+<meta property="og:description" content="Chụp một tấm selfie để tìm và tải về những ảnh có bạn tại các chương trình của Hiệp hội Hoa Đà Lạt.">
+<meta property="og:url" content="https://dalatevent.com/festivalhoadalat2026/tim-anh.html">
+<link rel="canonical" href="https://dalatevent.com/festivalhoadalat2026/tim-anh.html">
+<meta property="og:image" content="https://dalatevent.com/festivalhoadalat2026/banners/hero-banner.jpg">
+<meta property="og:locale" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&subset=vietnamese,latin&display=swap">
+<style>
+  :root { --green: #2E9D47; --green-dark: #1E7A35; --gold: #C99A1E; --ink: #242A26; --muted: #666B68; --line: #DCD7E6; --mist: #F8F6FB; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--mist); color: var(--ink);
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.6;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 48px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header a { color: var(--green-dark); font-weight: 600; text-decoration: none; font-size: 14px; }
+  h1 { margin: 12px 0 6px; color: var(--green-dark); font-size: clamp(26px, 5vw, 36px); line-height: 1.2; font-weight: 800; }
+  .lead { margin: 0 0 24px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: #fff; border: 1px solid var(--line); padding: 16px 18px; }
+  .albums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .album { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 12px; align-items: center; width: 100%; background: #fff; border: 1px solid var(--line); padding: 10px; }
+  .album:hover, .album:focus-visible { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .album img { width: 84px; height: 84px; object-fit: cover; flex: none; background: #EEF7F0; }
+  .album b { display: block; color: var(--green-dark); line-height: 1.35; }
+  .album span span { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .back { all: unset; cursor: pointer; color: var(--green-dark); font-weight: 600; font-size: 14px; }
+  h2 { color: var(--green-dark); font-size: 20px; margin: 24px 0 10px; }
+  .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 6px 0 14px; }
+  .agree input { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--green); }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .acts { grid-template-columns: 1fr; } }
+  label.file, button.primary, button.line { display: block; padding: 12px 18px; border-radius: 4px; font: inherit; font-size: 14px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; cursor: pointer; border: 1px solid var(--green); text-align: center; }
+  button.primary { background: var(--green); color: #fff; }
+  button.line, label.file { background: #fff; color: var(--green); }
+  button:disabled, label.file.off { opacity: .45; cursor: not-allowed; pointer-events: none; }
+  input[type=file] { display: none; }
+  .msg { font-size: 14px; color: var(--muted); min-height: 1.2em; margin: 10px 0 0; }
+  .err { color: #B42318; }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .grid li { background: #fff; border: 1px solid var(--line); display: flex; flex-direction: column; }
+  .grid a.ph { display: block; aspect-ratio: 1; background: #EEF7F0; }
+  .grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .grid a.dl { display: block; text-align: center; padding: 9px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #fff; background: var(--green); text-decoration: none; }
+  .note { font-size: 13px; color: var(--muted); }
+  .zalobox { background: #FFF8E1; border: 1px solid var(--gold); padding: 14px 16px; margin-bottom: 16px; font-size: 14px; }
+  .zalobox p { margin: 0; }
+  [hidden] { display: none !important; }
+  .langbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .langbar a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 4px 9px; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; color: var(--ink); background: #fff; }
+  .langbar a[aria-current="true"] { border-color: var(--green); color: var(--green-dark); box-shadow: inset 0 0 0 1px var(--green); }
+  .langbar svg { width: 22px; height: 15px; display: block; border: 1px solid #ddd; flex: none; }
+  .totop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: var(--green); color: #fff; border-radius: 50%; box-shadow: 0 6px 16px rgba(0,0,0,.18); text-decoration: none; z-index: 50; opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease, background .15s ease; }
+  .totop.show { opacity: 1; visibility: visible; }
+  .totop:hover, .totop:focus-visible { background: var(--gold); color: var(--ink); }
+  .totop svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="langbar" aria-label="Ngôn ngữ"><a href="tim-anh.html" lang="vi" hreflang="vi" aria-current="true"><svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#DA251D"/><polygon fill="#FFFF00" points="1.5,0.7 1.5705,0.903 1.785,0.907 1.614,1.037 1.676,1.243 1.5,1.12 1.324,1.243 1.386,1.037 1.215,0.907 1.4295,0.903"/></svg>Tiếng Việt</a></div>
+    <a href="index.html">← Về trang Hiệp hội</a>
+  </header>
+  <h1>Tìm ảnh có bạn</h1>
+  <p class="lead">Chọn chương trình bạn đã tham gia, chụp một tấm selfie, trang sẽ tìm những ảnh có mặt bạn để tải về. Ảnh selfie chỉ xử lý ngay trên điện thoại của bạn, không gửi đi và không lưu lại.</p>
+  <div class="zalobox" id="zalobox" hidden><p><b>Bạn đang mở trang trong Zalo.</b> Để chụp selfie và tải ảnh dễ hơn, bấm dấu <b>···</b> ở góc trên rồi chọn <b>"Mở trong trình duyệt"</b>.</p></div>
+
+  <section id="list">
+    <p class="msg" id="listmsg">Đang tải danh sách album…</p>
+    <ul class="albums" id="albums"></ul>
+  </section>
+
+  <section id="album" hidden>
+    <button class="back" type="button" id="back">← Các album</button>
+    <h2 id="atitle"></h2>
+    <p class="note" id="ameta"></p>
+    <div class="card" id="find">
+      <label class="agree"><input type="checkbox" id="agree"><span>Tôi đồng ý dùng ảnh khuôn mặt của mình để tìm ảnh. Ảnh chỉ xử lý trên máy này, không lưu và không gửi đi.</span></label>
+      <div class="acts">
+        <label class="file off" id="camlbl" for="cam">Chụp selfie</label>
+        <label class="file off" id="filelbl" for="pick">Chọn ảnh có sẵn</label>
+      </div>
+      <input id="cam" type="file" accept="image/*" capture="user">
+      <input id="pick" type="file" accept="image/*">
+      <p class="note" style="margin:10px 0 0">Mẹo: ảnh chính diện, đủ sáng, rõ mặt, không đeo kính râm hay khẩu trang cho kết quả tốt nhất.</p>
+      <p class="msg" id="msg" role="status"></p>
+    </div>
+    <div id="result" hidden>
+      <h2 id="rsure"></h2>
+      <ul class="grid" id="gsure"></ul>
+      <h2 id="rmaybe"></h2>
+      <ul class="grid" id="gmaybe"></ul>
+      <p class="msg" id="rnone" hidden>Chưa thấy ảnh nào có bạn trong album này. Thử một ảnh selfie khác rõ hơn, hoặc xem cả thư mục ảnh.</p>
+      <p style="margin-top:16px"><button class="line" type="button" id="again">Tìm lại bằng ảnh khác</button></p>
+    </div>
+    <p class="note" style="margin-top:24px">Bạn có ảnh trong album và muốn gỡ? Liên hệ Hiệp hội Hoa Đà Lạt qua mục <a href="index.html#lien-he">Liên hệ</a>.</p>
+  </section>
+</div>
+<a class="totop" id="totop" href="#" aria-label="Back to top / Lên đầu trang" title="Lên đầu trang"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js" defer></script>
+<script>
+(function () {
+  // Album và "dấu khuôn mặt" do DalatEvent quét từ thư mục Google Drive của Hiệp hội (chỉ là dãy số, không có ảnh)
+  var DATA = "https://raw.githubusercontent.com/phamkhanhvu/zalomini-dalatevent/main/data/photos-hiephoi/";
+  var MODELS = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/";
+  var SURE = 0.5, MAYBE = 0.55, SCALE = 400;
+  var $ = function (id) { return document.getElementById(id); };
+  var albums = [], cur = null, ready = null;
+
+  function dateText(d) { return d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : ""; }
+  function thumb(id, w) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + (w || 500); }
+  function getJson(n) { return fetch(DATA + n, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error(n); return r.json(); }); }
+  function decode(s) { var raw = atob(s), out = new Float32Array(raw.length); for (var i = 0; i < raw.length; i++) { var v = raw.charCodeAt(i); out[i] = (v > 127 ? v - 256 : v) / SCALE; } return out; }
+  function dist(a, b) { var s = 0; for (var i = 0; i < a.length; i++) { var d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); }
+  function el(tag, attrs, kids) { var e = document.createElement(tag); for (var k in attrs || {}) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { e.append(c); }); return e; }
+
+  function loadApi() {
+    if (!ready) ready = new Promise(function (ok, bad) {
+      var t = 0; (function wait() { if (window.faceapi) ok(); else if (t++ > 200) bad(new Error("api")); else setTimeout(wait, 100); })();
+    }).then(function () {
+      return Promise.all([faceapi.nets.ssdMobilenetv1.loadFromUri(MODELS), faceapi.nets.faceLandmark68Net.loadFromUri(MODELS), faceapi.nets.faceRecognitionNet.loadFromUri(MODELS)]);
+    });
+    ready.catch(function () { ready = null; });
+    return ready;
+  }
+
+  function showList() {
+    $("list").hidden = false; $("album").hidden = true; cur = null;
+    if (location.hash) history.replaceState(null, "", location.pathname);
+  }
+  function openAlbum(a) {
+    cur = a;
+    $("list").hidden = true; $("album").hidden = false;
+    $("atitle").textContent = a.title;
+    $("ameta").textContent = [dateText(a.date), a.place, a.count + " ảnh"].filter(Boolean).join(" · ");
+    if (a.folder) { $("ameta").append(" · "); $("ameta").append(el("a", { href: a.folder, target: "_blank", rel: "noopener" }, ["Xem cả thư mục"])); }
+    $("result").hidden = true; $("find").hidden = false; $("msg").textContent = ""; $("msg").className = "msg";
+    if (location.hash !== "#" + a.id) history.replaceState(null, "", "#" + a.id);
+    window.scrollTo(0, 0);
+    loadApi().catch(function () {});
+  }
+
+  getJson("index.json").then(function (d) {
+    albums = d.albums || [];
+    $("listmsg").textContent = albums.length ? "" : "Chưa có album nào. Sau mỗi chương trình, ảnh sẽ được đưa lên đây.";
+    albums.forEach(function (a) {
+      var b = el("button", { type: "button", class: "album" }, [
+        a.cover ? el("img", { src: thumb(a.cover, 300), alt: "", loading: "lazy" }) : "",
+        el("span", {}, [el("b", {}, [a.title]), el("span", {}, [[dateText(a.date), a.place, a.count + " ảnh"].filter(Boolean).join(" · ")])])
+      ]);
+      b.addEventListener("click", function () { openAlbum(a); });
+      $("albums").append(el("li", {}, [b]));
+    });
+    var h = location.hash.slice(1);
+    var a = albums.find(function (x) { return x.id === h; });
+    if (a) openAlbum(a);
+  }).catch(function () { $("listmsg").textContent = "Chưa tải được danh sách album, bạn thử tải lại trang."; });
+
+  $("back").addEventListener("click", showList);
+  $("agree").addEventListener("change", function () { var on = this.checked; ["camlbl", "filelbl"].forEach(function (i) { $(i).classList.toggle("off", !on); }); });
+  $("again").addEventListener("click", function () { $("result").hidden = true; $("find").hidden = false; });
+
+  function say(t, bad) { $("msg").textContent = t; $("msg").className = "msg" + (bad ? " err" : ""); }
+
+  function readImage(file) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1024 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(new Error("img")); };
+      img.src = url;
+    });
+  }
+
+  function tile(m) {
+    var id = m.p.id;
+    return el("li", {}, [
+      el("a", { class: "ph", href: "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/view", target: "_blank", rel: "noopener" }, [el("img", { src: thumb(id, 500), alt: "", loading: "lazy" })]),
+      el("a", { class: "dl", href: "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(id), target: "_blank", rel: "noopener" }, ["Tải về"])
+    ]);
+  }
+
+  function run(file) {
+    if (!file || !cur || !$("agree").checked) return;
+    say("Đang chuẩn bị bộ nhận diện (lần đầu mất vài giây)…");
+    Promise.all([loadApi(), getJson(cur.id + ".json"), readImage(file)]).then(function (r) {
+      var faces = r[1], canvas = r[2];
+      say("Đang tìm khuôn mặt của bạn…");
+      return faceapi.detectAllFaces(canvas, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 })).withFaceLandmarks().withFaceDescriptors().then(function (det) {
+        if (!det.length) { say("Chưa thấy khuôn mặt rõ trong ảnh. Hãy chụp chính diện, đủ sáng, không đeo kính râm hay khẩu trang.", true); return; }
+        det.sort(function (a, b) { return b.detection.box.area - a.detection.box.area; });
+        var me = det[0].descriptor, out = [];
+        say("Đang so với " + cur.count + " ảnh…");
+        faces.photos.forEach(function (p) {
+          var best = Infinity;
+          p.f.forEach(function (f) { best = Math.min(best, dist(decode(f), me)); });
+          if (best < MAYBE) out.push({ p: p, d: best });
+        });
+        out.sort(function (a, b) { return a.d - b.d; });
+        var sure = out.filter(function (m) { return m.d < SURE; }), maybe = out.filter(function (m) { return m.d >= SURE; });
+        $("gsure").replaceChildren.apply($("gsure"), sure.map(tile));
+        $("gmaybe").replaceChildren.apply($("gmaybe"), maybe.map(tile));
+        $("rsure").textContent = sure.length ? sure.length + " ảnh có bạn" : ""; $("rsure").hidden = !sure.length;
+        $("rmaybe").textContent = maybe.length ? "Có thể là bạn (" + maybe.length + ")" : ""; $("rmaybe").hidden = !maybe.length;
+        $("rnone").hidden = out.length > 0;
+        $("find").hidden = true; $("result").hidden = false; say("");
+      });
+    }).catch(function () { say("Chưa tìm được, có thể do mạng yếu. Bạn thử lại nhé.", true); });
+  }
+  ["cam", "pick"].forEach(function (i) { $(i).addEventListener("change", function () { run(this.files[0]); this.value = ""; }); });
+
+  var ua = navigator.userAgent;
+  if (/iPhone|iPad|iPod/i.test(ua) ? !!(window.webkit && window.webkit.messageHandlers) : /Zalo/i.test(ua)) $("zalobox").hidden = false;
+})();
+</script>
+<script>
+(function () {
+  var b = document.getElementById("totop");
+  if (!b) return;
+  function toggle() { b.classList.toggle("show", window.scrollY > 400); }
+  window.addEventListener("scroll", toggle, { passive: true });
+  b.addEventListener("click", function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  toggle();
+})();
+</script>
+</body>
+</html>
