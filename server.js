@@ -316,6 +316,26 @@ async function noiboApi(action, req, res, ses) {
     res.setHeader('Set-Cookie', 'ttnb_sess=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
     return json(res, { ok: true });
   }
+  if (action === 'import') { // chuyển dữ liệu cũ sang (chỉ admin; chỉ ghi vào nơi đang trống)
+    post();
+    if (!ses) fail('Cần đăng nhập admin.', 401, { code: 'auth' });
+    const b = (await readBody(req)) || {};
+    if (b.csrf !== ses.csrf) fail('Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.', 403, { code: 'auth' });
+    const done = {};
+    await locked(async () => {
+      for (const k of ['dky', 'decal', 'gala']) {
+        if (!Array.isArray(b[k])) continue;
+        const cur = await kvGet(k + '-rows', []);
+        if (cur.length) { done[k] = 'bỏ qua (đã có ' + cur.length + ' bản ghi)'; continue; }
+        await kvSet(k + '-rows', b[k]); done[k] = b[k].length;
+      }
+      if (b.store && Array.isArray(b.store.tasks)) {
+        if (await kvGet('noibo-store', null)) done.store = 'bỏ qua (đã có dữ liệu)';
+        else { await kvSet('noibo-store', normalize(b.store)); done.store = b.store.tasks.length + ' đầu việc'; }
+      }
+    });
+    return json(res, { ok: true, done });
+  }
   if (action === 'save') {
     post();
     if (!ses) fail('Cần đăng nhập admin.', 401, { code: 'auth' });
