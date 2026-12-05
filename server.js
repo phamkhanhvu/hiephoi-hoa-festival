@@ -442,7 +442,8 @@ const serveStatic = (req, res, pathname) => serveDir(req, res, ROOT, pathname);
 const CACHE = process.env.CACHE_DIR || path.join(ROOT, '.cache');
 const SOURCES = {
   dalatevent: { repo: 'phamkhanhvu/zalomini-dalatevent', branch: 'site' },
-  game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' }
+  game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' },
+  senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' }
 };
 const srcDir = n => path.join(CACHE, n, 'current');
 const srcReady = n => fs.existsSync(path.join(srcDir(n), 'index.html'));
@@ -478,6 +479,8 @@ function startSync() {
 }
 const isDalatEventHost = h => /(^|\.)dalatevent\.com$/.test(h) || /^de\./.test(h) || /dalatevent/.test(h);
 
+const isSenvioHost = h => /(^|\.)senvio\.vn$/.test(h) || /^sv\./.test(h);
+
 function json(res, o, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); }
 
 const server = http.createServer(async (req, res) => {
@@ -494,6 +497,10 @@ const server = http.createServer(async (req, res) => {
       return await formApi(m[1], action, req, res, ses);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (isSenvioHost(host)) {
+      if (!srcReady('senvio')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
+      return serveDir(req, res, srcDir('senvio'), u.pathname, { block: false });
+    }
     if (!de) return serveStatic(req, res, u.pathname);
     if (u.pathname === '/game' || u.pathname.startsWith('/game/')) {
       if (!srcReady('game')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
