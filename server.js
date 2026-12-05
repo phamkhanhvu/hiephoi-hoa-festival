@@ -497,6 +497,7 @@ const server = http.createServer(async (req, res) => {
       return await formApi(m[1], action, req, res, ses);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
     if (isSenvioHost(host)) {
       if (!srcReady('senvio')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
       return serveDir(req, res, srcDir('senvio'), u.pathname, { block: false });
