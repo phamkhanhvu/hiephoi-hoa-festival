@@ -7,6 +7,13 @@ session_set_cookie_params(['lifetime' => 0, 'path' => $base, 'secure' => true, '
 session_start();
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 header('Cache-Control: no-store');
+// CORS: cho phép form đăng ký từ tên miền festivalhoadalatdfa.com (chỉ gửi đăng ký, không kèm cookie)
+$o = $_SERVER['HTTP_ORIGIN'] ?? '';
+if (preg_match('#^https://((www\.)?festivalhoadalatdfa\.com|[a-z0-9-]+\.n2\.tinhgon\.xyz)$#', $o)) {
+  header('Access-Control-Allow-Origin: ' . $o); header('Vary: Origin');
+  header('Access-Control-Allow-Methods: POST, OPTIONS'); header('Access-Control-Allow-Headers: Content-Type');
+  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204); exit; }
+}
 header('X-Content-Type-Options: nosniff');
 
 const MAX_ROWS = 3000;

@@ -87,7 +87,7 @@ f.addEventListener("submit", async e => {
   if (!d.agree) return showErr("Vui lòng xác nhận cam kết.");
   go.disabled = true; go.textContent = "Đang gửi…";
   try {
-    const r = await fetch("decal/api.php?action=register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+    const r = await fetch(((location.hostname.indexOf("dalatevent.com")<0&&location.protocol=="https:")?"https://dalatevent.com/festivalhoadalat2026/":"")+"decal/api.php?action=register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
     const j = await r.json().catch(() => ({}));
     if (!j.ok) throw new Error(j.error || "Không gửi được, vui lòng thử lại.");
     f.hidden = true; ["h1","lead","deco"].forEach(id => document.getElementById(id).hidden = true); document.getElementById("ok").hidden = false;
