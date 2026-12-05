@@ -498,15 +498,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
     if (isSenvioHost(host)) {
-      if (!srcReady('senvio')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
+      if (!srcReady('senvio')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
       return serveDir(req, res, srcDir('senvio'), u.pathname, { block: false });
     }
     if (!de) return serveStatic(req, res, u.pathname);
     if (u.pathname === '/game' || u.pathname.startsWith('/game/')) {
-      if (!srcReady('game')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
+      if (!srcReady('game')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
       return serveDir(req, res, srcDir('game'), u.pathname.slice('/game'.length) || '/', { redirectDir: '/game', block: false });
     }
-    if (!srcReady('dalatevent')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
+    if (!srcReady('dalatevent')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
     return serveDir(req, res, srcDir('dalatevent'), u.pathname, { spa: true, block: false });
   } catch (e) {
     if (res.headersSent) return res.end();
