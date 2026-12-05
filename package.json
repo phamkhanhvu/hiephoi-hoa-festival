@@ -4,7 +4,15 @@
   "private": true,
   "description": "Micro site Festival Hoa Đà Lạt 2026",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "bcryptjs": "2.4.3", "pg": "8.13.1", "tar": "6.2.1" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "pg": "^8.23.1",
+    "tar": "^8.1.3"
+  }
 }

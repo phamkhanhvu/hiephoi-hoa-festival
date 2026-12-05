@@ -462,8 +462,7 @@ async function syncSource(name) {
     fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
     const r = await fetch(`https://codeload.github.com/${S.repo}/tar.gz/${sha}`, { headers: { 'User-Agent': 'festival-host' } });
     if (!r.ok) throw new Error('codeload ' + r.status);
-    const { Readable } = require('stream'); const { pipeline } = require('stream/promises');
-    await pipeline(Readable.fromWeb(r.body), require('tar').x({ C: tmp, strip: 1 }));
+    await require('tar').extract({ input: r.body, cwd: tmp, strip: 1 });
     const cdir = srcDir(name), old = cdir + '-old';
     fs.rmSync(old, { recursive: true, force: true });
     if (fs.existsSync(cdir)) fs.renameSync(cdir, old);
