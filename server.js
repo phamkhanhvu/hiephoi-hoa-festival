@@ -83,6 +83,13 @@ function startSession(res) {
   res.setHeader('Set-Cookie', `ttnb_sess=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax`);
   return s;
 }
+async function checkAdminKv(user, pass) {
+  const a = await kvGet('admin', null);
+  if (!a || !a.salt) return false;
+  const h = crypto.scryptSync(String(pass), Buffer.from(a.salt, 'hex'), 32).toString('hex');
+  const eq = (x, y) => { const p = Buffer.from(String(x)), q = Buffer.from(String(y)); return p.length === q.length && crypto.timingSafeEqual(p, q); };
+  return eq(a.user, user) && eq(a.hash, h);
+}
 function checkPass(user, pass) {
   const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
   if (!ADMIN_USER || !eq(ADMIN_USER, user)) return false;
@@ -274,15 +281,27 @@ async function loadData() {
 async function noiboApi(action, req, res, ses) {
   const post = () => { if (req.method !== 'POST') fail('Yêu cầu không hợp lệ.', 405); };
   if (action === 'state') return json(res, { ok: true, loggedIn: !!ses, csrf: ses ? ses.csrf : null, data: await loadData() });
+  if (action === 'setup') { // tạo tài khoản admin lần đầu (chỉ khi chưa có)
+    post();
+    if (await kvGet('admin', null) || ADMIN_USER) fail('Đã có tài khoản admin.', 403);
+    const b = (await readBody(req)) || {};
+    const user = clean(b.user ?? '', 60), p1 = String(b.pass ?? ''), p2 = String(b.pass2 ?? '');
+    if (!user || p1.length < 10) fail('Tên đăng nhập không được trống và mật khẩu tối thiểu 10 ký tự.');
+    if (p1 !== p2) fail('Hai lần nhập mật khẩu chưa khớp.');
+    const salt = crypto.randomBytes(16);
+    await locked(async () => { if (await kvGet('admin', null)) fail('Đã có tài khoản admin.', 403); await kvSet('admin', { user, salt: salt.toString('hex'), hash: crypto.scryptSync(p1, salt, 32).toString('hex') }); });
+    return json(res, { ok: true });
+  }
   if (action === 'login') {
     post();
-    if (!ADMIN_USER || (!ADMIN_PASS && !ADMIN_HASH)) fail('Chưa cấu hình tài khoản admin.', 503);
+    const hasKv = !!(await kvGet('admin', null));
+    if (!hasKv && (!ADMIN_USER || (!ADMIN_PASS && !ADMIN_HASH))) fail('Chưa cấu hình tài khoản admin.', 503);
     const ipKey = sha(clientIp(req)).slice(0, 16), t = Math.floor(Date.now() / 1000);
     const fails = await kvGet('noibo-fails', {});
     for (const k of Object.keys(fails)) if ((fails[k].t || 0) < t - 900) delete fails[k];
     if ((fails[ipKey]?.n || 0) >= 8) fail('Sai quá nhiều lần. Vui lòng thử lại sau 15 phút.', 429);
     const b = (await readBody(req)) || {};
-    if (!checkPass(String(b.user ?? ''), String(b.pass ?? ''))) {
+    if (!(await checkAdminKv(String(b.user ?? ''), String(b.pass ?? ''))) && !checkPass(String(b.user ?? ''), String(b.pass ?? ''))) {
       fails[ipKey] = { n: (fails[ipKey]?.n || 0) + 1, t: fails[ipKey]?.t || t };
       await kvSet('noibo-fails', fails);
       await new Promise(r => setTimeout(r, 700));

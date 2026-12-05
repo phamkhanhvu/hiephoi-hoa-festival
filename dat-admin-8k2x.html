@@ -1,0 +1,8 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tạo tài khoản admin</title>
+<style>body{font:16px system-ui,sans-serif;max-width:420px;margin:40px auto;padding:0 16px}input{width:100%;padding:10px;margin:4px 0 12px;box-sizing:border-box;font-size:16px}button{padding:12px 18px;font-size:16px}.e{color:#b3261e}.o{color:#2e7d32}</style></head>
+<body><h2>Tạo tài khoản admin</h2><p>Chỉ dùng được một lần, khi chưa có tài khoản.</p>
+<label>Tên đăng nhập<input id="u" autocomplete="username"></label>
+<label>Mật khẩu (tối thiểu 10 ký tự)<input id="p" type="password" autocomplete="new-password"></label>
+<label>Nhập lại mật khẩu<input id="p2" type="password" autocomplete="new-password"></label>
+<button id="b">Tạo tài khoản</button><p id="m"></p>
+<script>document.getElementById("b").onclick=async()=>{const m=document.getElementById("m");m.className="";m.textContent="";try{const r=await fetch("noi-bo/api.php?action=setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user:u.value,pass:p.value,pass2:p2.value})});const j=await r.json();if(j.ok){m.className="o";m.textContent="Đã tạo. Quay lại trang truyền thông nội bộ để đăng nhập."}else{m.className="e";m.textContent=j.error}}catch(e){m.className="e";m.textContent="Lỗi kết nối"}};</script></body></html>
