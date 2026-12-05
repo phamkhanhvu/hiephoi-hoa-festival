@@ -1,0 +1,10 @@
+{
+  "name": "hiephoi-hoa-festival",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Micro site Festival Hoa Đà Lạt 2026",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "bcryptjs": "2.4.3", "pg": "8.13.1" }
+}

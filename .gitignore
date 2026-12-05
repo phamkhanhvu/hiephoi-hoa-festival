@@ -3,3 +3,5 @@ noi-bo/config.local.php
 noi-bo/data/
 dky/data/
 gala/data/
+.data/
+node_modules/
