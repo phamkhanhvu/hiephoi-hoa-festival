@@ -479,7 +479,7 @@ function startSync() {
 }
 const isDalatEventHost = h => /(^|\.)dalatevent\.com$/.test(h) || /^de\./.test(h) || /dalatevent/.test(h);
 
-const isSenvioHost = h => /(^|\.)baotanglanghoa\.com$/.test(h) || /^bt\./.test(h);
+const isSenvioHost = h => /(^|\.)langhoadalat\.com$/.test(h) || /^bt\./.test(h);
 
 function json(res, o, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); }
 
