@@ -394,39 +394,113 @@ async function noiboApi(action, req, res, ses) {
 }
 
 // ---------- phục vụ trang tĩnh ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
-const BLOCK = /^(server\.js|package(-lock)?\.json|node_modules|\.git|\.github|\.data|.*\.php|.*\.md|Dockerfile|\.gitignore)$/i;
-function serveStatic(req, res, pathname) {
-  let rel; try { rel = decodeURIComponent(pathname); } catch (e) { res.writeHead(400); return res.end('Bad request'); }
-  rel = path.normalize(rel).replace(/^([/\\])+/, '');
-  if (rel.split(/[/\\]/).some(p => BLOCK.test(p) || p.startsWith('.'))) { res.writeHead(404); return res.end('Not found'); }
-  let f = path.join(ROOT, rel);
-  if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end('Forbidden'); }
-  try { if (fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); } catch (e) {}
-  if (!fs.existsSync(f)) {
-    if (fs.existsSync(f + '.html')) f += '.html'; else { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
-  }
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.woff': 'font/woff', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
+const GZIP = new Set(['.html', '.css', '.js', '.mjs', '.json', '.svg', '.webmanifest', '.txt', '.xml']);
+const BLOCK = /^(server\.js|package(-lock)?\.json|node_modules|\.git|\.github|\.data|\.cache|.*\.php|.*\.md|Dockerfile|\.gitignore)$/i;
+function sendFile(req, res, f, opts = {}) {
   const st = fs.statSync(f), ext = path.extname(f).toLowerCase();
-  const h = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Content-Length': st.size, 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' };
+  const h = { 'Content-Type': MIME[ext] || 'application/octet-stream', 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes' };
+  const hashed = /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/.test(f);
+  h['Cache-Control'] = ext === '.html' || path.basename(f) === 'sw.js' ? 'no-cache' : (hashed ? 'public, max-age=31536000, immutable' : 'public, max-age=3600');
   if (/-8k2x\.html$/.test(f)) h['X-Robots-Tag'] = 'noindex, nofollow';
-  res.writeHead(200, h);
+  const range = req.headers.range && req.headers.range.match(/^bytes=(\d*)-(\d*)$/);
+  if (range && st.size > 0) {
+    let s0 = range[1] === '' ? Math.max(0, st.size - parseInt(range[2], 10)) : parseInt(range[1], 10);
+    let e0 = range[1] === '' || range[2] === '' ? st.size - 1 : Math.min(parseInt(range[2], 10), st.size - 1);
+    if (s0 > e0 || s0 >= st.size) { res.writeHead(416, { 'Content-Range': 'bytes */' + st.size }); return res.end(); }
+    res.writeHead(206, { ...h, 'Content-Range': `bytes ${s0}-${e0}/${st.size}`, 'Content-Length': e0 - s0 + 1 });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(f, { start: s0, end: e0 }).pipe(res);
+  }
+  if (GZIP.has(ext) && st.size > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    res.writeHead(200, { ...h, 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(f).pipe(require('zlib').createGzip()).pipe(res);
+  }
+  res.writeHead(200, { ...h, 'Content-Length': st.size });
   if (req.method === 'HEAD') return res.end();
   fs.createReadStream(f).pipe(res);
 }
+// phục vụ một thư mục gốc; spa = trả index.html cho đường dẫn không có đuôi file
+function serveDir(req, res, root, pathname, opts = {}) {
+  let rel; try { rel = decodeURIComponent(pathname); } catch (e) { res.writeHead(400); return res.end('Bad request'); }
+  rel = path.normalize(rel).replace(/^([/\\])+/, '');
+  if (opts.block !== false && rel.split(/[/\\]/).some(p => BLOCK.test(p) || (p.startsWith('.') && p !== '.well-known'))) { res.writeHead(404); return res.end('Not found'); }
+  let f = path.join(root, rel);
+  if (f !== root && !f.startsWith(root + path.sep)) { res.writeHead(403); return res.end('Forbidden'); }
+  try { if (fs.statSync(f).isDirectory()) { if (!pathname.endsWith('/') && opts.redirectDir) { res.writeHead(301, { Location: opts.redirectDir + pathname + '/' }); return res.end(); } f = path.join(f, 'index.html'); } } catch (e) {}
+  if (!fs.existsSync(f)) {
+    if (fs.existsSync(f + '.html')) f += '.html';
+    else if (opts.spa && !path.extname(rel) && fs.existsSync(path.join(root, 'index.html'))) f = path.join(root, 'index.html');
+    else { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
+  }
+  return sendFile(req, res, f, opts);
+}
+const serveStatic = (req, res, pathname) => serveDir(req, res, ROOT, pathname);
+
+// ---------- đồng bộ nguồn dalatevent.com từ GitHub (công khai) ----------
+const CACHE = process.env.CACHE_DIR || path.join(ROOT, '.cache');
+const SOURCES = {
+  dalatevent: { repo: 'phamkhanhvu/zalomini-dalatevent', branch: 'site' },
+  game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' }
+};
+const srcDir = n => path.join(CACHE, n, 'current');
+const srcReady = n => fs.existsSync(path.join(srcDir(n), 'index.html'));
+async function syncSource(name) {
+  const S = SOURCES[name];
+  try {
+    const meta = await fetch(`https://github.com/${S.repo}.git/info/refs?service=git-upload-pack`, { headers: { 'User-Agent': 'git/2.40', Accept: '*/*' } });
+    if (!meta.ok) throw new Error('GitHub ' + meta.status);
+    const mm = (await meta.text()).match(new RegExp('([0-9a-f]{40}) refs/heads/' + S.branch.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&') + '\\b'));
+    if (!mm) throw new Error('không thấy nhánh ' + S.branch);
+    const sha = mm[1];
+    const shaFile = path.join(CACHE, name, 'sha');
+    let cur = ''; try { cur = fs.readFileSync(shaFile, 'utf8'); } catch (e) {}
+    if (cur === sha && srcReady(name)) return;
+    const tmp = path.join(CACHE, name, 'tmp-' + sha.slice(0, 7));
+    fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+    const r = await fetch(`https://codeload.github.com/${S.repo}/tar.gz/${sha}`, { headers: { 'User-Agent': 'festival-host' } });
+    if (!r.ok) throw new Error('codeload ' + r.status);
+    const { Readable } = require('stream'); const { pipeline } = require('stream/promises');
+    await pipeline(Readable.fromWeb(r.body), require('tar').x({ C: tmp, strip: 1 }));
+    const cdir = srcDir(name), old = cdir + '-old';
+    fs.rmSync(old, { recursive: true, force: true });
+    if (fs.existsSync(cdir)) fs.renameSync(cdir, old);
+    fs.renameSync(tmp, cdir);
+    fs.writeFileSync(shaFile, sha);
+    fs.rmSync(old, { recursive: true, force: true });
+    console.log('Đã đồng bộ', name, sha.slice(0, 7));
+  } catch (e) { console.error('Đồng bộ', name, 'lỗi:', e.message); }
+}
+function startSync() {
+  const run = () => Object.keys(SOURCES).reduce((p, n) => p.then(() => syncSource(n)), Promise.resolve());
+  run(); setInterval(run, 10 * 60 * 1000);
+}
+const isDalatEventHost = h => /(^|\.)dalatevent\.com$/.test(h) || /^de\./.test(h) || /dalatevent/.test(h);
 
 function json(res, o, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); }
 
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
-    const m = u.pathname.match(/^\/(dky|decal|gala|noi-bo)\/api\.php$/);
+    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase();
+    const de = isDalatEventHost(host);
+    let pn = u.pathname;
+    if (de && (u.pathname === '/festivalhoadalat2026' || u.pathname.startsWith('/festivalhoadalat2026/'))) { res.writeHead(301, { Location: 'https://festivalhoadalatdfa.com' + u.pathname.slice('/festivalhoadalat2026'.length) + u.search }); return res.end(); }
+    const m = pn.match(/^\/(dky|decal|gala|noi-bo)\/api\.php$/);
     if (m) {
       const ses = getSession(req), action = u.searchParams.get('action') || (m[1] === 'noi-bo' ? 'state' : 'register');
       if (m[1] === 'noi-bo') return await noiboApi(action, req, res, ses);
       return await formApi(m[1], action, req, res, ses);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
-    return serveStatic(req, res, u.pathname);
+    if (!de) return serveStatic(req, res, u.pathname);
+    if (u.pathname === '/game' || u.pathname.startsWith('/game/')) {
+      if (!srcReady('game')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
+      return serveDir(req, res, srcDir('game'), u.pathname.slice('/game'.length) || '/', { redirectDir: '/game', block: false });
+    }
+    if (!srcReady('dalatevent')) { res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '60' }); return res.end('Đang tải dữ liệu, vui lòng thử lại sau 1 phút.'); }
+    return serveDir(req, res, srcDir('dalatevent'), u.pathname, { spa: true, block: false });
   } catch (e) {
     if (res.headersSent) return res.end();
     if (e instanceof HttpErr) return json(res, { ok: false, error: e.message, ...e.extra }, e.code);
@@ -435,4 +509,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-initStore().then(() => server.listen(PORT, '0.0.0.0', () => console.log('Lắng nghe cổng', PORT))).catch(e => { console.error(e); process.exit(1); });
+initStore().then(() => server.listen(PORT, '0.0.0.0', () => { console.log('Lắng nghe cổng', PORT); startSync(); })).catch(e => { console.error(e); process.exit(1); });

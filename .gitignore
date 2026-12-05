@@ -5,3 +5,4 @@ dky/data/
 gala/data/
 .data/
 node_modules/
+.cache/
