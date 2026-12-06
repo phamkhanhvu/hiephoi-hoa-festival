@@ -36,12 +36,12 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 .menu{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}.menu a{padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--mut);font-weight:500;font-size:15px}
 .menu a:hover,.menu a.on{color:var(--ink);background:rgba(255,255,255,.06)}
 .burger{display:none;margin-left:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font-size:20px}
-@media(max-width:980px){.burger{display:block}.menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}.menu.open{display:flex}.nav .cta{display:none}}
+@media(max-width:980px){.burger{display:block}.menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg2);padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}.menu.open{display:flex}.nav .cta{display:none}}.menu .mcta{display:none}@media(max-width:980px){.menu .mcta{display:block;color:var(--cy)}}
 </style>
 <header class="nav"><div class="wrap">
   <a class="brand" href="#top" aria-label="SENVIO trang chủ"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fd6ff"/><stop offset=".5" stop-color="#2f7bff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M20 2 36 11v6L20 8 9 14l27 15-16 9-16-9v-6l16 9 11-6L4 17v-6z" fill="url(#lg)"/></svg><span>SENVIO<small>BUILD YOUR WORLD</small></span></a>
   <nav class="menu" id="menu">
-    <a href="#san-pham">Sản phẩm</a><a href="#dalat-world">Dalat World</a><a href="#ban-do">Dalat 3D Map</a><a href="#thu-vien">Thư viện 3D</a><a href="#giai-phap">Giải pháp</a><a href="#tin-tuc">Tin tức</a><a href="#ve-senvio">Về SENVIO</a>
+    <a href="#san-pham">Sản phẩm</a><a href="#giai-phap">Giải pháp</a><a href="#tin-tuc">Nhật ký</a><a href="#ve-senvio">Về SENVIO</a><a href="#lien-he" class="mcta">Liên hệ hợp tác</a>
   </nav>
   <a class="btn pri cta" href="#lien-he">Liên hệ hợp tác</a>
   <button class="burger" id="burger" aria-label="Mở menu" aria-expanded="false">☰</button>
@@ -65,19 +65,9 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
     <div class="kick">Game &amp; Digital World Studio · Đà Lạt, Việt Nam</div>
     <h1><span>Kiến tạo thế giới số</span></h1>
     <p>Studio phát triển game, mô hình 3D, bản đồ tương tác, thế giới ảo và trải nghiệm AR/VR mang bản sắc Việt Nam — bắt đầu từ Đà Lạt.</p>
-    <div class="acts"><a class="btn pri" href="#san-pham">Khám phá sản phẩm →</a><a class="btn" href="#dalat-world">▶ Xem Dalat World</a></div>
+    <div class="acts"><a class="btn pri" href="#san-pham">Khám phá sản phẩm →</a><a class="btn" href="#lien-he">Liên hệ hợp tác</a></div>
   </div>
 </section>
-
-<style>
-.svc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:-8px}
-.svc a{display:block;padding:22px 20px;border-radius:18px;background:linear-gradient(180deg,rgba(47,123,255,.12),rgba(16,26,69,.6));border:1px solid var(--line);text-decoration:none;transition:transform .25s,border-color .25s}
-.svc a:hover{transform:translateY(-4px);border-color:rgba(63,214,255,.5)}
-.svc svg{width:38px;height:38px;margin-bottom:14px}.svc p{color:var(--mut);font-size:14px;margin-top:6px}
-@media(max-width:1000px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}.svc a:last-child{grid-column:span 2}}
-@media(max-width:520px){.svc{grid-template-columns:1fr}.svc a:last-child{grid-column:auto}}
-</style>
-<section class="band" style="padding-top:8px"><div class="wrap svc" id="svc"></div></section>
 
 <style>
 .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:32px}
@@ -86,11 +76,13 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 .pc img{aspect-ratio:16/9;width:100%;object-fit:cover;transition:transform .5s}.pc:hover img{transform:scale(1.05)}
 .pc .b{padding:18px 20px 22px}.pc .tag{position:absolute;top:14px;left:14px;padding:4px 12px;border-radius:999px;background:rgba(6,10,34,.75);border:1px solid rgba(63,214,255,.45);color:var(--cy);font-size:13px;font-weight:600}
 .pc p{color:var(--mut);font-size:15px;margin-top:6px}
-@media(max-width:900px){.prods{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.prods{grid-template-columns:1fr}}
+.next{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:22px;color:var(--mut);font-size:14px}.next b{color:var(--ink)}#nextp{display:flex;gap:8px;flex-wrap:wrap}#nextp span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+@media(max-width:900px){.prods{grid-template-columns:1fr 1fr}.prods .pc:first-child{grid-column:span 2}}@media(max-width:560px){.prods{grid-template-columns:1fr}.prods .pc:first-child{grid-column:auto}}
 </style>
 <section class="band" id="san-pham"><div class="wrap">
-  <div class="head"><div><div class="kick">Hệ sinh thái sản phẩm</div><h2>Sản phẩm tiêu biểu của SENVIO</h2></div><p class="lead" style="margin:0;max-width:44ch">Từ game, bản đồ đến kho tài nguyên 3D — mỗi sản phẩm là một cánh cửa vào Đà Lạt số.</p></div>
+  <div class="head"><div><div class="kick">Hệ sinh thái sản phẩm</div><h2>Sản phẩm tiêu biểu của SENVIO</h2></div><p class="lead" style="margin:0;max-width:44ch">Ba sản phẩm chủ lực, mỗi sản phẩm có phần giới thiệu riêng ngay bên dưới.</p></div>
   <div class="prods" id="prods"></div>
+  <div class="next"><b>Đang phát triển</b><div id="nextp"></div></div>
 </div></section>
 
 <style>
@@ -103,17 +95,17 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 .feat div{padding:20px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.feat p{color:var(--mut);font-size:14px;margin-top:6px}
 .road{margin-top:40px;padding:26px;border-radius:20px;background:rgba(6,10,34,.6);border:1px solid var(--line)}
 .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin-top:22px}
-.steps::before{content:"";position:absolute;top:13px;left:10%;right:10%;height:2px;background:linear-gradient(90deg,var(--cy) 0 25%,rgba(140,170,255,.25) 25%)}
+.steps::before{content:"";position:absolute;top:13px;left:10%;right:10%;height:2px;background:linear-gradient(90deg,var(--cy) 0 6%,rgba(140,170,255,.25) 6%)}
 .st{text-align:center;position:relative;padding:0 6px}.st i{display:block;width:28px;height:28px;margin:0 auto 10px;border-radius:50%;background:var(--bg);border:2px solid rgba(140,170,255,.4)}
 .st.done i{background:var(--cy);border-color:var(--cy)}.st.now i{border-color:var(--cy);box-shadow:0 0 0 6px rgba(63,214,255,.18)}
 .st b{display:block;font:700 15px Montserrat}.st span{color:var(--mut);font-size:13px}
 @media(max-width:900px){.dwg{grid-template-columns:1fr}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.steps{grid-template-columns:1fr;gap:14px}.steps::before{display:none}.st{display:grid;grid-template-columns:28px 1fr;gap:12px;text-align:left}.st i{margin:0}}
 </style>
-<section class="band dw" id="dalat-world"><div class="wrap">
+<section class="band dw" id="dalat-world" data-nav="san-pham"><div class="wrap">
   <div class="dwg">
     <div>
-      <div class="kick">Game thế giới mở</div>
+      <div class="kick">Sản phẩm 01 · Game thế giới mở</div>
       <div class="logo-dw">DALAT<br>WORLD</div>
       <p class="lead">Bước vào Đà Lạt trong một thế giới mở sống động: khám phá danh thắng, trồng hoa, gặp gỡ bạn bè, tham gia lễ hội và viết nên câu chuyện của riêng mình.</p>
       <div class="acts" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px"><a class="btn pri" href="#lien-he" data-topic="Đăng ký trải nghiệm Dalat World">Đăng ký trải nghiệm →</a><a class="btn" href="#tin-tuc">Nhật ký phát triển</a></div>
@@ -143,8 +135,8 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 .plan .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:900px){.mapg{grid-template-columns:1fr}}@media(max-width:600px){.mtools{position:static;padding:10px;background:var(--bg2)}}
 </style>
-<section class="band" id="ban-do"><div class="wrap">
-  <div class="head"><div><div class="kick">Bản đồ du lịch tương tác</div><h2>Dalat 3D Map</h2><p class="lead">Khám phá Đà Lạt theo cách hoàn toàn mới: chạm vào điểm đến để xem thông tin, rồi thêm vào lịch trình của bạn.</p></div></div>
+<section class="band" id="ban-do" data-nav="san-pham"><div class="wrap">
+  <div class="head"><div><div class="kick">Sản phẩm 02 · Bản đồ du lịch tương tác</div><h2>Dalat 3D Map</h2><p class="lead">Khám phá Đà Lạt theo cách hoàn toàn mới: chạm vào điểm đến để xem thông tin, rồi thêm vào lịch trình của bạn.</p></div></div>
   <div class="mapg">
     <div class="mapbox" id="mapbox"><img src="img/map2.jpg" alt="Bản đồ 3D Đà Lạt về đêm: hồ Xuân Hương, quảng trường, nhà ga, nhà thờ, đồi chè và cáp treo"><div class="mtools" id="mcats"></div></div>
     <aside class="info" aria-live="polite">
@@ -175,8 +167,8 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
 @media(max-width:1000px){.assets{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.assets{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="band lib" id="thu-vien"><div class="wrap">
-  <div class="head"><div><div class="kick">SENVIO 3D Assets</div><h2>Kho tài nguyên 3D mang bản sắc Việt Nam</h2><p class="lead">Nhân vật, kiến trúc, cảnh quan, đạo cụ, phương tiện — chuẩn game, sẵn sàng cho VR/AR, phim và dự án số.</p></div></div>
+<section class="band lib" id="thu-vien" data-nav="san-pham"><div class="wrap">
+  <div class="head"><div><div class="kick">Sản phẩm 03 · Thư viện 3D</div><h2>Kho tài nguyên 3D mang bản sắc Việt Nam</h2><p class="lead">Nhân vật, kiến trúc, cảnh quan, đạo cụ, phương tiện — chuẩn game, sẵn sàng cho VR/AR, phim và dự án số.</p></div></div>
   <figure class="libban"><img src="img/lib.jpg" alt="Các mô hình 3D Đà Lạt trên bục trưng bày: xe buýt cổ, biệt thự, cây thông, nhà kính, ghế đá, cẩm tú cầu và nhân vật"></figure>
   <div class="lbar"><input id="q" type="search" placeholder="Tìm mô hình 3D: biệt thự, xe buýt, cẩm tú cầu…" aria-label="Tìm tài nguyên"><div id="acats" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
   <div class="assets" id="assets"></div>
@@ -195,10 +187,10 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 @media(max-width:900px){.duo{grid-template-columns:1fr}.sol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.sol{grid-template-columns:1fr}}
 </style>
 <section class="band sp" id="giai-phap"><div class="wrap">
-  <div class="head"><div><div class="kick">Giải pháp cho doanh nghiệp &amp; sự kiện</div><h2>Số hoá không gian, kiến tạo trải nghiệm</h2><p class="lead">Ứng dụng game, 3D, bản đồ, thế giới ảo và AR/VR vào truyền thông, du lịch, sự kiện, giáo dục và thương hiệu.</p></div></div>
+  <div class="head"><div><div class="kick">Dịch vụ cho doanh nghiệp &amp; sự kiện</div><h2>Số hoá không gian, kiến tạo trải nghiệm</h2><p class="lead">Ứng dụng game, 3D, bản đồ, thế giới ảo và AR/VR vào truyền thông, du lịch, sự kiện, giáo dục và thương hiệu.</p></div></div>
   <div class="duo">
-    <article class="big"><img src="img/twin.jpg" alt="Toà nhà văn phòng về đêm với một nửa hiện lên dạng bản sao số Digital Twin"><div class="b"><div class="kick" style="margin:0">Virtual Worlds &amp; Digital Twin</div><h3>Biến công trình thật thành không gian số</h3><p style="color:var(--mut)">Virtual Tour 360°, bản sao số cho công trình và khu đô thị, bảo tàng và triển lãm ảo tham quan trực tuyến.</p><div class="ticks"><span>Virtual Tour 360°</span><span>Digital Twin</span><span>Bảo tàng số</span><span>Triển lãm ảo</span></div></div></article>
-    <article class="big"><img src="img/vr2.jpg" alt="Người đeo kính VR chạm vào mô hình Đà Lạt ba chiều hiện lên từ điện thoại"><div class="b"><div class="kick" style="margin:0">AR / VR / Interactive</div><h3>Kết nối thế giới thực và thế giới số</h3><p style="color:var(--mut)">Nhân vật AI dẫn đường, tour AR tại điểm đến, trải nghiệm VR và booth tương tác cho sự kiện — trên mobile, kính VR, tablet và web.</p><div class="ticks"><span>Dalat AR Tour</span><span>AI Character</span><span>VR Experience</span><span>AR Festival</span></div></div></article>
+    <article class="big"><img src="img/twin.jpg" alt="Toà nhà văn phòng về đêm với một nửa hiện lên dạng bản sao số Digital Twin"><div class="b"><div class="kick" style="margin:0">Thế giới ảo &amp; bản sao số</div><h3>Biến công trình thật thành không gian số</h3><p style="color:var(--mut)">Virtual Tour 360°, bản sao số cho công trình và khu đô thị, bảo tàng và triển lãm ảo tham quan trực tuyến.</p><div class="ticks"><span>Virtual Tour 360°</span><span>Digital Twin</span><span>Bảo tàng số</span><span>Triển lãm ảo</span></div></div></article>
+    <article class="big"><img src="img/vr2.jpg" alt="Người đeo kính VR chạm vào mô hình Đà Lạt ba chiều hiện lên từ điện thoại"><div class="b"><div class="kick" style="margin:0">AR / VR &amp; tương tác</div><h3>Kết nối thế giới thực và thế giới số</h3><p style="color:var(--mut)">Nhân vật AI dẫn đường, tour AR tại điểm đến, trải nghiệm VR và booth tương tác cho sự kiện — trên mobile, kính VR, tablet và web.</p><div class="ticks"><span>Dalat AR Tour</span><span>AI Character</span><span>VR Experience</span><span>AR Festival</span></div></div></article>
   </div>
   <div class="sol" id="sol"></div>
 </div></section>
@@ -213,9 +205,9 @@ p{margin:0}a{color:inherit}img{display:block;max-width:100%}
 @media(max-width:900px){.news{grid-template-columns:1fr}}
 </style>
 <section class="band" id="tin-tuc" style="background:var(--bg2)"><div class="wrap">
-  <div class="head"><div><div class="kick">Tin tức &amp; hậu trường</div><h2>Nhật ký phát triển</h2></div></div>
+  <div class="head"><div><div class="kick">Hậu trường</div><h2>Nhật ký phát triển</h2></div></div>
   <div class="news">
-    <article class="nf"><img src="img/world.jpg" alt=""><div class="b"><small>Hậu trường</small><h3 style="font-size:clamp(20px,2.4vw,28px);margin:6px 0">Dalat World – Tập 01: Xây thành phố từ số 0</h3><p style="color:#d5dcf7">Từ bản phác thảo Đà Lạt đến thế giới mở đầu tiên: cách đội ngũ dựng hồ Xuân Hương, Chợ Đà Lạt và những con dốc thông.</p></div></article>
+    <article class="nf"><img src="img/map.jpg" alt="Bản đồ minh hoạ Đà Lạt với hồ Xuân Hương, chợ, nhà ga và các điểm đến"><div class="b"><small>Hậu trường</small><h3 style="font-size:clamp(20px,2.4vw,28px);margin:6px 0">Dalat World – Tập 01: Xây thành phố từ số 0</h3><p style="color:#d5dcf7">Từ bản phác thảo Đà Lạt đến thế giới mở đầu tiên: cách đội ngũ dựng hồ Xuân Hương, Chợ Đà Lạt và những con dốc thông.</p></div></article>
     <div class="nl" id="nl"></div>
   </div>
   <p class="note">Bài viết mẫu minh hoạ cho chuyên mục.</p>
@@ -253,7 +245,8 @@ textarea{min-height:120px;resize:vertical}.two{display:grid;grid-template-column
     <div class="two"><label>Họ tên<input id="fn" required autocomplete="name"></label><label>Email hoặc số điện thoại<input id="fc" required></label></div>
     <label>Bạn quan tâm<select id="ft"><option>Phát triển game</option><option>Mô hình 3D &amp; tài nguyên</option><option>Bản đồ 3D tương tác</option><option>Virtual Tour / Digital Twin</option><option>AR / VR cho sự kiện</option><option>Đăng ký trải nghiệm Dalat World</option></select></label>
     <label>Mô tả nhu cầu<textarea id="fm" placeholder="Dự án, thời gian, quy mô…"></textarea></label>
-    <button class="btn pri" type="submit" style="justify-self:start">Chuẩn bị yêu cầu →</button>
+    <button class="btn pri" type="submit" style="justify-self:start">Tạo &amp; sao chép yêu cầu →</button>
+    <p class="note" style="margin:0">Nội dung sẽ được sao chép để bạn gửi SENVIO qua email hoặc Zalo.</p>
     <div id="ok" role="status"></div>
   </form>
 </div></section>
@@ -262,27 +255,18 @@ textarea{min-height:120px;resize:vertical}.two{display:grid;grid-template-column
 footer{padding:40px max(5vw,16px);border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}footer nav{display:flex;gap:16px;flex-wrap:wrap}footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 </style>
-<footer><div class="wrap"><span class="brand" style="font-size:18px">SENVIO</span><nav><a href="#san-pham">Sản phẩm</a><a href="#ban-do">Dalat 3D Map</a><a href="#thu-vien">Thư viện 3D</a><a href="#giai-phap">Giải pháp</a><a href="#lien-he">Liên hệ</a></nav><span>© 2026 SENVIO · Game &amp; Digital World Studio</span></div></footer>
+<footer><div class="wrap"><span class="brand" style="font-size:18px">SENVIO</span><nav><a href="#san-pham">Sản phẩm</a><a href="#giai-phap">Giải pháp</a><a href="#tin-tuc">Nhật ký</a><a href="#ve-senvio">Về SENVIO</a><a href="#lien-he">Liên hệ hợp tác</a></nav><span>© 2026 SENVIO · Game &amp; Digital World Studio</span></div></footer>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const ic={
-game:'<path d="M10 14h18a8 8 0 0 1 7.6 10.4l-1.4 4.4a4 4 0 0 1-6.6 1.6L24 27h-10l-3.6 3.4a4 4 0 0 1-6.6-1.6l-1.4-4.4A8 8 0 0 1 10 14Z"/><path d="M12 19v6M9 22h6M26 21h.01M29 24h.01"/>',
-cube:'<path d="M19 3 34 11v16l-15 8-15-8V11z"/><path d="M4 11l15 8 15-8M19 19v16"/>',
-map:'<path d="M19 35s11-9.6 11-18a11 11 0 0 0-22 0c0 8.4 11 18 11 18Z"/><circle cx="19" cy="17" r="4"/>',
-globe:'<circle cx="19" cy="19" r="15"/><path d="M4 19h30M19 4c4 4.2 6 9.2 6 15s-2 10.8-6 15c-4-4.2-6-9.2-6-15s2-10.8 6-15Z"/>',
-vr:'<rect x="3" y="11" width="32" height="17" rx="6"/><path d="M15 28l2-4h4l2 4"/><circle cx="12" cy="19" r="3"/><circle cx="26" cy="19" r="3"/>'};
-const svg=k=>`<svg viewBox="0 0 38 38" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
-$('#svc').innerHTML=[['game','Phát triển Game','Game giải trí, du lịch, giáo dục và game thương hiệu.','#dalat-world'],['cube','Mô hình 3D','Nhân vật, công trình, đạo cụ và thư viện tài nguyên 3D.','#thu-vien'],['map','Bản đồ tương tác','Bản đồ 3D du lịch, sự kiện và bản đồ game.','#ban-do'],['globe','Thế giới ảo','Virtual Tour 360°, Digital Twin, triển lãm trực tuyến.','#giai-phap'],['vr','AR / VR','Thực tế tăng cường, thực tế ảo và tương tác sự kiện.','#giai-phap']]
- .map(([k,t,d,h])=>`<a href="${h}">${svg(k)}<h3>${t}</h3><p>${d}</p></a>`).join('');
-
-$('#prods').innerHTML=[['world','Game','Dalat World','Game thế giới mở khám phá Đà Lạt.','#dalat-world'],['map2','Bản đồ 3D','Dalat 3D Map','Bản đồ du lịch Đà Lạt tương tác.','#ban-do'],['flower','Game','Flower Farm','Trồng hoa, chăm sóc và phát triển nhà vườn.','#lien-he'],['memo','Trải nghiệm','Dalat Memories','Khám phá Đà Lạt qua từng thời kỳ lịch sử.','#lien-he'],['quest','Game','City Quest','Săn kho báu và check-in các điểm đến.','#lien-he'],['museum2','Thế giới ảo','Virtual Museum','Bảo tàng số với trải nghiệm tương tác.','#giai-phap']]
+$('#prods').innerHTML=[['world','01 · Game','Dalat World','Game thế giới mở khám phá Đà Lạt. Sắp ra mắt PC, iOS, Android.','#dalat-world'],['map2','02 · Bản đồ','Dalat 3D Map','Bản đồ du lịch tương tác: chọn điểm đến, lên lịch trình.','#ban-do'],['lib','03 · Tài nguyên','Thư viện 3D','Mô hình 3D mang bản sắc Việt cho game, phim, VR/AR.','#thu-vien']]
  .map(([i,tg,t,d,h])=>`<a class="pc" href="${h}"><img src="img/${i}.jpg" alt="${t}" ><span class="tag">${tg}</span><div class="b"><h3>${t} →</h3><p>${d}</p></div></a>`).join('');
+$('#nextp').innerHTML=['Flower Farm','Dalat Memories','City Quest','Virtual Museum'].map(t=>`<span>${t}</span>`).join('');
 
 $('#feat').innerHTML=[['Khám phá Đà Lạt','Tự do dạo quanh thành phố, đồi thông, hồ Xuân Hương và những điểm đến nổi tiếng.'],['Trồng hoa & nhà vườn','Sở hữu nhà vườn, trồng hoa, chăm sóc và phát triển thương hiệu riêng.'],['Nhiệm vụ & câu chuyện','Tham gia nhiệm vụ, khám phá lịch sử, văn hoá và chuyện kể Đà Lạt.'],['Kết nối & sáng tạo','Gặp gỡ bạn bè, dự lễ hội và cùng nhau kiến tạo thành phố trong mơ.']]
  .map(([t,d])=>`<div><h3>${t}</h3><p>${d}</p></div>`).join('');
-$('#steps').innerHTML=[['Q4 2026','Công bố dự án & trailer','done'],['Q1 2027','Alpha test giới hạn','now'],['Q2 2027','Closed beta cộng đồng',''],['Q3 2027','Open beta đa nền tảng',''],['Q4 2027','Ra mắt chính thức','']]
+$('#steps').innerHTML=[['Q4 2026','Công bố dự án & trailer','now'],['Q1 2027','Alpha test giới hạn',''],['Q2 2027','Closed beta cộng đồng',''],['Q3 2027','Open beta đa nền tảng',''],['Q4 2027','Ra mắt chính thức','']]
  .map(([q,t,c])=>`<div class="st ${c}"><i></i><div><b>${q}</b><span>${t}</span></div></div>`).join('');
 
 // map
@@ -337,9 +321,8 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const n=$('#fn').
 
 // nav
 const bg=$('#burger'),mn=$('#menu');bg.onclick=()=>{const o=mn.classList.toggle('open');bg.setAttribute('aria-expanded',o)};mn.onclick=e=>{if(e.target.tagName==='A'){mn.classList.remove('open');bg.setAttribute('aria-expanded',false)}};
-const secs=[...mn.querySelectorAll('a')].map(a=>document.querySelector(a.getAttribute('href')));
-const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)mn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-secs.forEach(s=>s&&io.observe(s));
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id=en.target.dataset.nav||en.target.id;mn.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
 }
 </script>
 </body>
