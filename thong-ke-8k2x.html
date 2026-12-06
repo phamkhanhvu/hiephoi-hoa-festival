@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Báo cáo truy cập · Festival Hoa 2026</title>
+<style>
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#faf6f1;color:#2b2118;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+h1{font-size:20px;margin:8px 0 14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.c{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px #0001}.c b{display:block;font-size:24px;color:#d9531e}.c span{font-size:12px;color:#777}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;margin-top:14px}td,th{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;font-size:14px}th{background:#f3ebe2}
+td.n{text-align:right}h2{font-size:16px;margin:22px 0 0}.bar{height:8px;background:#d9531e;border-radius:4px}#err{color:#b00;margin-top:12px}
+</style></head><body>
+<h1>Báo cáo truy cập</h1>
+<div class="cards"><div class="c"><b id="t">–</b><span>Tổng lượt xem</span></div><div class="c"><b id="d">–</b><span>Hôm nay</span></div><div class="c"><b id="u">–</b><span>Người truy cập hôm nay</span></div></div>
+<div id="err"></div>
+<h2>60 ngày gần nhất</h2><table id="days"><tr><th>Ngày</th><th class="n">Lượt xem</th><th class="n">Khách</th><th></th></tr></table>
+<h2>Trang xem nhiều (30 ngày)</h2><table id="pages"><tr><th>Trang</th><th class="n">Lượt xem</th></tr></table>
+<script>
+fetch("/api/visits?action=report",{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(d){
+ if(!d.ok){document.getElementById("err").innerHTML="Cần đăng nhập ở <a href='/truyen-thong-noi-bo-8k2x.html'>trang truyền thông nội bộ</a> trước, rồi tải lại trang này.";return;}
+ document.getElementById("t").textContent=d.total.toLocaleString("vi-VN");document.getElementById("d").textContent=d.today.toLocaleString("vi-VN");document.getElementById("u").textContent=d.todayUnique.toLocaleString("vi-VN");
+ var mx=Math.max.apply(null,d.days.map(function(x){return x.views}).concat([1]));
+ d.days.slice().reverse().forEach(function(x){var tr=document.createElement("tr");tr.innerHTML="<td>"+x.day+"</td><td class=n>"+x.views+"</td><td class=n>"+x.uv+"</td><td style='width:35%'><div class=bar style='width:"+Math.round(x.views/mx*100)+"%'></div></td>";document.getElementById("days").appendChild(tr);});
+ d.pages.forEach(function(p){var tr=document.createElement("tr");var td=document.createElement("td");td.textContent=p.page;var n=document.createElement("td");n.className="n";n.textContent=p.views;tr.appendChild(td);tr.appendChild(n);document.getElementById("pages").appendChild(tr);});
+}).catch(function(){document.getElementById("err").textContent="Không tải được báo cáo.";});
+</script></body></html>

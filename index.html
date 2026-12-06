@@ -710,6 +710,7 @@
     <b>HIỆP HỘI HOA ĐÀ LẠT</b>
     <small>Dalat Flower Association (DFA)</small>
     <small>22 Đường Pasteur, Xuân Hương, Đà Lạt, Lâm Đồng</small>
+<small id="dfaVisits" style="display:block;margin-top:8px;opacity:.75"></small>
   </footer>
 </div>
 
@@ -955,6 +956,9 @@
   <a class="side-pkg" href="#goi-tai-tro" style="height:46px">Đối tác thân thiết<br>Quảng cáo tại đây</a>
   <a class="side-pkg" href="#goi-tai-tro" style="height:42px">Nhà tài trợ Đồng hành<br>Quảng cáo tại đây</a>
 </div>
+<script>
+fetch("/api/visits?action=count").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){var e=document.getElementById("dfaVisits");if(e)e.textContent="Lượt truy cập: "+d.total.toLocaleString("vi-VN")+" · hôm nay: "+d.today.toLocaleString("vi-VN");}}).catch(function(){});
+</script>
 </body>
 </html>
 

@@ -6,3 +6,5 @@ gala/data/
 .data/
 node_modules/
 .cache/
+.data/
+.cache/

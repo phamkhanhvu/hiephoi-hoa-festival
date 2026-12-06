@@ -482,6 +482,36 @@ const isSenvioHost = h => /(^|\.)langhoadalat\.com$/.test(h) || /^bt\./.test(h);
 
 function json(res, o, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); }
 
+
+// ---------- bộ đếm truy cập ----------
+const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|preview|monitor|uptime|curl|wget|python|node-fetch|headless/i;
+let vStats = null, vDirty = false;
+async function vLoad() { if (!vStats) vStats = await kvGet('visits', { total: 0, days: {} }); return vStats; }
+function vDay() { return dateStr().slice(0, 10); }
+async function trackVisit(req, pathname) {
+  const ua = req.headers['user-agent'] || '';
+  if (!ua || BOT_RE.test(ua)) return;
+  const st = await vLoad(), day = vDay();
+  const d = st.days[day] || (st.days[day] = { views: 0, uv: 0, pages: {}, seen: [] });
+  const vid = sha(clientIp(req) + '|' + ua + '|' + day).slice(0, 12);
+  d.views++; st.total++;
+  if (!d.seen.includes(vid) && d.seen.length < 20000) { d.seen.push(vid); d.uv++; }
+  const key = pathname === '/' ? '/' : pathname;
+  d.pages[key] = (d.pages[key] || 0) + 1;
+  vDirty = true;
+}
+setInterval(() => { if (!vDirty || !vStats) return; vDirty = false; const copy = JSON.parse(JSON.stringify(vStats)); const keep = Object.keys(copy.days).sort(); for (const k of keep.slice(0, -7)) delete copy.days[k].seen; locked(() => kvSet('visits', copy)).catch(e => { vDirty = true; console.error('visits', e.message); }); }, 30000);
+async function visitApi(action, req, res, ses) {
+  const st = await vLoad(), day = vDay(), d = st.days[day] || { views: 0, uv: 0 };
+  if (action === 'count') return json(res, { ok: true, total: st.total, today: d.views, todayUnique: d.uv });
+  if (!(ses && ses.admin)) fail('Cần đăng nhập ở trang truyền thông nội bộ trước.', 401);
+  const days = Object.keys(st.days).sort().slice(-60).map(k => ({ day: k, views: st.days[k].views, uv: st.days[k].uv }));
+  const top = {};
+  for (const k of Object.keys(st.days).sort().slice(-30)) for (const [p, n] of Object.entries(st.days[k].pages || {})) top[p] = (top[p] || 0) + n;
+  const pages = Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 20).map(([page, views]) => ({ page, views }));
+  return json(res, { ok: true, total: st.total, today: d.views, todayUnique: d.uv, days, pages });
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
@@ -495,13 +525,14 @@ const server = http.createServer(async (req, res) => {
       if (m[1] === 'noi-bo') return await noiboApi(action, req, res, ses);
       return await formApi(m[1], action, req, res, ses);
     }
+    if (pn === '/api/visits') return await visitApi(u.searchParams.get('action') || 'count', req, res, getSession(req));
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
     if (isSenvioHost(host)) {
       if (!srcReady('senvio')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
       return serveDir(req, res, srcDir('senvio'), u.pathname, { block: false });
     }
-    if (!de) return serveStatic(req, res, u.pathname);
+    if (!de) { if (req.method === 'GET' && (u.pathname === '/' || (u.pathname.endsWith('.html') && !u.pathname.includes('8k2x')))) trackVisit(req, u.pathname).catch(() => {}); return serveStatic(req, res, u.pathname); }
     if (u.pathname === '/game' || u.pathname.startsWith('/game/')) {
       if (!srcReady('game')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
       return serveDir(req, res, srcDir('game'), u.pathname.slice('/game'.length) || '/', { redirectDir: '/game', block: false });

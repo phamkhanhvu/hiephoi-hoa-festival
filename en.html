@@ -710,6 +710,7 @@
     <b>DALAT FLOWER ASSOCIATION</b>
     <small>Dalat Flower Association (DFA)</small>
     <small>22 Pasteur Street, Xuân Hương, Đà Lạt, Lâm Đồng</small>
+<small id="dfaVisits" style="display:block;margin-top:8px;opacity:.75"></small>
   </footer>
 </div>
 
@@ -955,6 +956,9 @@
   <a class="side-pkg" href="#goi-tai-tro" style="height:46px">Close companion partner<br>Advertise here</a>
   <a class="side-pkg" href="#goi-tai-tro" style="height:42px">Companion sponsor<br>Advertise here</a>
 </div>
+<script>
+fetch("/api/visits?action=count").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){var e=document.getElementById("dfaVisits");if(e)e.textContent="Visits: "+d.total.toLocaleString("vi-VN")+" · today: "+d.today.toLocaleString("vi-VN");}}).catch(function(){});
+</script>
 </body>
 </html>
 

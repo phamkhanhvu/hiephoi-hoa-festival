@@ -712,6 +712,7 @@
     <b>大叻花卉协会</b>
     <small>大叻花卉协会（DFA）</small>
     <small>越南林同省大叻市春香坊 Pasteur 街 22 号</small>
+<small id="dfaVisits" style="display:block;margin-top:8px;opacity:.75"></small>
   </footer>
 </div>
 
@@ -957,6 +958,9 @@
   <a class="side-pkg" href="#goi-tai-tro" style="height:46px">亲密同行合作伙伴<br>广告位招租</a>
   <a class="side-pkg" href="#goi-tai-tro" style="height:42px">同行赞助商<br>广告位招租</a>
 </div>
+<script>
+fetch("/api/visits?action=count").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){var e=document.getElementById("dfaVisits");if(e)e.textContent="访问量: "+d.total.toLocaleString("vi-VN")+" · 今日: "+d.today.toLocaleString("vi-VN");}}).catch(function(){});
+</script>
 </body>
 </html>
 

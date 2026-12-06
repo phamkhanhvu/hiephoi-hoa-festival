@@ -710,6 +710,7 @@
     <b>대엘랏 꽃협회 (HIỆP HỘI HOA ĐÀ LẠT)</b>
     <small>Dalat Flower Association (DFA)</small>
     <small>22 Pasteur, Xuân Hương, Đà Lạt, Lâm Đồng</small>
+<small id="dfaVisits" style="display:block;margin-top:8px;opacity:.75"></small>
   </footer>
 </div>
 
@@ -955,6 +956,9 @@
   <a class="side-pkg" href="#goi-tai-tro" style="height:46px">친밀 동행 파트너<br>광고 자리</a>
   <a class="side-pkg" href="#goi-tai-tro" style="height:42px">동행 후원사<br>광고 자리</a>
 </div>
+<script>
+fetch("/api/visits?action=count").then(function(r){return r.json()}).then(function(d){if(d&&d.ok){var e=document.getElementById("dfaVisits");if(e)e.textContent="방문자: "+d.total.toLocaleString("vi-VN")+" · 오늘: "+d.today.toLocaleString("vi-VN");}}).catch(function(){});
+</script>
 </body>
 </html>
 
