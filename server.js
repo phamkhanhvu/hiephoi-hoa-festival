@@ -518,7 +518,7 @@ const server = http.createServer(async (req, res) => {
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase();
     const de = isDalatEventHost(host);
     let pn = u.pathname;
-    if (de && (u.pathname === '/festivalhoadalat2026' || u.pathname.startsWith('/festivalhoadalat2026/'))) { res.writeHead(301, { Location: 'https://festivalhoadalatdfa.com' + u.pathname.slice('/festivalhoadalat2026'.length) + u.search }); return res.end(); }
+    if (de && (u.pathname === '/festivalhoadalat2026' || u.pathname.startsWith('/festivalhoadalat2026/'))) { res.writeHead(301, { Location: 'https://dfa.com.vn/festival-hoa-da-lat' }); return res.end(); }
     const m = pn.match(/^\/(dky|decal|gala|noi-bo)\/api\.php$/);
     if (m) {
       const ses = getSession(req), action = u.searchParams.get('action') || (m[1] === 'noi-bo' ? 'state' : 'register');
