@@ -587,6 +587,23 @@ if(d&&confirm('Xóa ghi chú này?')){notes=notes.filter(function(n){return Stri
 $('add').onclick=function(){var t=$('nt').value.trim();if(!t)return;var id=notes.reduce(function(m,n){return Math.max(m,n.id)},0)+1;notes.push({id:id,page:$('np').value.trim(),text:t,done:false});$('nt').value='';save()};
 </script></body></html>`;
 
+
+// ---------- webhook GitHub: đồng bộ ngay khi có push (thay vì chờ 10 phút) ----------
+const hookLast = {};
+async function githubHook(req, res) {
+  if (req.method !== 'POST') { res.writeHead(405); return res.end(); }
+  const ev = req.headers['x-github-event'] || '';
+  if (ev === 'ping') return json(res, { ok: true, pong: true });
+  if (ev !== 'push') return json(res, { ok: true, ignored: ev });
+  const b = await readBody(req);
+  const repo = b && b.repository && b.repository.full_name, ref = b && b.ref;
+  const names = Object.keys(SOURCES).filter(n => SOURCES[n].repo === repo && ref === 'refs/heads/' + SOURCES[n].branch);
+  const now = Date.now(), run = [];
+  for (const n of names) { if (now - (hookLast[n] || 0) < 10000) continue; hookLast[n] = now; run.push(n); }
+  run.reduce((p, n) => p.then(() => syncSource(n)), Promise.resolve()).catch(() => {});
+  return json(res, { ok: true, sync: run }, 202);
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
@@ -601,6 +618,7 @@ const server = http.createServer(async (req, res) => {
       return await formApi(m[1], action, req, res, ses);
     }
     if (isSenvioHost(host) && (pn === '/quan-tri' || pn.startsWith('/quan-tri/'))) return await lhdlAdmin(req, res, u);
+    if (pn === '/hooks/github') return await githubHook(req, res);
     if (pn === '/api/visits') return await visitApi(u.searchParams.get('action') || 'count', req, res, getSession(req));
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
