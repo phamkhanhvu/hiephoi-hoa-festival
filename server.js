@@ -443,8 +443,7 @@ const CACHE = process.env.CACHE_DIR || path.join(ROOT, '.cache');
 const SOURCES = {
   dalatevent: { repo: 'phamkhanhvu/zalomini-dalatevent', branch: 'site' },
   game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' },
-  senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' },
-  senvioPreview: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'redesign' }
+  senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' }
 };
 const srcDir = n => path.join(CACHE, n, 'current');
 const srcReady = n => fs.existsSync(path.join(srcDir(n), 'index.html'));
@@ -607,12 +606,6 @@ const server = http.createServer(async (req, res) => {
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
     if (isSenvioHost(host)) {
       if (!srcReady('senvio')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
-      if (u.pathname === '/xem-thu' || u.pathname.startsWith('/xem-thu/')) { // bản thiết kế mới (nhánh redesign), không lập chỉ mục
-        if (u.pathname === '/xem-thu') { res.writeHead(301, { Location: '/xem-thu/' }); return res.end(); }
-        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-        if (!srcReady('senvioPreview')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải bản xem thử…'); }
-        return serveDir(req, res, srcDir('senvioPreview'), u.pathname.slice('/xem-thu'.length) || '/', { redirectDir: '/xem-thu', block: false });
-      }
       return serveDir(req, res, srcDir('senvio'), u.pathname, { block: false });
     }
     if (!de) { if (req.method === 'GET' && (u.pathname === '/' || (u.pathname.endsWith('.html') && !u.pathname.includes('8k2x')))) trackVisit(req, u.pathname).catch(() => {}); return serveStatic(req, res, u.pathname); }
