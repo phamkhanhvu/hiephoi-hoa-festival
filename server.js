@@ -512,6 +512,81 @@ async function visitApi(action, req, res, ses) {
   return json(res, { ok: true, total: st.total, today: d.views, todayUnique: d.uv, days, pages });
 }
 
+
+// ---------- trang quản trị langhoadalat.com: ghi chú biên tập (không hiển thị công khai) ----------
+const LHDL_SEED = [{"id": 1, "page": "cong-nghe.html", "text": "Thời điểm ‘cuối thập niên 80 – đầu 90’ cần đối chiếu nguồn.", "done": false}, {"id": 2, "page": "cong-nghe.html", "text": "Thông tin về màng plastic nhập từ Israel và các mô hình công nghệ cần xác nhận.", "done": false}, {"id": 3, "page": "cong-nghe.html", "text": "Danh sách hiện vật cần chụp thật, hiện tại chỉ là mô tả.", "done": false}, {"id": 4, "page": "da-thien.html", "text": "Ảnh hiện vật chưa có, cần chụp thật.", "done": false}, {"id": 5, "page": "festival.html", "text": "Kỳ VII (2017) trong sheet trùng nội dung với kỳ VI (2015): cần xác minh lại toàn bộ nội dung.", "done": false}, {"id": 6, "page": "festival.html", "text": "Mọi số liệu về lượt khách và thời gian cần đối chiếu văn bản chính thức.", "done": false}, {"id": 7, "page": "festival.html", "text": "Kỳ XI (2026) đang là dự kiến, cần ghi rõ là ‘dự kiến’ hoặc ‘đang cập nhật’.", "done": false}, {"id": 8, "page": "festival.html", "text": "Tên kỳ Festival giữ nguyên như chính thức, không rút gọn.", "done": false}, {"id": 9, "page": "ha-dong.html", "text": "Ảnh hiện vật chưa có, cần chụp thật.", "done": false}, {"id": 10, "page": "index.html", "text": "Bổ sung giờ mở cửa và số điện thoại (mục Ghé thăm).", "done": false}, {"id": 11, "page": "kho-ky-uc.html", "text": "Mọi hiện vật chưa có ảnh, cần chụp thật.", "done": false}, {"id": 12, "page": "kho-ky-uc.html", "text": "Các hiện vật cần ghi rõ niên đại dự kiến, chất liệu và tình trạng bản gốc hay phục chế.", "done": false}, {"id": 13, "page": "kho-ky-uc.html", "text": "Đoạn thuyết minh ‘QR giọng đọc’ trong đề cương chưa có tệp âm thanh.", "done": false}, {"id": 14, "page": "kho-ky-uc.html", "text": "Ảnh hiện vật chưa có, cần chụp thật.", "done": false}, {"id": 15, "page": "kho-ky-uc.html", "text": "Bổ sung thông tin liên hệ và cách gửi hiện vật (mục Gửi ký ức).", "done": false}, {"id": 16, "page": "thai-phien.html", "text": "Ảnh hiện vật chưa có, cần chụp thật.", "done": false}, {"id": 17, "page": "van-thanh.html", "text": "Ảnh hiện vật chưa có, cần chụp thật.", "done": false}, {"id": 18, "page": "xuan-tho.html", "text": "Ảnh hiện vật chưa có, cần chụp thật.", "done": false}, {"id": 19, "page": "hat-giong.html", "text": "Câu trích “Hoa là người trồng hoa…” lấy từ tinh thần đề cương: cần ghi nguồn trước khi dùng dưới dạng trích dẫn.", "done": false}, {"id": 20, "page": "tu-02-03", "text": "Chú thích ảnh tư liệu tủ 02 và tủ 03 đang là bản đặt tạm, cần đối chiếu poster gốc.", "done": false}, {"id": 21, "page": "tu-04-06", "text": "Nội dung poster tủ 04, 05, 06 chưa có (file gốc quá nặng), cần bản nhẹ hơn.", "done": false}, {"id": 22, "page": "index.html", "text": "Ghim bản đồ đang theo địa chỉ chung, cần vị trí chính xác.", "done": false}];
+async function lhdlNotes() { const n = await kvGet('lhdl-notes', null); return Array.isArray(n) ? n : LHDL_SEED; }
+async function lhdlAdmin(req, res, u) {
+  if (u.pathname === '/quan-tri' || u.pathname === '/quan-tri/') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
+    return res.end(LHDL_ADMIN_HTML);
+  }
+  if (u.pathname !== '/quan-tri/api') { res.writeHead(404); return res.end('Không tìm thấy trang.'); }
+  const action = u.searchParams.get('action') || 'state', ses = getSession(req);
+  if (action === 'login' || action === 'logout') return await noiboApi(action, req, res, ses);
+  if (action === 'state') return json(res, { ok: true, loggedIn: !!ses, csrf: ses ? ses.csrf : null, notes: ses ? await lhdlNotes() : [] });
+  if (!ses) fail('Cần đăng nhập.', 401, { code: 'auth' });
+  if (action === 'save') {
+    if (req.method !== 'POST') fail('Yêu cầu không hợp lệ.', 405);
+    if (req.headers['x-csrf'] !== ses.csrf) fail('Phiên đã hết hạn, vui lòng tải lại trang.', 403);
+    const b = await readBody(req);
+    if (!b || !Array.isArray(b.notes) || b.notes.length > 500) fail('Dữ liệu không hợp lệ.');
+    const notes = b.notes.map((n, i) => ({ id: Number(n.id) || i + 1, page: String(n.page ?? '').slice(0, 80), text: String(n.text ?? '').slice(0, 2000), done: !!n.done })).filter(n => n.text.trim());
+    await locked(() => kvSet('lhdl-notes', notes));
+    return json(res, { ok: true, notes });
+  }
+  fail('Yêu cầu không hợp lệ.', 400);
+}
+const LHDL_ADMIN_HTML = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quản trị · Văn hóa các làng hoa</title>
+<style>
+:root{--night:#0f2f2b;--ink:#18221f;--muted:#55625d;--line:rgba(24,34,31,.14);--lamp:#f6c63b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(180deg,#f3f6ef,#e9eee5);min-height:100vh}
+header{background:linear-gradient(165deg,#154740,#0f2f2b 60%,#0a2320);color:#eaf1e7;padding:18px 20px}header .in{max-width:960px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font:500 19px/1.2 Georgia,serif}header small{display:block;color:#a6b9b0;font-size:12.5px}
+main{max-width:960px;margin:24px auto;padding:0 20px}
+.card{background:linear-gradient(180deg,#fff,#f6f8f3);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 12px 30px -20px rgba(15,47,43,.4)}
+h1{font:500 26px/1.2 Georgia,serif;margin:0 0 4px}p.sub{color:var(--muted);margin:0 0 18px;font-size:14.5px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 4px}input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid rgba(24,34,31,.25);border-radius:8px;background:#fff}
+button{font:600 14.5px system-ui,sans-serif;padding:10px 16px;border-radius:8px;cursor:pointer;border:1px solid #c8940f;color:#2a1f02;background:linear-gradient(180deg,#ffd969,#f6c63b 55%,#e5ad1c);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 2px 6px rgba(0,0,0,.15)}
+button.g{border-color:rgba(24,34,31,.25);color:var(--ink);background:linear-gradient(180deg,#fff,#edf1e9)}button.d{border-color:#8f2019;color:#fff;background:linear-gradient(180deg,#e0563f,#c8372d 55%,#a92a22)}
+header button{border-color:rgba(234,241,231,.3);color:#eaf1e7;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}.bar select{width:auto}
+.n{display:grid;grid-template-columns:auto 1fr auto;gap:10px 12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}.n:first-child{border-top:0}
+.n input[type=checkbox]{width:20px;height:20px;margin-top:4px}.n .pg{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#b4482f}
+.n.done .t{text-decoration:line-through;color:var(--muted)}.n .t{white-space:pre-wrap}
+.msg{font-size:14px;color:var(--muted)}.err{color:#b02e25}
+</style></head><body>
+<header><div class="in"><div><b>Quản trị nội dung</b><small>Không gian trưng bày, giới thiệu, trải nghiệm văn hóa các làng hoa</small></div><button id="out" hidden>Đăng xuất</button></div></header>
+<main>
+<section id="login" class="card" hidden><h1>Đăng nhập</h1><p class="sub">Dùng tài khoản quản trị nội bộ.</p>
+<form id="lf"><label for="u">Tên đăng nhập</label><input id="u" autocomplete="username" required><label for="p">Mật khẩu</label><input id="p" type="password" autocomplete="current-password" required><p><button>Đăng nhập</button> <span id="lm" class="msg err"></span></p></form></section>
+<section id="app" hidden>
+<h1>Ghi chú biên tập</h1><p class="sub">Những điểm cần kiểm chứng hoặc bổ sung trước khi đưa lên trang công khai. Chỉ đội ngũ biên tập xem được trang này.</p>
+<div class="card"><div class="bar"><select id="flt"><option value="open">Chưa xong</option><option value="all">Tất cả</option><option value="done">Đã xong</option></select><span id="cnt" class="msg"></span></div><div id="list"></div></div>
+<div class="card" style="margin-top:16px"><h2 style="font:500 19px Georgia,serif;margin:0">Thêm ghi chú</h2>
+<label for="np">Trang / mục</label><input id="np" placeholder="ví dụ: festival.html"><label for="nt">Nội dung</label><textarea id="nt" rows="3"></textarea>
+<p class="bar" style="margin-top:12px"><button id="add">Thêm</button><span id="sm" class="msg"></span></p></div>
+</section></main>
+<script>
+var csrf=null,notes=[],$=function(i){return document.getElementById(i)};
+function api(a,body){return fetch('/quan-tri/api?action='+a,{method:body?'POST':'GET',headers:Object.assign({'Content-Type':'application/json'},csrf?{'x-csrf':csrf}:{}),body:body?JSON.stringify(body):undefined,credentials:'same-origin'}).then(function(r){return r.json()})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function render(){var f=$('flt').value,L=notes.filter(function(n){return f==='all'||(f==='done'?n.done:!n.done)});
+$('cnt').textContent=notes.filter(function(n){return !n.done}).length+' chưa xong / '+notes.length+' ghi chú';
+$('list').innerHTML=L.length?L.map(function(n){return '<div class="n'+(n.done?' done':'')+'"><input type="checkbox" data-id="'+n.id+'" '+(n.done?'checked':'')+' aria-label="Đánh dấu đã xong"><div><div class="pg">'+esc(n.page||'Chung')+'</div><div class="t">'+esc(n.text)+'</div></div><button class="g" data-del="'+n.id+'">Xóa</button></div>'}).join(''):'<p class="msg">Không có ghi chú.</p>'}
+function save(){$('sm').textContent='Đang lưu…';return api('save',{notes:notes}).then(function(r){if(!r.ok){$('sm').textContent=r.error||'Lỗi';$('sm').className='msg err';return}notes=r.notes;render();$('sm').textContent='Đã lưu';$('sm').className='msg'})}
+function show(r){csrf=r.csrf;if(r.loggedIn){notes=r.notes||[];$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;render()}else{$('login').hidden=false;$('app').hidden=true;$('out').hidden=true}}
+api('state').then(show);
+$('lf').onsubmit=function(e){e.preventDefault();$('lm').textContent='';api('login',{user:$('u').value,pass:$('p').value}).then(function(r){if(!r.ok){$('lm').textContent=r.error||'Không đăng nhập được';return}api('state').then(show)})};
+$('out').onclick=function(){api('logout',{}).then(function(){csrf=null;show({loggedIn:false})})};
+$('flt').onchange=render;
+$('list').onclick=function(e){var c=e.target.getAttribute('data-id'),d=e.target.getAttribute('data-del');
+if(c){notes.forEach(function(n){if(String(n.id)===c)n.done=e.target.checked});save()}
+if(d&&confirm('Xóa ghi chú này?')){notes=notes.filter(function(n){return String(n.id)!==d});save()}};
+$('add').onclick=function(){var t=$('nt').value.trim();if(!t)return;var id=notes.reduce(function(m,n){return Math.max(m,n.id)},0)+1;notes.push({id:id,page:$('np').value.trim(),text:t,done:false});$('nt').value='';save()};
+</script></body></html>`;
+
 const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
@@ -525,6 +600,7 @@ const server = http.createServer(async (req, res) => {
       if (m[1] === 'noi-bo') return await noiboApi(action, req, res, ses);
       return await formApi(m[1], action, req, res, ses);
     }
+    if (isSenvioHost(host) && (pn === '/quan-tri' || pn.startsWith('/quan-tri/'))) return await lhdlAdmin(req, res, u);
     if (pn === '/api/visits') return await visitApi(u.searchParams.get('action') || 'count', req, res, getSession(req));
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
