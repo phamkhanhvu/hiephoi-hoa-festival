@@ -185,11 +185,26 @@ function proxyOld(req, res) {
 // ---------- web tĩnh ----------
 const REDIRECTS = { '/sitemap.xml': '/wp-sitemap.xml', '/sitemap_index.xml': '/wp-sitemap.xml', '/wp-admin': '/', '/wp-login.php': '/', '/feed': '/feed/' };
 
+// Mật khẩu vào /pos (thay thư mục bảo vệ "Sense POS" của Plesk). Biến môi trường POS_AUTH = "tên:mật khẩu" (nhiều cặp cách nhau dấu phẩy).
+// Chưa đặt POS_AUTH thì /pos vẫn chạy trên host cũ (chuyển tiếp), dữ liệu chưa chuyển.
+const POS_USERS = String(process.env.POS_AUTH || '').split(',').map(s => s.trim()).filter(s => s.includes(':'));
+function posAuthed(req) {
+  const m = String(req.headers.authorization || '').match(/^Basic\s+(\S+)/i);
+  if (!m) return false;
+  const pair = Buffer.from(m[1], 'base64').toString('utf8');
+  return POS_USERS.some(p => safeEq(p, pair));
+}
+
 async function handle(req, res, u, ctx) {
   const pn = u.pathname;
-  if (pn === '/pos/api.php') return posApi(req, res);
-  if (pn === '/pos/sepay.php') return sepayHook(req, res, u);
   if (pn === '/pos/__import') return posImport(req, res, u);
+  if (pn === '/pos' || pn.startsWith('/pos/')) {
+    if (!POS_USERS.length) return proxyOld(req, res);
+    if (pn === '/pos/sepay.php') return sepayHook(req, res, u);
+    if (!posAuthed(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Sense POS"', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('Cần đăng nhập.'); }
+    if (pn === '/pos/api.php') return posApi(req, res);
+    if (pn === '/pos') { res.writeHead(301, { Location: '/pos/' }); return res.end(); }
+  }
   if (pn === '/photo' || pn.startsWith('/photo/')) return proxyOld(req, res);
   if (pn === '/hooks/github') return ctx.githubHook(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
