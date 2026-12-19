@@ -8,10 +8,13 @@ $VIBE = '103.110.128.248';
 
 function post_vibe($token, $payload) {
     global $VIBE;
-    $ch = curl_init('https://sensegroup.vn/pos/__import?token=' . rawurlencode($token));
-    curl_setopt_array($ch, [CURLOPT_RESOLVE => ["sensegroup.vn:443:$VIBE"], CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 300,
-        CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0]);
+    // trước khi sensegroup.vn được gắn trên Vibe: gửi qua địa chỉ mặc định (cookie xem trước)
+    $pv = getenv('MIG_PREVIEW');
+    $ch = curl_init(($pv ? 'https://festivalhoadalat2026.n2.tinhgon.xyz' : 'https://sensegroup.vn') . '/pos/__import?token=' . rawurlencode($token));
+    $opt = [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $pv ? ['Cookie: sgpv=1'] : []),
+        CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 300];
+    if (!$pv) $opt += [CURLOPT_RESOLVE => ["sensegroup.vn:443:$VIBE"], CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0];
+    curl_setopt_array($ch, $opt);
     $r = curl_exec($ch);
     echo curl_getinfo($ch, CURLINFO_HTTP_CODE), ' ', $r === false ? curl_error($ch) : $r, "\n";
 }
