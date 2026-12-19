@@ -1,0 +1,49 @@
+<?php
+// Chuyển dữ liệu sensegroup.vn từ host cũ sang Vibe Host. Chạy trên host cũ: php mig.php <token> photo|pos
+// Không chứa bí mật: token gõ tay khi chạy.
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+[$_, $token, $what] = $argv + [null, '', ''];
+$root = getenv('HOME') . '/sensegroup.vn';
+$VIBE = '103.110.128.248';
+
+function post_vibe($token, $payload) {
+    global $VIBE;
+    $ch = curl_init('https://sensegroup.vn/pos/__import?token=' . rawurlencode($token));
+    curl_setopt_array($ch, [CURLOPT_RESOLVE => ["sensegroup.vn:443:$VIBE"], CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 300,
+        CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYHOST => 0]);
+    $r = curl_exec($ch);
+    echo curl_getinfo($ch, CURLINFO_HTTP_CODE), ' ', $r === false ? curl_error($ch) : $r, "\n";
+}
+
+if ($what === 'photo') {
+    $base = "$root/photo/data";
+    $files = []; $hits = [];
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($base, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $f) {
+        $rel = 'data/' . substr($f->getPathname(), strlen($base) + 1);
+        $n = $f->getFilename();
+        if (in_array($n, ['.htaccess', '.lock', '.cleanup', 'index.html'], true) || substr($n, -8) === '.tmp.php') continue;
+        if ($n === 'hits.php') {
+            $code = explode('/', $rel)[2];
+            $lines = explode("\n", (string) file_get_contents($f->getPathname()));
+            array_shift($lines);
+            foreach ($lines as $l) if (trim($l) !== '') $hits[] = [$code, $l];
+            continue;
+        }
+        $files[] = ['path' => $rel, 'b64' => base64_encode((string) file_get_contents($f->getPathname()))];
+    }
+    echo count($files), " files, ", count($hits), " hits\n";
+    post_vibe($token, json_encode(['photoFiles' => $files, 'photoHits' => $hits, 'photoReady' => true], JSON_UNESCAPED_SLASHES));
+} elseif ($what === 'pos') {
+    $cfg = require "$root/pos/config.php";
+    $pdo = new PDO('mysql:host=' . $cfg['host'] . ';dbname=' . $cfg['db'] . ';charset=utf8mb4', $cfg['user'], $cfg['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $docs = [];
+    foreach ($pdo->query('SELECT col, id, data FROM pos_docs', PDO::FETCH_ASSOC) as $r) $docs[] = ['col' => $r['col'], 'id' => $r['id'], 'data' => json_decode($r['data'])];
+    $vers = [];
+    foreach ($pdo->query('SELECT col, v FROM pos_vers', PDO::FETCH_ASSOC) as $r) $vers[$r['col']] = (int) $r['v'];
+    echo count($docs), " docs\n";
+    post_vibe($token, json_encode(['replace' => true, 'docs' => $docs, 'vers' => $vers], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+} else {
+    echo "usage: php mig.php <token> photo|pos\n";
+}
