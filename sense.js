@@ -194,12 +194,14 @@ const REDIRECTS = { '/sitemap.xml': '/wp-sitemap.xml', '/sitemap_index.xml': '/w
 
 // Mật khẩu vào /pos (thay thư mục bảo vệ "Sense POS" của Plesk). Biến môi trường POS_AUTH = "tên:mật khẩu" (nhiều cặp cách nhau dấu phẩy).
 // Chưa đặt POS_AUTH thì /pos vẫn chạy trên host cũ (chuyển tiếp), dữ liệu chưa chuyển.
-const POS_USERS = String(process.env.POS_AUTH || '').split(',').map(s => s.trim()).filter(s => s.includes(':'));
+// Mục không có dấu ":" là chỉ mật khẩu (tên đăng nhập gõ gì cũng được).
+const POS_USERS = String(process.env.POS_AUTH || '').split(',').map(s => s.trim()).filter(Boolean);
 function posAuthed(req) {
   const m = String(req.headers.authorization || '').match(/^Basic\s+(\S+)/i);
   if (!m) return false;
   const pair = Buffer.from(m[1], 'base64').toString('utf8');
-  return POS_USERS.some(p => safeEq(p, pair));
+  const pass = pair.slice(pair.indexOf(':') + 1);
+  return POS_USERS.some(p => p.includes(':') ? safeEq(p, pair) : safeEq(p, pass));
 }
 
 async function handle(req, res, u, ctx) {
