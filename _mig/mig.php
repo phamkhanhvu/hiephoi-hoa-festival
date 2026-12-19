@@ -5,6 +5,23 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 [$_, $token, $what] = $argv + [null, '', ''];
 $root = getenv('HOME') . '/sensegroup.vn';
 $VIBE = '103.110.128.248';
+const FWD = <<<'PHPFWD'
+<?php
+// POS đã chuyển sang Vibe Host (19/12/2026): file này chỉ chuyển tiếp cho máy còn nhớ địa chỉ host cũ.
+$name = basename($_SERVER['SCRIPT_NAME']);
+$ch = curl_init('https://sensegroup.vn/pos/' . $name . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']));
+$h = ['Content-Type: ' . ($_SERVER['CONTENT_TYPE'] ?? 'application/json')];
+$auth = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+if ($auth === '' && isset($_SERVER['PHP_AUTH_USER'])) $auth = 'Basic ' . base64_encode($_SERVER['PHP_AUTH_USER'] . ':' . ($_SERVER['PHP_AUTH_PW'] ?? ''));
+if ($auth !== '') $h[] = 'Authorization: ' . $auth;
+curl_setopt_array($ch, [CURLOPT_RESOLVE => ['sensegroup.vn:443:103.110.128.248'], CURLOPT_POST => true, CURLOPT_POSTFIELDS => file_get_contents('php://input'),
+    CURLOPT_HTTPHEADER => $h, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30]);
+$out = curl_exec($ch);
+http_response_code($out === false ? 502 : (curl_getinfo($ch, CURLINFO_HTTP_CODE) ?: 502));
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+echo $out === false ? '{"error":"server"}' : $out;
+PHPFWD;
 
 function post_vibe($token, $payload) {
     global $VIBE;
@@ -47,6 +64,12 @@ if ($what === 'photo') {
     foreach ($pdo->query('SELECT col, v FROM pos_vers', PDO::FETCH_ASSOC) as $r) $vers[$r['col']] = (int) $r['v'];
     echo count($docs), " docs\n";
     post_vibe($token, json_encode(['replace' => true, 'docs' => $docs, 'vers' => $vers], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+} elseif ($what === 'posfwd') {
+    foreach (['api.php', 'sepay.php'] as $f) {
+        if (!is_file("$root/pos/$f.bak-old")) copy("$root/pos/$f", "$root/pos/$f.bak-old");
+        file_put_contents("$root/pos/$f", FWD);
+    }
+    echo "pos forwarders installed\n";
 } else {
-    echo "usage: php mig.php <token> photo|pos\n";
+    echo "usage: php mig.php <token> photo|pos|posfwd\n";
 }
