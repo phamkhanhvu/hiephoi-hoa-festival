@@ -610,7 +610,9 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase();
-    if (sense.isSenseHost(host)) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
+    // xem trước sensegroup.vn trên địa chỉ mặc định của Vibe: mở /?__sg=1 một lần (đặt cookie), ?__sg=0 để tắt
+    if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__sg')) { const on = u.searchParams.get('__sg') === '1'; res.writeHead(302, { 'Set-Cookie': `sgpv=${on ? 1 : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
+    if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
     const de = isDalatEventHost(host);
     let pn = u.pathname;
     if (de && (u.pathname === '/festivalhoadalat2026' || u.pathname.startsWith('/festivalhoadalat2026/'))) { res.writeHead(301, { Location: 'https://dfa.com.vn/festival-hoa-da-lat' }); return res.end(); }

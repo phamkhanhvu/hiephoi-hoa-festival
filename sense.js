@@ -208,7 +208,7 @@ async function handle(req, res, u, ctx) {
   if (pn === '/photo' || pn.startsWith('/photo/')) return proxyOld(req, res);
   if (pn === '/hooks/github') return ctx.githubHook(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
-  if ((req.headers.host || '').startsWith('www.')) { res.writeHead(301, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
+  if ((req.headers.host || '').startsWith('www.sensegroup')) { res.writeHead(301, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
   if (REDIRECTS[pn.replace(/\/$/, '') || pn]) { res.writeHead(301, { Location: REDIRECTS[pn.replace(/\/$/, '') || pn] }); return res.end(); }
   if (pn.startsWith('/wp-json') || pn.startsWith('/wp-admin/') || pn === '/xmlrpc.php') { res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Gone'); }
   const root = ctx.srcDir('sensegroup');
