@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const crypto = require('crypto');
+const photo = require('./photo');
 
 const OLD_IP = '103.138.88.43'; // host Mắt Bão cũ (gói mở tạm, hết hẳn khoảng 26/12/2026)
 const IMPORT_HASH = 'da2033eadeefccf6a174628234437b948c08d6726bb233be9d0599105f26eacd'; // thay khi tạo token
@@ -14,6 +15,7 @@ const isSenseHost = h => /(^|\.)sensegroup\.vn$/.test(h) || /^sg\./.test(h);
 // ---------- POS: lưu PostgreSQL (bảng pos_docs giống MySQL cũ) ----------
 let pg = null, mem = null;
 async function posInit(pool) {
+  await photo.init(pool);
   if (pool) {
     pg = pool;
     await pg.query('CREATE TABLE IF NOT EXISTS pos_docs (col varchar(40) NOT NULL, id varchar(80) NOT NULL, data text NOT NULL, PRIMARY KEY (col, id))');
@@ -158,6 +160,11 @@ async function posImport(req, res, u) {
   const t = String(u.searchParams.get('token') || '');
   if (req.method !== 'POST' || !t || !safeEq(crypto.createHash('sha256').update(t).digest('hex'), IMPORT_HASH)) return sendJson(res, 404, '{"error":"not_found"}');
   let inp; try { inp = JSON.parse(await readRaw(req, 60e6)); } catch (e) { return sendJson(res, 400, '{"error":"bad"}'); }
+  if (inp && Array.isArray(inp.photoFiles)) {
+    const n = await photo.importFiles(inp.photoFiles); await photo.importHits(inp.photoHits || []);
+    if (inp.photoReady) await photo.markReady();
+    return sendJson(res, 200, { ok: true, photoFiles: n });
+  }
   if (!inp || !Array.isArray(inp.docs)) return sendJson(res, 400, '{"error":"bad"}');
   if (inp.replace) { if (pg) { await pg.query('DELETE FROM pos_docs'); await pg.query('DELETE FROM pos_vers'); } else { mem.docs.clear(); mem.vers.clear(); } }
   let n = 0;
@@ -205,7 +212,10 @@ async function handle(req, res, u, ctx) {
     if (pn === '/pos/api.php') return posApi(req, res);
     if (pn === '/pos') { res.writeHead(301, { Location: '/pos/' }); return res.end(); }
   }
-  if (pn === '/photo' || pn.startsWith('/photo/')) return proxyOld(req, res);
+  if (pn === '/photo' || pn.startsWith('/photo/')) {
+    if (!(await photo.ready())) return proxyOld(req, res);
+    return photo.handle(req, res, u, path.join(ctx.srcDir('sensegroup'), 'photo'));
+  }
   if (pn === '/hooks/github') return ctx.githubHook(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   if ((req.headers.host || '').startsWith('www.sensegroup')) { res.writeHead(301, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
