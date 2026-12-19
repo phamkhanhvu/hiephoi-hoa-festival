@@ -443,7 +443,8 @@ const CACHE = process.env.CACHE_DIR || path.join(ROOT, '.cache');
 const SOURCES = {
   dalatevent: { repo: 'phamkhanhvu/zalomini-dalatevent', branch: 'site' },
   game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' },
-  senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' }
+  senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' },
+  sensegroup: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'sensegroup-site' }
 };
 const srcDir = n => path.join(CACHE, n, 'current');
 const srcReady = n => fs.existsSync(path.join(srcDir(n), 'index.html'));
@@ -478,6 +479,7 @@ function startSync() {
 }
 const isDalatEventHost = h => /(^|\.)dalatevent\.com$/.test(h) || /^de\./.test(h) || /dalatevent/.test(h);
 
+const sense = require('./sense');
 const isSenvioHost = h => /(^|\.)langhoadalat\.com$/.test(h) || /^bt\./.test(h);
 
 function json(res, o, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); }
@@ -608,6 +610,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase();
+    if (sense.isSenseHost(host)) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
     const de = isDalatEventHost(host);
     let pn = u.pathname;
     if (de && (u.pathname === '/festivalhoadalat2026' || u.pathname.startsWith('/festivalhoadalat2026/'))) { res.writeHead(301, { Location: 'https://dfa.com.vn/festival-hoa-da-lat' }); return res.end(); }
@@ -641,4 +644,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-initStore().then(() => server.listen(PORT, '0.0.0.0', () => { console.log('Lắng nghe cổng', PORT); startSync(); })).catch(e => { console.error(e); process.exit(1); });
+initStore().then(() => sense.posInit(pool)).then(() => server.listen(PORT, '0.0.0.0', () => { console.log('Lắng nghe cổng', PORT); startSync(); })).catch(e => { console.error(e); process.exit(1); });

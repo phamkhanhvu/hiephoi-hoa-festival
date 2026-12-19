@@ -1,0 +1,238 @@
+// sensegroup.vn trên Vibe Host: web tĩnh xuất từ WordPress + POS quán (thay pos/api.php, pos/sepay.php)
+// + chuyển tiếp tạm phần chưa chuyển (/photo) về host cũ.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const https = require('https');
+const crypto = require('crypto');
+
+const OLD_IP = '103.138.88.43'; // host Mắt Bão cũ (gói mở tạm, hết hẳn khoảng 26/12/2026)
+const IMPORT_HASH = 'da2033eadeefccf6a174628234437b948c08d6726bb233be9d0599105f26eacd'; // thay khi tạo token
+
+const isSenseHost = h => /(^|\.)sensegroup\.vn$/.test(h) || /^sg\./.test(h);
+
+// ---------- POS: lưu PostgreSQL (bảng pos_docs giống MySQL cũ) ----------
+let pg = null, mem = null;
+async function posInit(pool) {
+  if (pool) {
+    pg = pool;
+    await pg.query('CREATE TABLE IF NOT EXISTS pos_docs (col varchar(40) NOT NULL, id varchar(80) NOT NULL, data text NOT NULL, PRIMARY KEY (col, id))');
+    await pg.query('CREATE TABLE IF NOT EXISTS pos_vers (col varchar(40) PRIMARY KEY, v bigint NOT NULL DEFAULT 0)');
+  } else {
+    mem = { docs: new Map(), vers: new Map() }; // chạy thử cục bộ khi không có DATABASE_URL
+  }
+}
+const k2 = (c, i) => c + '\u0000' + i;
+async function dbAll(col) {
+  if (pg) return (await pg.query('SELECT id, data FROM pos_docs WHERE col = $1', [col])).rows;
+  return [...mem.docs.entries()].filter(([k]) => k.startsWith(col + '\u0000')).map(([k, v]) => ({ id: k.slice(col.length + 1), data: v }));
+}
+async function dbGet(col, id) {
+  if (pg) { const r = await pg.query('SELECT data FROM pos_docs WHERE col = $1 AND id = $2', [col, id]); return r.rows.length ? r.rows[0].data : null; }
+  return mem.docs.has(k2(col, id)) ? mem.docs.get(k2(col, id)) : null;
+}
+async function dbSet(col, id, data) {
+  if (pg) return pg.query('INSERT INTO pos_docs (col, id, data) VALUES ($1, $2, $3) ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data', [col, id, data]);
+  mem.docs.set(k2(col, id), data);
+}
+async function dbInsertIgnore(col, id, data) {
+  if (pg) return (await pg.query('INSERT INTO pos_docs (col, id, data) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING', [col, id, data])).rowCount > 0;
+  if (mem.docs.has(k2(col, id))) return false; mem.docs.set(k2(col, id), data); return true;
+}
+async function dbDel(col, id) {
+  if (pg) return pg.query('DELETE FROM pos_docs WHERE col = $1 AND id = $2', [col, id]);
+  mem.docs.delete(k2(col, id));
+}
+async function bump(col) {
+  if (pg) return pg.query('INSERT INTO pos_vers (col, v) VALUES ($1, 1) ON CONFLICT (col) DO UPDATE SET v = pos_vers.v + 1', [col]);
+  mem.vers.set(col, (mem.vers.get(col) || 0) + 1);
+}
+async function vers() {
+  if (pg) { const o = {}; for (const r of (await pg.query('SELECT col, v FROM pos_vers')).rows) o[r.col] = Number(r.v); return o; }
+  return Object.fromEntries(mem.vers);
+}
+
+const isNum = x => typeof x === 'number' || (typeof x === 'string' && x.trim() !== '' && !isNaN(Number(x)));
+function rowmatch(d, w) {
+  for (const c of w) {
+    if (!Array.isArray(c)) return false;
+    const [f, o, v] = c;
+    const x = Object.prototype.hasOwnProperty.call(d, f) ? d[f] : null;
+    switch (o) {
+      case '==': if (v === null) { if (x !== null) return false; } else if (x !== v) return false; break;
+      case '!=': if (x === v) return false; break;
+      case '>=': if (x === null || !(x >= v)) return false; break;
+      case '>': if (x === null || !(x > v)) return false; break;
+      case '<=': if (x === null || !(x <= v)) return false; break;
+      case '<': if (x === null || !(x < v)) return false; break;
+      default: return false;
+    }
+  }
+  return true;
+}
+function cmp(a, b) { // gần với toán tử <=> của PHP cho số / chuỗi / null
+  if (a === b) return 0;
+  if (a === null || a === undefined) return (b === null || b === undefined) ? 0 : -1;
+  if (b === null || b === undefined) return 1;
+  if (isNum(a) && isNum(b)) return Number(a) < Number(b) ? -1 : Number(a) > Number(b) ? 1 : 0;
+  const x = String(a), y = String(b); return x < y ? -1 : x > y ? 1 : 0;
+}
+const parse = s => { try { const d = JSON.parse(s); return d && typeof d === 'object' ? d : {}; } catch (e) { return {}; } };
+
+function sendJson(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  res.end(typeof obj === 'string' ? obj : JSON.stringify(obj));
+}
+function readRaw(req, max) {
+  return new Promise((resolve, reject) => {
+    let n = 0; const ch = [];
+    req.on('data', c => { n += c.length; if (n > max) { reject(new Error('too_large')); req.destroy(); } else ch.push(c); });
+    req.on('end', () => resolve(Buffer.concat(ch).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+async function posApi(req, res) {
+  if ((req.headers['sec-fetch-site'] || '') === 'cross-site') return sendJson(res, 403, '{"error":"forbidden"}');
+  if (req.method !== 'POST') return sendJson(res, 400, '{"error":"bad_request"}');
+  let inp; try { inp = JSON.parse(await readRaw(req, 8e6)); } catch (e) { inp = null; }
+  if (!inp || typeof inp !== 'object' || Array.isArray(inp)) return sendJson(res, 400, '{"error":"bad_request"}');
+  const op = inp.op || '';
+  const col = String(inp.col ?? '').replace(/[^a-zA-Z0-9_\-]/g, '');
+  const id = String(inp.id ?? '').replace(/[^a-zA-Z0-9_\-.]/g, '');
+  try {
+    if (op === 'ver') return sendJson(res, 200, await vers());
+    if (col === '') return sendJson(res, 400, '{"error":"col"}');
+    if (op === 'query') {
+      const where = Array.isArray(inp.where) ? inp.where : [];
+      const limit = Math.max(1, Math.min(5000, parseInt(inp.limit ?? 5000, 10) || 1));
+      let rows = (await dbAll(col)).map(r => ({ id: r.id, data: parse(r.data) })).filter(r => rowmatch(r.data, where));
+      rows.sort((a, b) => cmp(a.id.toLowerCase(), b.id.toLowerCase()));
+      const ob = inp.orderBy;
+      if (ob) rows.sort((a, b) => cmp(a.data[ob] ?? null, b.data[ob] ?? null));
+      return sendJson(res, 200, { docs: rows.slice(0, limit) });
+    }
+    if (op === 'get') {
+      const d = await dbGet(col, id);
+      return sendJson(res, 200, d !== null ? { exists: true, data: JSON.parse(d) } : { exists: false });
+    }
+    if (op === 'set') {
+      if (id === '' || !inp.data || typeof inp.data !== 'object') return sendJson(res, 400, '{"error":"bad"}');
+      await dbSet(col, id, JSON.stringify(inp.data)); await bump(col); return sendJson(res, 200, '{"ok":true}');
+    }
+    if (op === 'claim') {
+      const won = await dbInsertIgnore('claims', id, JSON.stringify({ at: Math.floor(Date.now() / 1000) }));
+      return sendJson(res, 200, { won });
+    }
+    if (op === 'del') { await dbDel(col, id); await bump(col); return sendJson(res, 200, '{"ok":true}'); }
+    return sendJson(res, 400, '{"error":"op"}');
+  } catch (e) { console.error('pos', e.message); return sendJson(res, 500, '{"error":"server"}'); }
+}
+
+const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+async function sepayHook(req, res, u) {
+  try {
+    const confRaw = await dbGet('config', 'sepay');
+    const conf = confRaw ? parse(confRaw) : {};
+    const key = String(conf.key || '');
+    const auth = String(req.headers.authorization || '').trim();
+    const qk = String(u.searchParams.get('key') || '');
+    const ok = key !== '' && (safeEq('Apikey ' + key, auth) || (qk !== '' && safeEq(key, qk)));
+    if (!ok) return sendJson(res, 401, '{"success":false,"error":"unauthorized"}');
+    let inp; try { inp = JSON.parse(await readRaw(req, 1e6)); } catch (e) { inp = null; }
+    if (!inp || typeof inp !== 'object' || inp.id === undefined || inp.id === null) return sendJson(res, 400, '{"success":false}');
+    if ((inp.transferType || '') !== 'in') return sendJson(res, 200, '{"success":true,"ignored":true}');
+    const id = String(inp.id).replace(/[^0-9A-Za-z_\-]/g, '');
+    const doc = {
+      sid: id, amount: Math.round(Number(inp.transferAmount || 0)), content: String(inp.content ?? ''),
+      code: String(inp.code ?? ''), gateway: String(inp.gateway ?? ''), acc: String(inp.accountNumber ?? ''),
+      ref: String(inp.referenceCode ?? ''), bankTime: String(inp.transactionDate ?? ''), at: Date.now(), billId: null
+    };
+    if (await dbInsertIgnore('bank_tx', 'sp' + id, JSON.stringify(doc))) await bump('bank_tx');
+    return sendJson(res, 200, '{"success":true}');
+  } catch (e) { console.error('sepay', e.message); return sendJson(res, 500, '{"success":false}'); }
+}
+
+// nhập dữ liệu POS từ host cũ (một lần, khoá bằng token)
+async function posImport(req, res, u) {
+  const t = String(u.searchParams.get('token') || '');
+  if (req.method !== 'POST' || !t || !safeEq(crypto.createHash('sha256').update(t).digest('hex'), IMPORT_HASH)) return sendJson(res, 404, '{"error":"not_found"}');
+  let inp; try { inp = JSON.parse(await readRaw(req, 60e6)); } catch (e) { return sendJson(res, 400, '{"error":"bad"}'); }
+  if (!inp || !Array.isArray(inp.docs)) return sendJson(res, 400, '{"error":"bad"}');
+  if (inp.replace) { if (pg) { await pg.query('DELETE FROM pos_docs'); await pg.query('DELETE FROM pos_vers'); } else { mem.docs.clear(); mem.vers.clear(); } }
+  let n = 0;
+  for (const d of inp.docs) { if (!d || typeof d.col !== 'string' || typeof d.id !== 'string') continue; await dbSet(d.col, d.id, JSON.stringify(d.data ?? {})); n++; }
+  for (const [c, v] of Object.entries(inp.vers || {})) {
+    if (pg) await pg.query('INSERT INTO pos_vers (col, v) VALUES ($1, $2) ON CONFLICT (col) DO UPDATE SET v = GREATEST(pos_vers.v, EXCLUDED.v) + 1', [c, Number(v) || 0]);
+    else mem.vers.set(c, (Number(v) || 0) + 1);
+  }
+  return sendJson(res, 200, { ok: true, docs: n });
+}
+
+// ---------- chuyển tiếp tạm về host cũ ----------
+function proxyOld(req, res) {
+  const headers = { ...req.headers, host: 'sensegroup.vn' };
+  delete headers['x-forwarded-host']; delete headers.connection;
+  const p = https.request({ host: OLD_IP, servername: 'sensegroup.vn', port: 443, method: req.method, path: req.url, headers, timeout: 60000 }, r => {
+    const h = { ...r.headers }; delete h.connection; delete h['transfer-encoding'];
+    res.writeHead(r.statusCode || 502, h); r.pipe(res);
+  });
+  p.on('timeout', () => p.destroy(new Error('timeout')));
+  p.on('error', e => { if (!res.headersSent) { res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }); } res.end('Tạm thời không kết nối được, vui lòng thử lại.'); console.error('proxyOld', e.message); });
+  req.pipe(p);
+}
+
+// ---------- web tĩnh ----------
+const REDIRECTS = { '/sitemap.xml': '/wp-sitemap.xml', '/sitemap_index.xml': '/wp-sitemap.xml', '/wp-admin': '/', '/wp-login.php': '/', '/feed': '/feed/' };
+
+async function handle(req, res, u, ctx) {
+  const pn = u.pathname;
+  if (pn === '/pos/api.php') return posApi(req, res);
+  if (pn === '/pos/sepay.php') return sepayHook(req, res, u);
+  if (pn === '/pos/__import') return posImport(req, res, u);
+  if (pn === '/photo' || pn.startsWith('/photo/')) return proxyOld(req, res);
+  if (pn === '/hooks/github') return ctx.githubHook(req, res);
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  if ((req.headers.host || '').startsWith('www.')) { res.writeHead(301, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
+  if (REDIRECTS[pn.replace(/\/$/, '') || pn]) { res.writeHead(301, { Location: REDIRECTS[pn.replace(/\/$/, '') || pn] }); return res.end(); }
+  if (pn.startsWith('/wp-json') || pn.startsWith('/wp-admin/') || pn === '/xmlrpc.php') { res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Gone'); }
+  const root = ctx.srcDir('sensegroup');
+  if (!ctx.srcReady('sensegroup')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
+  // /?p=123 (link cũ) → đường dẫn đẹp nếu có trong bảng
+  if (pn === '/' && (u.searchParams.get('p') || u.searchParams.get('page_id'))) {
+    try { const map = JSON.parse(fs.readFileSync(path.join(root, '_ids.json'), 'utf8')); const to = map[u.searchParams.get('p') || u.searchParams.get('page_id')]; if (to) { res.writeHead(301, { Location: to }); return res.end(); } } catch (e) {}
+  }
+  let rel; try { rel = decodeURIComponent(pn); } catch (e) { res.writeHead(400); return res.end(); }
+  rel = path.normalize(rel).replace(/^([/\\])+/, '');
+  if (rel.split(/[/\\]/).some(p => p.startsWith('.') && p !== '.well-known')) return notFound(req, res, root, ctx);
+  let f = path.join(root, rel);
+  if (f !== root && !f.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+  let st = null; try { st = fs.statSync(f); } catch (e) {}
+  if (st && st.isDirectory()) {
+    if (!pn.endsWith('/')) { res.writeHead(301, { Location: pn + '/' + u.search }); return res.end(); }
+    f = path.join(f, 'index.html'); st = null; try { st = fs.statSync(f); } catch (e) {}
+  }
+  if (!st && !path.extname(rel) && fs.existsSync(path.join(f, 'index.html'))) { res.writeHead(301, { Location: pn + '/' + u.search }); return res.end(); }
+  if (!st) return notFound(req, res, root, ctx);
+  // ảnh PNG đã nén sang JPEG (giữ tên file cũ để link không đổi): trả đúng loại theo nội dung
+  if (/^wp-content\/uploads\/.+\.png$/i.test(rel.replace(/\\/g, '/'))) {
+    const fd = fs.openSync(f, 'r'), b = Buffer.alloc(3); fs.readSync(fd, b, 0, 3, 0); fs.closeSync(fd);
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) {
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': st.size, 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(f).pipe(res);
+    }
+  }
+  return ctx.sendFile(req, res, f);
+}
+function notFound(req, res, root, ctx) {
+  const f = path.join(root, '404.html');
+  if (fs.existsSync(f)) {
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(f).pipe(res);
+  }
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Không tìm thấy trang.');
+}
+
+module.exports = { isSenseHost, handle, posInit };
