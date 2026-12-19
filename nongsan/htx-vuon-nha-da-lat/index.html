@@ -65,6 +65,10 @@
 .social{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
 .social a{background:var(--mist);color:var(--tea);text-decoration:none;font-weight:600;padding:.6rem 1.1rem;border-radius:99px;font-size:.9rem}
 .social a:hover{background:var(--leaf)}
+.vgal{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 220px;gap:.9rem;margin-top:4rem}
+.vgal figure{border-radius:20px;overflow:hidden}.vgal .big{grid-row:span 2}.vgal .wide{grid-column:span 2}
+.vgal img{width:100%;height:100%;object-fit:cover;display:block;transition:.6s}.vgal figure:hover img{transform:scale(1.05)}
+@media (max-width:860px){.vgal{grid-template-columns:1fr 1fr;grid-template-rows:240px 160px 160px}.vgal .big{grid-column:span 2;grid-row:auto}}
 .agent{background:var(--tea);color:#fff}
 .agent h3{color:#fff}.agent p,.agent li{color:#c9d6cc}
 .agent ul{list-style:none;display:grid;gap:.5rem;margin:1rem 0 1.4rem}
@@ -75,7 +79,7 @@
 <header id="hd" class="solid">
   <div class="wrap nav">
     <a class="brand" href="/" aria-label="Nông sản Xuân Trường – Đà Lạt">
-      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1d3a2a"/><path d="M32 13c11 7 15 17 11 27-3 7-11 11-11 11s-8-4-11-11c-4-10 0-20 11-27z" fill="#a7c957"/><path d="M32 20v31M32 30l-6-5M32 38l7-6" stroke="#1d3a2a" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <img src="/img/logo-icon.jpg" alt="" class="logo-ic">
       <span>Nông sản Xuân Trường<small>Đà Lạt · Lâm Đồng</small></span>
     </a>
     <button class="burger" id="bg" aria-label="Mở menu">☰</button>
@@ -132,7 +136,7 @@
     <div class="kicker">Giới thiệu</div>
     <h2 class="sec-title">“Mảnh vườn chung” giữa thủ phủ nông sản</h2>
     <div class="story">
-      <div class="simg"><img src="https://vuonnhadalat.com/upload/images/vuon-nha-2.jpg" alt="Công nghệ sấy thăng hoa tại Vườn Nhà Đà Lạt" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></div>
+      <div class="simg"><img src="/img/vndl-so-che.jpg" alt="Sơ chế, đóng gói tại HTX Vườn Nhà Đà Lạt" loading="lazy"></div>
       <div>
         <h3>Canh tác thuận tự nhiên</h3>
         <p>Phương châm “Canh tác an toàn – Có trách nhiệm – Ưu tiên sinh học”. Quy trình khép kín từ chọn giống đến thu hoạch, nuôi dưỡng bằng đất sạch, nước sạch và sự tận tâm của hơn 200 hộ nông dân liên kết.</p>
@@ -150,6 +154,12 @@
         <p>Hợp tác xã vận hành theo mô hình kinh tế tuần hoàn, tận dụng phụ phẩm nông nghiệp để bảo vệ đất và giữ sinh kế bền vững cho nông dân. Vườn sẵn sàng đón khách tham quan thực địa để xem tận mắt quy trình sản xuất.</p>
         <p style="margin-top:.8rem">Một số sản phẩm chủ lực mang nhãn hiệu chứng nhận “Đà Lạt – Kết tinh kỳ diệu từ đất lành”.</p>
       </div>
+    </div>
+    <div class="vgal">
+      <figure class="big"><img src="/img/vndl-hop.jpg" alt="Thùng rau củ quả HTX Vườn Nhà Đà Lạt" loading="lazy"></figure>
+      <figure><img src="/img/vndl-cai.jpg" alt="Cải đóng gói có mã QR truy xuất" loading="lazy"></figure>
+      <figure><img src="/img/vndl-cai-2.jpg" alt="Rau đóng túi sẵn sàng giao" loading="lazy"></figure>
+      <figure class="wide"><img src="/img/vndl-quay.jpg" alt="Quầy rau củ đóng gói Vườn Nhà Đà Lạt" loading="lazy"></figure>
     </div>
   </div>
 </section>
