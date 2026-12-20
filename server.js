@@ -619,7 +619,7 @@ const server = http.createServer(async (req, res) => {
     // xem trước blog trên địa chỉ mặc định: /?__blog=tpdl hoặc /?__blog=dalatmap (đặt cookie), ?__blog=0 để tắt
     if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__blog')) { const b = u.searchParams.get('__blog'); const on = !!blogs.SITES[b]; res.writeHead(302, { 'Set-Cookie': `bpv=${on ? b : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
     const blogKey = u.pathname === '/hooks/github' ? null : blogs.siteFor(host, req.headers.cookie);
-    if (blogKey) return blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile });
+    if (blogKey) return blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
     if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
     const de = isDalatEventHost(host);
     let pn = u.pathname;
@@ -655,4 +655,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-initStore().then(() => sense.posInit(pool)).then(() => server.listen(PORT, '0.0.0.0', () => { console.log('Lắng nghe cổng', PORT); startSync(); })).catch(e => { console.error(e); process.exit(1); });
+initStore().then(() => sense.posInit(pool)).then(() => blogs.init(pool)).then(() => server.listen(PORT, '0.0.0.0', () => { console.log('Lắng nghe cổng', PORT); startSync(); })).catch(e => { console.error(e); process.exit(1); });
