@@ -445,7 +445,9 @@ const SOURCES = {
   dalatevent: { repo: 'phamkhanhvu/zalomini-dalatevent', branch: 'site' },
   game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' },
   senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' },
-  sensegroup: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'sensegroup-site' }
+  sensegroup: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'sensegroup-site' },
+  tpdl: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'thanhphodalat-site' }, // thanhphodalat.com (blogs.js)
+  dalatmap: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'dalatmap-site' } // dalatmap.com (blogs.js)
 };
 const srcDir = n => path.join(CACHE, n, 'current');
 const srcReady = n => fs.existsSync(path.join(srcDir(n), 'index.html'));
@@ -481,6 +483,7 @@ function startSync() {
 const isDalatEventHost = h => /(^|\.)dalatevent\.com$/.test(h) || /^de\./.test(h) || /dalatevent/.test(h);
 
 const sense = require('./sense');
+const blogs = require('./blogs');
 const isSenvioHost = h => /(^|\.)langhoadalat\.com$/.test(h) || /^bt\./.test(h);
 
 function json(res, o, code = 200) { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(o)); }
@@ -613,6 +616,10 @@ const server = http.createServer(async (req, res) => {
     const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase();
     // xem trước sensegroup.vn trên địa chỉ mặc định của Vibe: mở /?__sg=1 một lần (đặt cookie), ?__sg=0 để tắt
     if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__sg')) { const on = u.searchParams.get('__sg') === '1'; res.writeHead(302, { 'Set-Cookie': `sgpv=${on ? 1 : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
+    // xem trước blog trên địa chỉ mặc định: /?__blog=tpdl hoặc /?__blog=dalatmap (đặt cookie), ?__blog=0 để tắt
+    if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__blog')) { const b = u.searchParams.get('__blog'); const on = !!blogs.SITES[b]; res.writeHead(302, { 'Set-Cookie': `bpv=${on ? b : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
+    const blogKey = u.pathname === '/hooks/github' ? null : blogs.siteFor(host, req.headers.cookie);
+    if (blogKey) return blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile });
     if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
     const de = isDalatEventHost(host);
     let pn = u.pathname;
