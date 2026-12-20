@@ -1,0 +1,144 @@
+{
+ "name": "Sense Group",
+ "domain": "sensegroup.vn",
+ "themeColor": "#118847",
+ "logoHtml": "",
+ "listPath": "/blog/",
+ "listName": "Blog",
+ "assetDir": "blog-assets",
+ "keepRobots": false,
+ "logoImgHtml": "<img src=\"/wp-content/uploads/2026/11/sense-group-logo-vuong.png\" height=\"44\" style=\"height:44px;width:auto\" alt=\"Sense Group - Starting from the sense\">",
+ "favicon": "/wp-content/uploads/2024/07/icon-co-1.png",
+ "orgLogo": "/wp-content/uploads/2026/11/sense-group-logo-vuong.png",
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Montserrat:wght@700;800&display=swap",
+ "theme": {
+  "serif": "\"Montserrat\",system-ui,sans-serif",
+  "sans": "\"Inter\",system-ui,sans-serif",
+  "accent": "#118847",
+  "accent2": "#F26A21",
+  "bg": "#ffffff",
+  "soft": "#f0f7f3",
+  "ink": "#0A1428",
+  "line": "#e3e8e5",
+  "paper": "#ffffff",
+  "muted": "#56625c"
+ },
+ "description": "Blog Sense Group: kinh nghiệm tổ chức sự kiện, tiệc cưới, marketing, quay TVC và làm thương hiệu tại Đà Lạt, cùng tin tức hoạt động của công ty.",
+ "homeTitle": "Blog Sense Group - Kinh nghiệm tổ chức sự kiện, marketing, cưới và TVC tại Đà Lạt",
+ "homeH1": "Blog Sense Group - sự kiện, marketing, thương hiệu tại Đà Lạt",
+ "homeIntro": "<strong>Starting from the sense.</strong> Kinh nghiệm tổ chức sự kiện, tiệc cưới, marketing, quay phim TVC và làm thương hiệu tại Đà Lạt từ đội ngũ Sense Group. Cần tư vấn? Gọi <a href=\"tel:+84912097502\">0912 097 502</a>.",
+ "about": "Sense Group (Công ty TNHH Giác Quan Đà Lạt) - agency sáng tạo, sự kiện và công nghệ tại Đà Lạt từ 2017.",
+ "publisher": "Công ty TNHH Giác Quan Đà Lạt (Sense Group)",
+ "publisherUrl": "https://sensegroup.vn",
+ "author": "Sense Group",
+ "cats": {
+  "dich-vu-cung-cap": "Dịch vụ",
+  "to-chuc-su-kien": "Tổ chức sự kiện",
+  "hoat-dong-cong-ty": "Hoạt động công ty",
+  "bao-chi": "Báo chí",
+  "dao-tao": "Đào tạo",
+  "cac-giai-thuong": "Giải thưởng",
+  "cac-du-an-da-thuc-hien": "Dự án",
+  "tuyen-dung": "Tuyển dụng",
+  "giac-quan": "Giác Quan"
+ },
+ "catDesc": {
+  "dich-vu-cung-cap": "Các dịch vụ Sense Group cung cấp tại Đà Lạt: tổ chức sự kiện, marketing, quay phim TVC, thiết kế thi công, nhân sự sự kiện.",
+  "to-chuc-su-kien": "Kinh nghiệm và kiến thức tổ chức sự kiện tại Đà Lạt từ đội ngũ Sense Media & Event.",
+  "hoat-dong-cong-ty": "Tin tức hoạt động của Sense Group và các dự án cộng đồng tại Đà Lạt.",
+  "bao-chi": "Báo chí viết về Sense Group.",
+  "dao-tao": "Các khoá đào tạo, workshop do Sense Group tổ chức.",
+  "cac-giai-thuong": "Giải thưởng và ghi nhận dành cho Sense Group.",
+  "cac-du-an-da-thuc-hien": "Những dự án tiêu biểu Sense Group đã thực hiện.",
+  "tuyen-dung": "Tin tuyển dụng của Sense Group.",
+  "giac-quan": "Câu chuyện Giác Quan."
+ },
+ "nav": [
+  [
+   "Trang chủ",
+   "/"
+  ],
+  [
+   "Blog",
+   "/blog/"
+  ],
+  [
+   "Dịch vụ",
+   "/category/dich-vu-cung-cap/"
+  ],
+  [
+   "Sự kiện",
+   "/category/to-chuc-su-kien/"
+  ],
+  [
+   "Hoạt động",
+   "/category/hoat-dong-cong-ty/"
+  ],
+  [
+   "Tuyển dụng",
+   "/tuyen-dung/"
+  ],
+  [
+   "Liên hệ",
+   "/#lien-he"
+  ]
+ ],
+ "footLinks": [
+  [
+   "Trang chủ",
+   "/"
+  ],
+  [
+   "Tuyển dụng",
+   "/tuyen-dung/"
+  ],
+  [
+   "Sense Cafe",
+   "/sensecafe/"
+  ],
+  [
+   "Cẩm nang du lịch Đà Lạt",
+   "/di-da-lat/"
+  ],
+  [
+   "DalatEvent",
+   "https://dalatevent.com/"
+  ]
+ ],
+ "coverColors": [
+  "#118847",
+  "#0A1428"
+ ],
+ "extraUrls": [
+  "/",
+  "/sensecafe/",
+  "/di-da-lat/",
+  "/tuyen-dung/",
+  "/contact-2/",
+  "/about/"
+ ],
+ "redirectPrefixes": {
+  "/tag/": "/blog/",
+  "/author/": "/blog/",
+  "/category/health/": "/blog/",
+  "/category/news/": "/blog/",
+  "/category/travel/": "/blog/",
+  "/category/technology/": "/blog/",
+  "/category/world/": "/blog/",
+  "/category/politics/": "/blog/",
+  "/category/environment/": "/blog/",
+  "/category/premium/": "/blog/",
+  "/category/innovation/": "/blog/",
+  "/category/productivity/": "/blog/",
+  "/category/trends/": "/blog/",
+  "/category/security/": "/blog/",
+  "/product-category/": "/",
+  "/comments/feed/": "/feed.xml"
+ },
+ "homeLatest": {
+  "file": "index.html",
+  "count": 6
+ },
+ "permalink": "/{slug}/",
+ "perPage": 12
+}
