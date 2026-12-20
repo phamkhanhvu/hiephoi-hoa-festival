@@ -160,6 +160,10 @@ async function posImport(req, res, u) {
   const t = String(u.searchParams.get('token') || '');
   if (req.method !== 'POST' || !t || !safeEq(crypto.createHash('sha256').update(t).digest('hex'), IMPORT_HASH)) return sendJson(res, 404, '{"error":"not_found"}');
   let inp; try { inp = JSON.parse(await readRaw(req, 60e6)); } catch (e) { return sendJson(res, 400, '{"error":"bad"}'); }
+  if (inp && Array.isArray(inp.stashDelete)) { // xoá kho tạm data/_mig/
+    for (const pre of inp.stashDelete) if (typeof pre === 'string' && pre.startsWith('data/_mig/')) await photo.delPrefix(pre);
+    return sendJson(res, 200, { ok: true });
+  }
   if (inp && Array.isArray(inp.photoFiles)) {
     const n = await photo.importFiles(inp.photoFiles); await photo.importHits(inp.photoHits || []);
     if (inp.photoReady) await photo.markReady();
@@ -223,8 +227,25 @@ function posVer(res, ctx) {
   return sendJson(res, 200, { source: src, commit, sha1 });
 }
 
+// work.sensegroup.vn (Sense Work): bản web tĩnh dựng sẵn, nằm ở thư mục _work của nhánh sensegroup-site
+function workSite(req, res, u, ctx) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+  const root = path.join(ctx.srcDir('sensegroup'), '_work');
+  const name = { '/': 'index.html', '/index.html': 'index.html', '/firebase-config.js': 'firebase-config.js', '/platform-firebase.js': 'platform-firebase.js', '/robots.txt': 'robots.txt' }[u.pathname];
+  if (!name) { res.writeHead(302, { Location: '/' }); return res.end(); }
+  const f = path.join(root, name);
+  if (!fs.existsSync(f)) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=15>Đang tải…'); }
+  const type = name.endsWith('.js') ? 'text/javascript; charset=utf-8' : name.endsWith('.txt') ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8';
+  const st = fs.statSync(f);
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(f).pipe(res);
+}
+
 async function handle(req, res, u, ctx) {
   const pn = u.pathname;
+  if ((req.headers.host || '').split(':')[0].toLowerCase() === 'work.sensegroup.vn') return workSite(req, res, u, ctx);
+  if (pn.startsWith('/_work/') || pn.startsWith('/_mig/')) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
   if (pn === '/pos/__import') return posImport(req, res, u);
   if (pn === '/pos/__ver') return posVer(res, ctx);
   if (pn === '/pos' || pn.startsWith('/pos/')) {

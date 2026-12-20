@@ -721,4 +721,4 @@ let readyCache = false;
 async function ready() { if (readyCache) return true; readyCache = await exists('meta/ready'); return readyCache; }
 async function markReady() { await putBuf('meta/ready', Buffer.from('1')); readyCache = true; }
 
-module.exports = { init, handle, importFiles, importHits, ready, markReady };
+module.exports = { init, handle, importFiles, importHits, ready, markReady, delPrefix };
