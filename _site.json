@@ -32,8 +32,11 @@
  "publisherUrl": "https://sensegroup.vn",
  "author": "Sense Group",
  "cats": {
-  "dich-vu-cung-cap": "Dịch vụ",
-  "to-chuc-su-kien": "Tổ chức sự kiện",
+  "sense-event": "Sense Event",
+  "sense-media": "Sense Media",
+  "sense-interior": "Sense Interior",
+  "sense-dream-land": "Sense Dream Land",
+  "dich-vu-cung-cap": "Marketing",
   "hoat-dong-cong-ty": "Hoạt động công ty",
   "bao-chi": "Báo chí",
   "dao-tao": "Đào tạo",
@@ -43,15 +46,18 @@
   "giac-quan": "Giác Quan"
  },
  "catDesc": {
-  "dich-vu-cung-cap": "Các dịch vụ Sense Group cung cấp tại Đà Lạt: tổ chức sự kiện, marketing, quay phim TVC, thiết kế thi công, nhân sự sự kiện.",
-  "to-chuc-su-kien": "Kinh nghiệm và kiến thức tổ chức sự kiện tại Đà Lạt từ đội ngũ Sense Media & Event.",
+  "dich-vu-cung-cap": "Kinh nghiệm marketing, quảng cáo và xây dựng thương hiệu cho doanh nghiệp tại Đà Lạt.",
   "hoat-dong-cong-ty": "Tin tức hoạt động của Sense Group và các dự án cộng đồng tại Đà Lạt.",
   "bao-chi": "Báo chí viết về Sense Group.",
   "dao-tao": "Các khoá đào tạo, workshop do Sense Group tổ chức.",
   "cac-giai-thuong": "Giải thưởng và ghi nhận dành cho Sense Group.",
   "cac-du-an-da-thuc-hien": "Những dự án tiêu biểu Sense Group đã thực hiện.",
   "tuyen-dung": "Tin tuyển dụng của Sense Group.",
-  "giac-quan": "Câu chuyện Giác Quan."
+  "giac-quan": "Câu chuyện Giác Quan.",
+  "sense-media": "Bài viết từ Sense Media: quay phim TVC quảng cáo, quay phim chụp ảnh sự kiện, phim cưới, livestream tại Đà Lạt.",
+  "sense-event": "Bài viết từ Sense Event: kinh nghiệm tổ chức sự kiện, hội nghị, team building, tiệc cưới và các chương trình đã thực hiện tại Đà Lạt.",
+  "sense-interior": "Bài viết từ Sense Interior về thiết kế không gian và nội thất.",
+  "sense-dream-land": "Tin tức từ Sense Dream Land."
  },
  "nav": [
   [
@@ -63,20 +69,24 @@
    "/blog/"
   ],
   [
-   "Dịch vụ",
+   "Event",
+   "/sense-event/"
+  ],
+  [
+   "Media",
+   "/sense-media/"
+  ],
+  [
+   "Interior",
+   "/sense-interior/"
+  ],
+  [
+   "Dream Land",
+   "/sense-dream-land/"
+  ],
+  [
+   "Marketing",
    "/category/dich-vu-cung-cap/"
-  ],
-  [
-   "Sự kiện",
-   "/category/to-chuc-su-kien/"
-  ],
-  [
-   "Hoạt động",
-   "/category/hoat-dong-cong-ty/"
-  ],
-  [
-   "Tuyển dụng",
-   "/tuyen-dung/"
   ],
   [
    "Liên hệ",
@@ -85,20 +95,28 @@
  ],
  "footLinks": [
   [
-   "Trang chủ",
-   "/"
+   "Sense Event",
+   "/sense-event/"
+  ],
+  [
+   "Sense Media",
+   "/sense-media/"
+  ],
+  [
+   "Sense Interior",
+   "/sense-interior/"
+  ],
+  [
+   "Sense Dream Land",
+   "/sense-dream-land/"
+  ],
+  [
+   "Sense Acoustic Cafe",
+   "/sensecafe/"
   ],
   [
    "Tuyển dụng",
    "/tuyen-dung/"
-  ],
-  [
-   "Sense Cafe",
-   "/sensecafe/"
-  ],
-  [
-   "Cẩm nang du lịch Đà Lạt",
-   "/di-da-lat/"
   ],
   [
    "DalatEvent",
@@ -133,7 +151,8 @@
   "/category/trends/": "/blog/",
   "/category/security/": "/blog/",
   "/product-category/": "/",
-  "/comments/feed/": "/feed.xml"
+  "/comments/feed/": "/feed.xml",
+  "/category/to-chuc-su-kien/": "/category/sense-event/"
  },
  "homeLatest": {
   "file": "index.html",

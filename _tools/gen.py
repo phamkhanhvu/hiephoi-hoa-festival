@@ -217,7 +217,7 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
     nav = ''.join(f'<a href="{E(u)}"{" aria-current=page" if u == active else ""}>{E(l)}</a>' for l, u in CFG['nav'])
     lds = [{'@context': 'https://schema.org', '@graph': [org_ld(), {'@type': 'WebSite', '@id': BASE + '/#web', 'url': BASE + '/', 'name': CFG['name'], 'inLanguage': 'vi-VN', 'publisher': {'@id': BASE + '/#org'},
             'potentialAction': {'@type': 'SearchAction', 'target': BASE + '/tim-kiem/?q={q}', 'query-input': 'required name=q'}}] + (ld or [])}]
-    foot_cats = ''.join(f'<li><a href="/category/{s}/">{E(n)}</a></li>' for s, n in cats.items())
+    foot_cats = ''.join(f'<li><a href="/category/{s}/">{E(n)}</a></li>' for s, n in cats.items() if by_cat.get(s))
     foot_pages = ''.join(f'<li><a href="{E(u)}">{E(l)}</a></li>' for l, u in CFG.get('footLinks', []))
     ga = CFG.get('ga4')
     ga_tag = f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{ga}")</script>' if ga else ''
@@ -413,13 +413,21 @@ def listing(base, items, title, desc, h1, intro, crumbs=None, home=False):
 
 listing(LIST, posts, CFG['homeTitle'], CFG['description'], CFG['homeH1'], CFG['homeIntro'], home=True)
 for s, nm in cats.items():
+    if not by_cat.get(s):
+        continue  # chuyên mục chưa có bài thì chưa tạo trang
     listing(f'/category/{s}/', by_cat.get(s, []), f'{nm} - {CFG["name"]}', CAT_DESC.get(s, f'Tổng hợp bài viết {nm} mới nhất trên {CFG["name"]}.'), nm, E(CAT_DESC.get(s, '')),
             crumbs=HOME_CRUMBS + [(nm, f'/category/{s}/')])
 
 # ---------- trang tĩnh ----------
 for pg in pages:
     crumbs = [('Trang chủ', '/'), (pg['title'], pg['url'])]
-    body = f'<article class="post wrap-narrow">{bc_html(crumbs)}<header class="post-head"><h1>{E(pg["title"])}</h1></header><div class="content">{pg["html"]}</div></article>'
+    h1_ = E(pg.get('h1') or pg['title'])
+    head_ = (f'<header class="branch-hero" style="--bc:{pg["accent"]}"><h1>{h1_}</h1><p>{E(pg.get("lead", ""))}</p></header>' if pg.get('accent')
+             else f'<header class="post-head"><h1>{h1_}</h1></header>')
+    body = f'<article class="post wrap-narrow">{bc_html(crumbs)}{head_}<div class="content">{pg["html"]}</div></article>'
+    lc = pg.get('latestCat')  # trang nhánh: kèm bài mới nhất của một chuyên mục
+    if lc and by_cat.get(lc):
+        body += f'<section class="wrap related"><h2 class="sec"><a href="/category/{lc}/">Bài mới từ {E(cats.get(lc, lc))} <span>Xem tất cả {len(by_cat[lc])} bài →</span></a></h2><div class="grid">{"".join(card(q) for q in by_cat[lc][:pg.get("latestCount", 9)])}</div></section>'
     write(pg['url'], layout(pg['title'], pg['desc'], pg['url'], body, image=pg.get('image') or CFG.get('ogImage'), ld=[bc_ld(crumbs)], extra_head=pg.get('head', ''), active=pg['url']))
 
 # tìm kiếm
