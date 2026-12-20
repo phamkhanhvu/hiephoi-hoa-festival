@@ -18,7 +18,8 @@ foreach ($dirs as $d) {
     echo "db $d: ", @filesize($out), " bytes\n";
 }
 $list = implode(' ', array_map('escapeshellarg', $dirs));
-system("tar czf $tmp/files.tgz $list 2>/dev/null");
+$ex = getenv('BAK_NO_UPLOADS') ? "--exclude='*/wp-content/uploads' --exclude='*/wp-content/cache' --exclude='*/wp-content/*backup*' " : '';
+system("tar czf $tmp/files.tgz $ex$list 2>/dev/null");
 $bin = "$tmp.bin";
 system("tar cf - -C $tmp . | openssl enc -aes-256-cbc -pbkdf2 -pass pass:" . escapeshellarg($pass) . " -out $bin");
 $size = filesize($bin); echo "encrypted: $size bytes\n";
