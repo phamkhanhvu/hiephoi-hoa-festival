@@ -441,6 +441,7 @@ const serveStatic = (req, res, pathname) => serveDir(req, res, ROOT, pathname);
 // ---------- đồng bộ nguồn dalatevent.com từ GitHub (công khai) ----------
 const CACHE = process.env.CACHE_DIR || path.join(ROOT, '.cache');
 const SOURCES = {
+  pos: { repo: 'phamkhanhvu/sense-cafe-pos', branch: 'main' }, // POS quán: push vào repo này là sensegroup.vn/pos tự cập nhật
   dalatevent: { repo: 'phamkhanhvu/zalomini-dalatevent', branch: 'site' },
   game: { repo: 'phamkhanhvu/Game-Festival-Hoa-Dalat', branch: 'main' },
   senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' },

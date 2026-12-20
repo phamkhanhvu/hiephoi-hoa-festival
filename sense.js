@@ -204,15 +204,36 @@ function posAuthed(req) {
   return POS_USERS.some(p => p.includes(':') ? safeEq(p, pair) : safeEq(p, pass));
 }
 
+// Giao diện POS lấy thẳng từ repo phamkhanhvu/sense-cafe-pos (nguồn "pos" trong SOURCES của server.js): chỉ phát index.html.
+// Chưa đồng bộ xong (vài giây sau khi khởi động) thì dùng tạm bản pos/index.html trong nhánh sensegroup-site.
+function posPage(ctx) {
+  return ctx.srcReady('pos') ? { src: 'sense-cafe-pos', f: path.join(ctx.srcDir('pos'), 'index.html') } : { src: 'sensegroup-site', f: path.join(ctx.srcDir('sensegroup'), 'pos', 'index.html') };
+}
+// /pos/__ver (không cần mật khẩu): bản POS đang chạy là commit nào, để kiểm tra sau mỗi lần push. Không lộ dữ liệu.
+let verCache = null;
+function posVer(res, ctx) {
+  const { src, f } = posPage(ctx);
+  let commit = '', sha1 = '';
+  try {
+    const st = fs.statSync(f);
+    if (!verCache || verCache.f !== f || verCache.m !== st.mtimeMs) verCache = { f, m: st.mtimeMs, sha1: crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex') };
+    sha1 = verCache.sha1;
+  } catch (e) {}
+  if (src === 'sense-cafe-pos') { try { commit = fs.readFileSync(path.join(ctx.srcDir('pos'), '..', 'sha'), 'utf8').trim().slice(0, 7); } catch (e) {} }
+  return sendJson(res, 200, { source: src, commit, sha1 });
+}
+
 async function handle(req, res, u, ctx) {
   const pn = u.pathname;
   if (pn === '/pos/__import') return posImport(req, res, u);
+  if (pn === '/pos/__ver') return posVer(res, ctx);
   if (pn === '/pos' || pn.startsWith('/pos/')) {
     if (!POS_USERS.length) return proxyOld(req, res);
     if (pn === '/pos/sepay.php') return sepayHook(req, res, u);
     if (!posAuthed(req)) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Sense POS"', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('Cần đăng nhập.'); }
     if (pn === '/pos/api.php') return posApi(req, res);
     if (pn === '/pos') { res.writeHead(301, { Location: '/pos/' }); return res.end(); }
+    if ((pn === '/pos/' || pn === '/pos/index.html') && (req.method === 'GET' || req.method === 'HEAD') && ctx.srcReady('pos')) return ctx.sendFile(req, res, path.join(ctx.srcDir('pos'), 'index.html'));
   }
   if (pn === '/photo' || pn.startsWith('/photo/')) {
     if (!(await photo.ready())) return proxyOld(req, res);
