@@ -1,0 +1,96 @@
+{
+ "name": "Thành Phố Đà Lạt",
+ "domain": "thanhphodalat.com",
+ "themeColor": "#1f5f4a",
+ "logoHtml": "Thành Phố <b>Đà Lạt</b>",
+ "description": "Cẩm nang Đà Lạt do người địa phương viết: chỗ ăn ngon giá ổn, quán cafe chill, điểm check-in, mùa hoa, đi cùng gia đình và chuyện về thành phố ngàn hoa.",
+ "homeTitle": "Thành Phố Đà Lạt - Cẩm nang du lịch, ăn uống, cafe Đà Lạt do người địa phương viết",
+ "homeH1": "Thành Phố Đà Lạt - cẩm nang Đà Lạt của người địa phương",
+ "homeIntro": "<strong>Vì một thành phố Đà Lạt đáng sống.</strong> Chúng tôi là người Đà Lạt, viết về những chỗ mình thật sự ăn, uống, đi chơi: quán ngon giá ổn, góc cafe yên tĩnh, mùa hoa đang nở ở đâu, và những câu chuyện làm nên thành phố này.",
+ "about": "Cẩm nang Đà Lạt của người địa phương. Vì một thành phố Đà Lạt đáng sống.",
+ "publisher": "Công ty TNHH Giác Quan Đà Lạt (Sense Group)",
+ "publisherUrl": "https://sensegroup.vn",
+ "author": "Ban biên tập Thành Phố Đà Lạt",
+ "cats": {
+  "du-lich-da-lat": "Du lịch Đà Lạt",
+  "mon-ngon-gia-on": "Món ngon giá ổn",
+  "gu-chill": "Gu Chill",
+  "di-cung-gia-dinh": "Đi cùng gia đình",
+  "dich-vu-tai-da-lat": "Dịch vụ tại Đà Lạt",
+  "chuyen-ve-da-lat": "Chuyện về Đà Lạt",
+  "tong-hop": "Tổng hợp",
+  "dac-san-mang-ve": "Đặc sản mang về",
+  "nguoi-dia-phuong-chi": "Người địa phương chỉ",
+  "moi-tinh-luon": "Mới tinh luôn"
+ },
+ "catDesc": {
+  "du-lich-da-lat": "Kinh nghiệm du lịch Đà Lạt cập nhật: lịch trình, điểm đến, mùa hoa, thời tiết và mẹo đi chơi từ người địa phương.",
+  "mon-ngon-gia-on": "Quán ăn Đà Lạt ngon mà giá ổn, người địa phương hay ăn.",
+  "gu-chill": "Quán cafe, góc chill và những chỗ yên tĩnh ở Đà Lạt.",
+  "di-cung-gia-dinh": "Điểm vui chơi, khu du lịch và chỗ ăn hợp đi cùng gia đình, trẻ nhỏ ở Đà Lạt.",
+  "dich-vu-tai-da-lat": "Dịch vụ tại Đà Lạt: thuê đồ, tổ chức sự kiện, spa, lưu trú.",
+  "chuyen-ve-da-lat": "Chuyện tình, giai thoại và những điều thú vị về Đà Lạt.",
+  "tong-hop": "Các bài tổng hợp top địa điểm, quán xá Đà Lạt.",
+  "dac-san-mang-ve": "Đặc sản Đà Lạt nên mua về làm quà.",
+  "nguoi-dia-phuong-chi": "Mẹo và địa chỉ do người Đà Lạt chỉ.",
+  "moi-tinh-luon": "Quán mới, điểm mới vừa mở ở Đà Lạt."
+ },
+ "nav": [
+  [
+   "Du lịch",
+   "/category/du-lich-da-lat/"
+  ],
+  [
+   "Món ngon",
+   "/category/mon-ngon-gia-on/"
+  ],
+  [
+   "Gu Chill",
+   "/category/gu-chill/"
+  ],
+  [
+   "Gia đình",
+   "/category/di-cung-gia-dinh/"
+  ],
+  [
+   "Dịch vụ",
+   "/category/dich-vu-tai-da-lat/"
+  ],
+  [
+   "Chuyện Đà Lạt",
+   "/category/chuyen-ve-da-lat/"
+  ]
+ ],
+ "footLinks": [
+  [
+   "Giới thiệu",
+   "/gioi-thieu/"
+  ],
+  [
+   "Liên hệ",
+   "/lien-he/"
+  ],
+  [
+   "Bản đồ Đà Lạt",
+   "https://dalatmap.com/"
+  ],
+  [
+   "Sense Group",
+   "https://sensegroup.vn/"
+  ]
+ ],
+ "coverColors": [
+  "#1f5f4a",
+  "#0f2f25"
+ ],
+ "redirectPrefixes": {
+  "/tag/": "/",
+  "/author/": "/gioi-thieu/",
+  "/category/lich-cup-dien-da-lat/": "/",
+  "/category/xo-so-kien-thiet-da-lat/": "/",
+  "/wp-content/plugins/": "/",
+  "/amp/": "/"
+ },
+ "permalink": "/{y}/{m}/{d}/{slug}/",
+ "perPage": 12
+}
