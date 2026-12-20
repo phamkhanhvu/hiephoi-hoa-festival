@@ -25,12 +25,17 @@ system("tar cf - -C $tmp . | openssl enc -aes-256-cbc -pbkdf2 -pass pass:" . esc
 $size = filesize($bin); echo "encrypted: $size bytes\n";
 $fh = fopen($bin, 'rb'); $i = 0;
 while (!feof($fh)) {
-    $chunk = fread($fh, 30 * 1048576); if ($chunk === '' || $chunk === false) break;
+    $chunk = fread($fh, 12 * 1048576); if ($chunk === '' || $chunk === false) break;
     $payload = json_encode(['photoFiles' => [['path' => "data/_mig/$name.part" . sprintf('%03d', $i), 'b64' => base64_encode($chunk)]]]);
     $ch = curl_init('https://sensegroup.vn/pos/__import?token=' . rawurlencode($token));
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload, CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 600]);
-    $r = curl_exec($ch);
-    echo "part $i: ", curl_getinfo($ch, CURLINFO_HTTP_CODE), ' ', $r === false ? curl_error($ch) : $r, "\n";
+    for ($try = 1; $try <= 6; $try++) {
+        $r = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        if ($code === 200) break;
+        sleep(10 * $try);
+    }
+    echo "part $i: ", $code, ' ', $r === false ? curl_error($ch) : $r, "\n";
+    sleep(1);
     $i++;
 }
 fclose($fh);
