@@ -194,7 +194,7 @@ function proxyOld(req, res) {
 }
 
 // ---------- web tĩnh ----------
-const REDIRECTS = { '/sitemap.xml': '/wp-sitemap.xml', '/sitemap_index.xml': '/wp-sitemap.xml', '/wp-admin': '/', '/wp-login.php': '/', '/feed': '/feed/' };
+const REDIRECTS = { '/wp-sitemap.xml': '/sitemap.xml', '/sitemap_index.xml': '/sitemap.xml', '/wp-admin': '/', '/wp-login.php': '/', '/feed': '/feed.xml' };
 
 // Mật khẩu vào /pos (thay thư mục bảo vệ "Sense POS" của Plesk). Biến môi trường POS_AUTH = "tên:mật khẩu" (nhiều cặp cách nhau dấu phẩy).
 // Chưa đặt POS_AUTH thì /pos vẫn chạy trên host cũ (chuyển tiếp), dữ liệu chưa chuyển.
@@ -245,7 +245,7 @@ function workSite(req, res, u, ctx) {
 async function handle(req, res, u, ctx) {
   const pn = u.pathname;
   if ((req.headers.host || '').split(':')[0].toLowerCase() === 'work.sensegroup.vn') return workSite(req, res, u, ctx);
-  if (pn.startsWith('/_work/') || pn.startsWith('/_mig/')) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
+  if (/^\/_/.test(pn)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
   if (pn === '/pos/__import') return posImport(req, res, u);
   if (pn === '/pos/__ver') return posVer(res, ctx);
   if (pn === '/pos' || pn.startsWith('/pos/')) {
@@ -263,6 +263,7 @@ async function handle(req, res, u, ctx) {
   if (pn === '/hooks/github') return ctx.githubHook(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   if ((req.headers.host || '').startsWith('www.sensegroup')) { res.writeHead(301, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
+  { const to = require('./blogs').lookup(ctx.srcDir('sensegroup'), pn); if (to) { res.writeHead(301, { Location: to }); return res.end(); } }
   if (REDIRECTS[pn.replace(/\/$/, '') || pn]) { res.writeHead(301, { Location: REDIRECTS[pn.replace(/\/$/, '') || pn] }); return res.end(); }
   if (pn.startsWith('/wp-json') || pn.startsWith('/wp-admin/') || pn === '/xmlrpc.php') { res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Gone'); }
   const root = ctx.srcDir('sensegroup');

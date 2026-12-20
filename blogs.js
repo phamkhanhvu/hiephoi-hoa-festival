@@ -26,6 +26,14 @@ function redirects(root) {
   return map;
 }
 
+// Tra đường dẫn cũ trong _redirects.json của nhánh nội dung (khớp chính xác, rồi theo tiền tố trong _prefix)
+function lookup(root, pn) {
+  const map = redirects(root);
+  let to = map[pn] || map[pn.endsWith('/') ? pn : pn + '/'];
+  if (!to && map._prefix) for (const [pre, dest] of Object.entries(map._prefix)) if (pn.startsWith(pre)) { to = dest; break; }
+  return to || null;
+}
+
 function go(res, code, loc) { res.writeHead(code, { Location: loc, 'Cache-Control': 'public, max-age=3600' }); res.end(); }
 
 function handle(key, req, res, u, ctx) {
@@ -40,10 +48,7 @@ function handle(key, req, res, u, ctx) {
   const p = u.searchParams.get('p');
   const map = redirects(root);
   if (pn === '/' && p && map['?p=' + p]) return go(res, 301, map['?p=' + p]);
-  const key2 = pn.endsWith('/') ? pn : pn + '/';
-  let to = map[pn] || map[key2];
-  if (!to && map._prefix) for (const [pre, dest] of Object.entries(map._prefix)) if (pn.startsWith(pre)) { to = dest; break; }
-  to = to || (/^\/(wp-admin|wp-login\.php|xmlrpc\.php|wp-json)/.test(pn) ? 'GONE' : null);
+  const to = lookup(root, pn) || (/^\/(wp-admin|wp-login\.php|xmlrpc\.php|wp-json)/.test(pn) ? 'GONE' : null);
   if (to === 'GONE') { res.writeHead(410, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Gone'); }
   if (to) return go(res, 301, to);
   if (/^\/(_|\.)/.test(pn)) return notFound(req, res, root, ctx);
@@ -80,4 +85,4 @@ function notFound(req, res, root, ctx) {
   fs.createReadStream(f).pipe(res);
 }
 
-module.exports = { SITES, siteFor, handle };
+module.exports = { SITES, siteFor, handle, lookup };
