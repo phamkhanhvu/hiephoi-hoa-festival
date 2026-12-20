@@ -1,0 +1,93 @@
+{
+ "name": "Dalat Map",
+ "domain": "dalatmap.com",
+ "themeColor": "#b8336a",
+ "logoHtml": "Dalat<em>Map</em>",
+ "description": "Dalat Map - bản đồ và cẩm nang Đà Lạt: đường đi, mùa hoa, điểm check-in, ăn uống, lưu trú, lễ hội. Có bản đồ mai anh đào Đà Lạt cập nhật theo mùa.",
+ "homeTitle": "Dalat Map - Bản đồ du lịch Đà Lạt, bản đồ mai anh đào và cẩm nang đi đâu, ăn gì",
+ "homeH1": "Dalat Map - bản đồ và cẩm nang du lịch Đà Lạt",
+ "homeIntro": "<strong>Đi Đà Lạt không lạc đường.</strong> Dalat Map gom đường đi, mùa hoa, điểm check-in, quán ăn và chỗ ở theo từng khu vực, kèm <a href=\"/ban-do-mai-anh-dao/\">bản đồ mai anh đào</a> cập nhật mỗi mùa hoa.",
+ "about": "Bản đồ và cẩm nang Đà Lạt theo khu vực: đường đi, mùa hoa, check-in, ăn uống, lưu trú.",
+ "publisher": "Công ty TNHH Giác Quan Đà Lạt (Sense Group)",
+ "publisherUrl": "https://sensegroup.vn",
+ "author": "Ban biên tập Dalat Map",
+ "cats": {
+  "ban-do-duong-di": "Bản đồ & đường đi",
+  "mua-hoa": "Mùa hoa Đà Lạt",
+  "diem-check-in": "Điểm check-in",
+  "an-uong": "Ăn uống",
+  "luu-tru": "Lưu trú",
+  "su-kien": "Sự kiện, lễ hội"
+ },
+ "catDesc": {
+  "ban-do-duong-di": "Bản đồ các khu vực Đà Lạt, đường đi, khoảng cách và cách di chuyển giữa các điểm.",
+  "mua-hoa": "Hoa gì nở tháng nào ở Đà Lạt, xem ở đâu: mai anh đào, phượng tím, dã quỳ, cỏ hồng…",
+  "diem-check-in": "Điểm check-in Đà Lạt chia theo khu vực, kèm giờ đẹp và cách đi.",
+  "an-uong": "Quán ăn, quán cafe Đà Lạt theo khu vực trên bản đồ.",
+  "luu-tru": "Chọn khu ở Đà Lạt: gần trung tâm, gần hồ, hay lên đồi yên tĩnh.",
+  "su-kien": "Lịch sự kiện, lễ hội ở Đà Lạt."
+ },
+ "nav": [
+  [
+   "Bản đồ mai anh đào",
+   "/ban-do-mai-anh-dao/"
+  ],
+  [
+   "Đường đi",
+   "/category/ban-do-duong-di/"
+  ],
+  [
+   "Mùa hoa",
+   "/category/mua-hoa/"
+  ],
+  [
+   "Check-in",
+   "/category/diem-check-in/"
+  ],
+  [
+   "Ăn uống",
+   "/category/an-uong/"
+  ],
+  [
+   "Lễ hội",
+   "/category/su-kien/"
+  ]
+ ],
+ "footLinks": [
+  [
+   "Bản đồ mai anh đào",
+   "/ban-do-mai-anh-dao/"
+  ],
+  [
+   "Giới thiệu",
+   "/gioi-thieu/"
+  ],
+  [
+   "Liên hệ",
+   "/lien-he/"
+  ],
+  [
+   "Thành Phố Đà Lạt",
+   "https://thanhphodalat.com/"
+  ],
+  [
+   "DalatEvent",
+   "https://dalatevent.com/"
+  ]
+ ],
+ "coverColors": [
+  "#b8336a",
+  "#4a1430"
+ ],
+ "theme": {
+  "accent": "#a52a5c",
+  "accent2": "#2f7a62",
+  "soft": "#fbeef3",
+  "bg": "#fdf9f8"
+ },
+ "redirectPrefixes": {
+  "/wp-admin/": "/"
+ },
+ "permalink": "/{slug}/",
+ "perPage": 12
+}
