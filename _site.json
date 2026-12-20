@@ -6,7 +6,7 @@
  "description": "Dalat Map - bản đồ và cẩm nang Đà Lạt: đường đi, mùa hoa, điểm check-in, ăn uống, lưu trú, lễ hội. Có bản đồ mai anh đào Đà Lạt cập nhật theo mùa.",
  "homeTitle": "Dalat Map - Bản đồ du lịch Đà Lạt, bản đồ mai anh đào và cẩm nang đi đâu, ăn gì",
  "homeH1": "Dalat Map - bản đồ và cẩm nang du lịch Đà Lạt",
- "homeIntro": "<strong>Đi Đà Lạt không lạc đường.</strong> Dalat Map gom đường đi, mùa hoa, điểm check-in, quán ăn và chỗ ở theo từng khu vực, kèm <a href=\"/ban-do-mai-anh-dao/\">bản đồ mai anh đào</a> cập nhật mỗi mùa hoa.",
+ "homeIntro": "<strong>Đi Đà Lạt không lạc đường.</strong> Dalat Map gom đường đi, mùa hoa, điểm check-in, quán ăn và chỗ ở theo từng khu vực, kèm <a href=\"/festivalhoamaianhdao/\">bản đồ mai anh đào</a> cập nhật mỗi mùa hoa.",
  "about": "Bản đồ và cẩm nang Đà Lạt theo khu vực: đường đi, mùa hoa, check-in, ăn uống, lưu trú.",
  "publisher": "Công ty TNHH Giác Quan Đà Lạt (Sense Group)",
  "publisherUrl": "https://sensegroup.vn",
@@ -30,7 +30,7 @@
  "nav": [
   [
    "Bản đồ mai anh đào",
-   "/ban-do-mai-anh-dao/"
+   "/festivalhoamaianhdao/"
   ],
   [
    "Đường đi",
@@ -56,7 +56,7 @@
  "footLinks": [
   [
    "Bản đồ mai anh đào",
-   "/ban-do-mai-anh-dao/"
+   "/festivalhoamaianhdao/"
   ],
   [
    "Giới thiệu",
@@ -89,5 +89,9 @@
   "/wp-admin/": "/"
  },
  "permalink": "/{slug}/",
- "perPage": 12
+ "perPage": 12,
+ "extraUrls": [
+  "/festivalhoamaianhdao/",
+  "/en/festivalhoamaianhdao/"
+ ]
 }

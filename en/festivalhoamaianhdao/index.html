@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Da Lat cherry blossom map - where the flowers are blooming now</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Digital map of cherry blossom (mai anh dao) spots in Da Lat, Vietnam: bloom status, photos, addresses and directions. Visitors can submit new spots.">
+<meta name="author" content="Công ty TNHH Giác Quan Đà Lạt">
+<meta name="robots" content="index, follow">
+<meta name="googlebot" content="index, follow">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://dalatmap.com/en/festivalhoamaianhdao/">
+<link rel="alternate" hreflang="vi" href="https://dalatmap.com/festivalhoamaianhdao/">
+<link rel="alternate" hreflang="en" href="https://dalatmap.com/en/festivalhoamaianhdao/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Da Lat cherry blossom map - where the flowers are blooming now">
+<meta property="og:description" content="Digital map of cherry blossom (mai anh dao) spots in Da Lat, Vietnam: bloom status, photos, addresses and directions. Visitors can submit new spots.">
+<meta property="og:url" content="https://dalatmap.com/en/festivalhoamaianhdao/">
+<meta property="og:image" content="https://dalatmap.com/maianhdao/assets/images/meta-image-v3.jpg">
+<link rel="icon" type="image/png" href="/maianhdao/assets/images/favicon.png">
+<script src="/maianhdao/assets/js/jquery-3.6.0.min.js"></script>
+<script src="/maianhdao/assets/js/oc-shim.js?v=1"></script>
+<script src="/maianhdao/assets/js/popper.min.js"></script>
+<!-- Leaflet.js for OpenStreetMap -->
+<link rel="stylesheet" href="/maianhdao/assets/css/leaflet.css">
+<script src="/maianhdao/assets/js/leaflet.js"></script>
+<!-- Leaflet MarkerCluster -->
+<link rel="stylesheet" href="/maianhdao/assets/css/MarkerCluster.css">
+<link rel="stylesheet" href="/maianhdao/assets/css/MarkerCluster.Default.css">
+<script src="/maianhdao/assets/js/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/es6-promise@4/dist/es6-promise.auto.min.js"></script>
+<script src="/maianhdao/assets/js/toastr.min.js"></script>
+
+<link href="/maianhdao/assets/css/image-uploader.css" rel="stylesheet">
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+<link rel="stylesheet" href="/maianhdao/assets/css/toastr.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="/maianhdao/assets/css/cherry-blossom.css">
+<link rel="stylesheet" href="/maianhdao/assets/theme.css?v=0">
+<script>
+    const MapSettings = {
+        defaultCenter: [11.939589, 108.444886], // Đà Lạt coordinates [lat, lng]
+        defaultZoom: 13,
+        maxZoom: 18,
+        minZoom: 13
+    };
+    var rootMap;
+    var modalMap;
+    var modalMapMarker;
+    var rootMapMarker;
+    var markerClusters = {};
+    var allMarkers = {};
+    var mainFilter = {
+        flower_status: [] // Array of flower_status IDs to show
+    }
+    var transMessages = {
+        geolocation: "Location is not enabled, please enable and try again",
+        noLocations: "No locations",
+        images: "Image",
+        address: "Address",
+        directions: "Directions",
+        close: "Close",
+        treeCount: "Number of trees",
+        bloomTime: "Blooming period",
+        bloomFrom: "Start blooming",
+        bloomTo: "End of blooming",
+        createdAt: "Created at",
+        tree: "tree",
+        stillBlooming: "Still blooming for",
+        aboutToBloom: "Will bloom in",
+        withered: "Withered",
+        days: "day",
+        notDefined: "Undetermined",
+        noBloomTime: "No blooming period set"
+    }
+    </script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-YBP7KNPQ9J"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-YBP7KNPQ9J');
+</script></head>
+
+<body>
+    <div class="wrapper h-100">
+        <!-- Desktop: Left Sidebar Menu (Google Maps style) -->
+<div class="left-sidebar-menu d-none d-md-flex">
+    <!-- Hamburger: Mở drawer danh sách -->
+    <button class="sidebar-menu-btn" id="listDrawerToggle">
+        <i class="fa fa-bars"></i>
+        <span class="sidebar-menu-text">Bloom list</span>
+    </button>
+
+    <!-- Nút Gửi điểm mới (Guest Submit) -->
+    <div class="submit-btn-wrapper">
+        <button class="sidebar-menu-btn" data-request="AppHelper::onShowSubmitForm"
+            data-request-update="'submit-form': '#submitModal'" data-request-success="$('#submitModal').modal('show'); $('.hint-bubble').fadeOut();">
+            <img src="/maianhdao/assets/images/cherry-blossom-marker.svg" alt="Thêm điểm"
+                style="width: 20px; height: 20px;">
+            <span class="sidebar-menu-text">Add location</span>
+        </button>
+        <div class="hint-bubble hint-bubble-desktop">
+            <span>🌸 Bạn có thể thêm điểm có hoa ở đây</span>
+            <div class="hint-bubble-arrow"></div>
+        </div>
+    </div>
+
+    <!-- Dropdown Ngôn ngữ -->
+    <div class="dropdown">
+        <button class="sidebar-menu-btn dropdown-toggle" id="languageDropdown" data-bs-toggle="dropdown"
+            aria-haspopup="true" aria-expanded="false">
+            <img width="20" src="/maianhdao/assets/images/flags/en.png">
+            <span class="sidebar-menu-text">English</span>
+        </button>
+        <div class="dropdown-menu" aria-labelledby="languageDropdown">
+                        <a class="dropdown-item" data-request="onSwitchLocale" data-request-data="locale: 'en'"
+                href="javascript:void(0)">
+                <img width="20" class="me-2" src="/maianhdao/assets/images/flags/en.png">
+                English
+            </a>
+                        <a class="dropdown-item" data-request="onSwitchLocale" data-request-data="locale: 'vn'"
+                href="javascript:void(0)">
+                <img width="20" class="me-2" src="/maianhdao/assets/images/flags/vn.png">
+                Tiếng Việt
+            </a>
+                    </div>
+    </div>
+    <!-- Top Bar: Search & Statistics -->
+    <div class="top-bar flex-1 d-flex">
+        <div class="search-wapper">
+            <div class="input-group">
+                <input onkeyup="onSearchLocation(this)" placeholder="Search location..." name="address"
+                    type="text" class="form-control" autocomplete="off">
+            </div>
+            <div class="search-results"></div>
+        </div>
+
+        <div class="statistics-wrapper" id="statisticsElement">
+                    <div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #e91e63;">
+        <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+            <g fill="currentColor">
+                <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+                <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+                <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+                <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+                <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+            </g>
+            <g fill="currentColor">
+                <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+                <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+                <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+                <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+                <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+            </g>
+            <g fill="#ffffff" opacity="0.3">
+                <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+                <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+                <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+                <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+                <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+                <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+                <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+                <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+                <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+                <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+                <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+                <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+                <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+            </g>
+        </svg>
+        <span class="statistics-label">Hoa nhiều</span>
+    </div>
+        <div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #f48fb1;">
+        <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+            <g fill="currentColor">
+                <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+                <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+                <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+                <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+                <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+            </g>
+            <g fill="currentColor">
+                <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+                <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+                <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+                <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+                <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+            </g>
+            <g fill="#ffffff" opacity="0.3">
+                <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+                <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+                <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+                <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+                <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+                <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+                <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+                <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+                <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+                <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+                <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+                <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+                <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+            </g>
+        </svg>
+        <span class="statistics-label">Hoa vừa</span>
+    </div>
+        <div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #fce4ec;">
+        <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+            <g fill="currentColor">
+                <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+                <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+                <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+                <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+                <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+            </g>
+            <g fill="currentColor">
+                <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+                <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+                <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+                <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+                <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+            </g>
+            <g fill="#ffffff" opacity="0.3">
+                <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+                <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+                <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+                <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+                <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+                <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+                <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+                <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+                <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+                <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+                <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+                <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+                <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+            </g>
+        </svg>
+        <span class="statistics-label">Hoa ít</span>
+    </div>
+
+<div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #81c784;">
+    <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+        <g fill="#81c784">
+            <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+            <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+            <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+            <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+            <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+        </g>
+        <g fill="#81c784">
+            <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+            <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+            <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+            <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+            <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+        </g>
+        <g fill="#ffffff" opacity="0.3">
+            <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+            <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+            <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+            <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+            <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+            <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+            <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+            <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+            <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+            <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+            <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+            <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+            <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+        </g>
+    </svg>
+    <span class="statistics-label">Not bloomed yet</span>
+</div>        </div>
+    </div>
+
+</div>
+
+<!-- Drawer: Danh sách yêu cầu -->
+<div id="listDrawer" class="list-drawer">
+    <div class="list-drawer-content">
+        <div class="list-drawer-header d-md-none">
+            <h5 class="mb-0 d-none d-md-block"></h5>
+            <button class="list-drawer-handle d-md-none" id="listDrawerHandle">
+                <i class="fa fa-chevron-up" id="listDrawerHandleIcon"></i>
+                <span id="listDrawerHandleText">Expand</span>
+            </button>
+            <button class="btn btn-sm" id="listDrawerClose"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="list-drawer-body" id="listDrawerBody">
+            <div class="d-flex justify-content-center align-items-center flex-column h-100">
+                <img src="/maianhdao/assets/images/loading.gif" alt="Đang tải..." class="img-fluid me-2" width="200">
+                <p class="text-muted text-center py-4" style="margin-top: -70px;">Loading...</p>
+            </div>
+        </div>
+        <div class="p-3">
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="autoUpdateMapCheckbox">
+                <label class="form-check-label small" for="autoUpdateMapCheckbox">
+                    Update results when moving map
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Mobile: Top Bar (Search & Statistics) -->
+<div class="mobile-top-bar d-md-none">
+    <div class="search-wapper mb-1">
+        <div class="input-group">
+            <input onkeyup="onSearchLocation(this)" placeholder="Search..." name="address" type="text"
+                class="form-control rounded border-0" autocomplete="off">
+        </div>
+        <div class="search-results"></div>
+    </div>
+    <div class="statistics-wrapper p-2 bg-white rounded-2 " id="statisticsElementMobile">
+                <div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #e91e63;">
+        <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+            <g fill="currentColor">
+                <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+                <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+                <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+                <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+                <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+            </g>
+            <g fill="currentColor">
+                <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+                <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+                <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+                <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+                <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+            </g>
+            <g fill="#ffffff" opacity="0.3">
+                <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+                <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+                <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+                <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+                <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+                <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+                <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+                <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+                <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+                <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+                <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+                <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+                <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+            </g>
+        </svg>
+        <span class="statistics-label">Hoa nhiều</span>
+    </div>
+        <div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #f48fb1;">
+        <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+            <g fill="currentColor">
+                <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+                <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+                <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+                <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+                <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+            </g>
+            <g fill="currentColor">
+                <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+                <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+                <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+                <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+                <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+            </g>
+            <g fill="#ffffff" opacity="0.3">
+                <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+                <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+                <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+                <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+                <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+                <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+                <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+                <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+                <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+                <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+                <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+                <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+                <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+            </g>
+        </svg>
+        <span class="statistics-label">Hoa vừa</span>
+    </div>
+        <div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #fce4ec;">
+        <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+            <g fill="currentColor">
+                <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+                <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+                <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+                <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+                <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+            </g>
+            <g fill="currentColor">
+                <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+                <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+                <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+                <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+                <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+            </g>
+            <g fill="#ffffff" opacity="0.3">
+                <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+                <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+                <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+                <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+                <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+                <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+                <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+                <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+                <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+                <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+                <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+                <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+                <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+            </g>
+        </svg>
+        <span class="statistics-label">Hoa ít</span>
+    </div>
+
+<div class="d-inline-flex align-items-center ms-2 statistics-legend-item" style="color: #81c784;">
+    <svg width="16" height="16" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="me-1 statistics-icon" style="flex-shrink: 0;">
+        <g fill="#81c784">
+            <path d="M36.1 2C35.7 3.9 34 5.4 32 5.4c-2 0-3.7-1.5-4.1-3.4c-3.1 1.7-5.3 5.6-5.3 12.3c0 9.3 9.4 20.5 9.4 20.5s9.4-11.2 9.4-20.5c0-6.7-2.2-10.6-5.3-12.3"></path>
+            <path d="M62 24.3c-1.9.4-3.8-.5-4.7-2.4c-.9-1.9-.4-4.1 1.1-5.4c-2.8-2.2-7.1-2.5-12.9.4c-8 4.2-13.5 17.9-13.5 17.9s13.7 4 21.7-.1c5.8-2.9 8.2-6.7 8.3-10.4"></path>
+            <path d="M2 24.3c1.9.4 3.8-.5 4.7-2.4c.9-1.9.4-4.1-1.1-5.4c2.8-2.2 7.1-2.5 12.9.4C26.5 21 32 34.7 32 34.7s-13.7 4-21.7-.1C4.5 31.8 2.1 28 2 24.3"></path>
+            <path d="M46.5 61.9c-.7-1.9-.1-4 1.5-5.2c1.6-1.2 3.8-1 5.2.3c1.6-3.3 1.3-7.8-2.3-13.3C45.8 36.1 32 32.5 32 32.5S30.3 47.3 35.4 55c3.6 5.5 7.6 7.4 11.1 6.9"></path>
+            <path d="M17.5 61.9c.7-1.9.1-4-1.5-5.2c-1.6-1.2-3.8-1-5.2.3c-1.6-3.3-1.3-7.8 2.3-13.3C18.2 36.1 32 32.5 32 32.5s1.7 14.8-3.4 22.5c-3.6 5.5-7.6 7.4-11.1 6.9"></path>
+        </g>
+        <g fill="#81c784">
+            <path d="M35.6 5.7c-.4 1.7-1.9 3-3.6 3s-3.2-1.3-3.6-3c-2.7 1.5-4.6 4.9-4.6 10.8c0 8.2 8.3 18 8.3 18s8.3-9.8 8.3-18c-.1-5.9-2-9.3-4.8-10.8"></path>
+            <path d="M58.3 25.3c-1.6.4-3.4-.4-4.1-2.1c-.8-1.7-.3-3.6 1-4.7c-2.5-1.9-6.3-2.2-11.3.3C36.8 22.4 32 34.4 32 34.4s12 3.5 19.1-.1c5-2.5 7.1-5.8 7.2-9"></path>
+            <path d="M5.7 25.3c1.6.4 3.4-.4 4.1-2.1c.8-1.7.3-3.6-1-4.7c2.5-1.9 6.3-2.2 11.3.3c7 3.6 11.9 15.6 11.9 15.6s-12 3.5-19.1-.1c-5-2.5-7.1-5.8-7.2-9"></path>
+            <path d="M44.7 58.3c-.6-1.6-.1-3.6 1.4-4.6s3.3-.9 4.6.3c1.4-2.9 1.1-6.8-2-11.6c-4.6-6.8-16.7-10-16.7-10s-1.5 13 3 19.7c3.2 4.9 6.6 6.6 9.7 6.2"></path>
+            <path d="M19.3 58.3c.6-1.6.1-3.6-1.4-4.6s-3.3-.9-4.6.3c-1.4-2.9-1.1-6.8 2-11.6c4.5-6.7 16.6-9.9 16.6-9.9s1.5 13-3 19.7c-3.1 4.8-6.5 6.5-9.6 6.1"></path>
+        </g>
+        <g fill="#ffffff" opacity="0.3">
+            <path d="M28.7 40.9l-1.2-.6l7.8-17.2l1.2.6z"></path>
+            <path d="M37.5 23.3c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6"></path>
+            <path d="M29.7 40.5c0 .9-.6 1.7-1.5 1.7s-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.7.7 1.7 1.6"></path>
+            <path d="M23.9 36.4l-.5-1.3l16.7-7.5l.5 1.3z"></path>
+            <path d="M41.9 28.3c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.6.9 1.5 1.8"></path>
+            <path d="M25.3 35.9c-.1.9-.8 1.6-1.7 1.5c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5s1.5.9 1.5 1.8"></path>
+            <path d="M39.9 36.7l-16.4-8.1l.6-1.3l16.4 8.1z"></path>
+            <path d="M40.3 37.7c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c.1.9-.6 1.7-1.5 1.7"></path>
+            <path d="M23.9 29.6c-.9 0-1.6-.7-1.7-1.6c0-.9.6-1.7 1.5-1.7s1.6.7 1.7 1.6c0 .9-.7 1.7-1.5 1.7"></path>
+            <path d="M35 41l-7.2-17.4L29 23l7.2 17.4z"></path>
+            <path d="M35.5 42.4c-.9-.1-1.5-.9-1.5-1.8c.1-.9.8-1.6 1.7-1.5c.9.1 1.5.9 1.5 1.8c-.1.9-.8 1.6-1.7 1.5"></path>
+            <path d="M28.3 24.9c-.9-.1-1.5-.9-1.5-1.8s.8-1.6 1.7-1.5s1.5.9 1.5 1.8c-.1.9-.9 1.6-1.7 1.5"></path>
+            <ellipse cx="32" cy="32" rx="3.4" ry="3.5"></ellipse>
+        </g>
+    </svg>
+    <span class="statistics-label">Not bloomed yet</span>
+</div>    </div>
+</div>
+
+<!-- Mobile: Bottom Navigation -->
+<div class="mobile-bottom-nav d-md-none">
+    <button class="mobile-nav-item" id="listDrawerToggleMobile">
+        <i class="fa fa-list"></i>
+        <span class="mobile-nav-label">Bloom list</span>
+    </button>
+    <div class="submit-btn-wrapper-mobile">
+        <button class="mobile-nav-item" data-request="AppHelper::onShowSubmitForm"
+            data-request-update="'submit-form': '#submitModal'" data-request-success="$('#submitModal').modal('show'); $('.hint-bubble').fadeOut();">
+            <img src="/maianhdao/assets/images/cherry-blossom-marker.svg" alt="Thêm điểm"
+                style="width: 20px; height: 20px;">
+            <span class="mobile-nav-label">Du khách thêm điểm</span>
+        </button>
+        <!-- <div class="hint-bubble hint-bubble-mobile">
+            <span>Bạn có thể thêm điểm có hoa ở đây</span>
+            <div class="hint-bubble-arrow"></div>
+        </div> -->
+    </div>
+    <button class="mobile-nav-item" id="mobileInfoDrawerToggle">
+        <i class="fa fa-info-circle"></i>
+        <span class="mobile-nav-label">Information</span>
+    </button>
+</div>
+
+<!-- Mobile: Info Drawer -->
+<div id="mobileInfoDrawer" class="mobile-info-drawer">
+    <div class="mobile-info-drawer-content">
+        <div class="mobile-info-drawer-header">
+            <h5 class="mb-0">Information</h5>
+            <button class="btn btn-sm" id="mobileInfoDrawerClose"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="mobile-info-drawer-body">
+            <!-- Ngôn ngữ (Collapse) -->
+            <div class="card mb-2">
+                <div class="card-header p-2" id="mobileLanguageHeading">
+                    <button class="btn btn-link btn-block text-start p-0 w-100" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#mobileLanguageCollapse">
+                        <i class="fa fa-globe me-2"></i>Language
+                        <i class="fa fa-chevron-down float-end"></i>
+                    </button>
+                </div>
+                <div id="mobileLanguageCollapse" class="collapse" aria-labelledby="mobileLanguageHeading">
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                                                        <a class="list-group-item list-group-item-action" data-request="onSwitchLocale"
+                                data-request-data="locale: 'en'" href="javascript:void(0)">
+                                <img width="20" class="me-2" src="/maianhdao/assets/images/flags/en.png">
+                                English
+                            </a>
+                                                        <a class="list-group-item list-group-item-action" data-request="onSwitchLocale"
+                                data-request-data="locale: 'vn'" href="javascript:void(0)">
+                                <img width="20" class="me-2" src="/maianhdao/assets/images/flags/vn.png">
+                                Tiếng Việt
+                            </a>
+                                                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="text-muted small px-3 pb-2 text-center text-italic">
+            Copyright © 2026 UBND Tỉnh Lâm Đồng - UBND Phường Xuân Hương - Đà Lạt. <br />
+            Thực hiện bởi <a href="https://www.sensegroup.vn" target="_blank">www.sensegroup.vn</a> <br />
+            <p class="text-muted small d-flex text-center m-0 align-items-center justify-content-center"><img src="/maianhdao/assets/images/bidv.jpg" alt="Ngân hàng BIDV" style="width: 40px;"> Tài trợ bởi Ngân hàng BIDV chi nhánh Lâm Đồng </p>
+        </div>
+    </div>
+</div>
+<div id="copyright">
+    <span>Copyright © 2026 UBND Tỉnh Lâm Đồng - UBND Phường Xuân Hương - Đà Lạt.</span><br />
+    <span>Thực hiện bởi <a href="https://www.sensegroup.vn" target="_blank">www.sensegroup.vn</a></span><br />
+    <p class="d-flex m-0 align-items-center"><img src="/maianhdao/assets/images/bidv.jpg" alt="Ngân hàng BIDV" style="width: 40px;"> Tài trợ bởi Ngân hàng BIDV chi nhánh Lâm Đồng </p>
+</div>
+<!-- <div class="cherry-blossom-texture-wrapper cherry-blossom-texture-1">
+    <img src="/maianhdao/assets/images/texture-1.png" alt="Cherry Blossom Texture" class="img-fluid">
+</div> -->
+<div class="cherry-blossom-texture-wrapper cherry-blossom-texture-2">
+    <img src="/maianhdao/assets/images/artboard-top.png" alt="Cherry Blossom Texture"
+        class="img-fluid d-none d-md-block">
+    <img src="/maianhdao/assets/images/artboard-top-mobile.png" alt="Cherry Blossom Texture"
+        class="img-fluid d-md-none">
+</div>
+<!-- <div class="cherry-blossom-texture-wrapper cherry-blossom-texture-3">
+    <img src="/maianhdao/assets/images/texture-3.png" alt="Cherry Blossom Texture" class="img-fluid">
+</div> -->
+<div class="cherry-blossom-texture-wrapper cherry-blossom-texture-4">
+    <img src="/maianhdao/assets/images/artboard-bottom.png" alt="Cherry Blossom Texture" class="img-fluid">
+</div>        <div id="map"></div>
+<div id="imageModal" class="modal fade image-modal" tabindex="-1" aria-hidden="true" style="z-index: 9999">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    View image
+                </h5>
+                <button type="button" class="btn-close" onclick="closeImageModal()" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <img src="" width="100%" alt="">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeImageModal()">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Location Modal -->
+<div id="submitModal" class="modal fade" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Submit cherry blossom location</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="submitFormContainer">
+                <p class="text-center text-muted">Loading form...</p>
+            </div>
+        </div>
+    </div>
+</div>            </div>
+    <!-- Bootstrap 5 JS Bundle (includes Popper) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+<script src="/maianhdao/assets/js/image-uploader.js?v=1"></script>
+<script src="/maianhdao/assets/js/cherry-blossom.js?v=1"></script>
+<script src="/maianhdao/assets/map-leaflet.js?v=1"></script>
+<script src="/maianhdao/assets/main.js?v=3"></script>
+<script>
+    const cherryBlossom = new CherryBlossom('body');
+</script>    <script>
+    $(window).on('ajaxErrorMessage', function (event, message) {
+        toastr.error(message);
+        event.preventDefault();
+
+    })
+    $(window).on('ajaxComplete', function (context, data, textStatus, jqXHR) {
+        if (jqXHR == 'success' && textStatus.responseJSON && textStatus.responseJSON.msg) {
+            toastr.success(textStatus.responseJSON.msg);
+            event.preventDefault();
+        }
+    })
+    $(window).on('ajaxConfirmMessage', function (event, message) {
+        $("#confirm-modal-custom").find(".modal-body").html(message);
+        $('#confirm-modal-custom').modal('show');
+        $('#confirm-modal-custom #okay-button').click(function () {
+            event.promise.resolve();
+            $('#confirm-modal-custom').modal('hide');
+        });
+
+        $('#confirm-modal-custom #cancel-button').click(function () {
+            event.promise.reject();
+        });
+
+        event.preventDefault();
+        return true;
+    })
+
+</script>    
+    <!-- Submit Modal -->
+    <div id="submitModal" class="modal fade" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    </div>
+    
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="modal fade bd-example-modal-lg" tabindex="-1" role="dialog"
+        aria-labelledby="feedbackModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+        <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Send feedback</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+                    </div>
+    </div>
+</div>    </div>
+</body>
+
+</html>

@@ -1,0 +1,406 @@
+<div class="modal-dialog modal-md submit-form-modal">
+    <div class="modal-content">
+        <div class="modal-header border-0">
+            <h5 class="modal-title">Submit cherry blossom location</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="submitLocationForm" data-request="AppHelper::onSubmitLocation" 
+            data-request-success="onSubmitLocationSuccess(data)"
+            enctype="multipart/form-data" data-request-files
+            onsubmit="return validateSubmitForm(event);">
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    Your location will be reviewed by admin before displaying on the map
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="submit_title" class="form-label">Title <small class="text-muted">(Optional)</small></label>
+                            <input type="text" class="form-control" id="submit_title" name="title" 
+                                placeholder="Example: Cherry blossom at Tran Hung Dao street">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="submit_tree_count" class="form-label">Number of trees <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="submit_tree_count" name="tree_count" 
+                                value="1" min="1" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="submit_flower_status_id" class="form-label">Flower status <span class="text-danger">*</span></label>
+                    <select class="form-select" id="submit_flower_status_id" name="flower_status_id" required>
+                        <option value="">Select flower status</option>
+                                                <option value="8" data-color="#e91e63">
+                            Hoa nhiều
+                        </option>
+                                                <option value="9" data-color="#f48fb1">
+                            Hoa vừa
+                        </option>
+                                                <option value="10" data-color="#fce4ec">
+                            Hoa ít
+                        </option>
+                                            </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="submit_description" class="form-label">Description <small class="text-muted">(Optional)</small></label>
+                    <textarea class="form-control" id="submit_description" name="description" rows="3" 
+                        placeholder="Description about cherry blossom location..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Location <span class="text-danger">*</span></label>
+                    <div class="search-wapper is-modal mb-2">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="submit_address" name="address" 
+                                placeholder="Search address or click on the map" 
+                                onkeyup="onSearchLocation(this)" autocomplete="off" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="setSubmitCurrentLocation()">
+                                <i class="fa fa-location-arrow"></i>
+                            </button>
+                        </div>
+                        <div class="search-results"></div>
+                    </div>
+                    <div id="submitMap" style="height: 300px; border-radius: 4px; overflow: hidden;"></div>
+                    <input type="hidden" id="submit_coordinate_lat" name="coordinate_lat" required>
+                    <input type="hidden" id="submit_coordinate_long" name="coordinate_long" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Image <span class="text-danger">*</span></label>
+                    <small class="d-block text-muted mb-2">Minimum 1 image, maximum 10 images</small>
+                    <div class="input-images"></div>
+                    <input type="file" class="d-none" id="submit_images" name="images[]" multiple accept="image/*">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Blooming period <small class="text-muted">(Optional)</small></label>
+                    <small class="d-block text-muted mb-2">If not entered, system will automatically determine flower status based on current time</small>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="submit_bloom_from" class="form-label">Start blooming</label>
+                                <input type="date" class="form-control" id="submit_bloom_from" name="bloom_from">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="submit_bloom_to" class="form-label">Withering period</label>
+                                <input type="date" class="form-control" id="submit_bloom_to" name="bloom_to">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="submit_email" class="form-label">Email <small class="text-muted">(Optional, to receive notifications)</small></label>
+                    <input type="email" class="form-control" id="submit_email" name="submitted_email" 
+                        placeholder="email@example.com">
+                </div>
+
+                <div class="mb-3">
+                    <label for="submit_phone" class="form-label">Phone number <small class="text-muted">(Optional)</small></label>
+                    <input type="tel" class="form-control" id="submit_phone" name="submitted_phone" 
+                        placeholder="0123456789">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-paper-plane me-2"></i>Submit location
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+var submitMap = null;
+var submitMapMarker = null;
+
+$(document).ready(function() {
+    // Initialize image uploader
+    $('.input-images').imageUploader({
+        imagesInputName: 'images',
+        maxFiles: 10,
+        maxSize: 5 * 1024 * 1024, // 5MB
+        extensions: ['.jpg', '.jpeg', '.png', '.gif']
+    });
+
+    // Initialize submit map when modal is shown
+    $('#submitModal').on('shown.bs.modal', function() {
+        if (!submitMap) {
+            initSubmitMap();
+        }
+    });
+});
+
+function initSubmitMap() {
+    if (typeof L === 'undefined') {
+        console.error('Leaflet not loaded');
+        return;
+    }
+
+    submitMap = L.map('submitMap', {
+        center: MapSettings.defaultCenter,
+        zoom: MapSettings.defaultZoom,
+        maxZoom: MapSettings.maxZoom,
+        minZoom: MapSettings.minZoom
+    });
+
+    L.tileLayer('/tiles/{z}/{x}/{y}.png', {
+        attribution: '',
+        maxZoom: 19,
+        tileSize: 256,
+        zoomOffset: 0
+    }).addTo(submitMap);
+
+    // Handle map click
+    submitMap.on('click', function(e) {
+        var lat = e.latlng.lat;
+        var lng = e.latlng.lng;
+        setSubmitMapMarker(lat, lng);
+        
+        // Get nearest address from database first
+        getNearestAddressFromDB(lat, lng, function(address) {
+            if (address) {
+                $('#submit_address').val(address);
+            } else {
+                // Fallback to reverse geocode if no POI found
+                if (typeof reverseGeocode === 'function') {
+                    reverseGeocode(lat, lng, function(err, address) {
+                        if (!err && address) {
+                            $('#submit_address').val(address);
+                        }
+                    });
+                }
+            }
+        });
+    });
+
+    // Get current location if available
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            var lat = position.coords.latitude;
+            var lng = position.coords.longitude;
+            submitMap.setView([lat, lng], 15);
+            setSubmitMapMarker(lat, lng);
+            
+            // Get nearest address from database first
+            getNearestAddressFromDB(lat, lng, function(address) {
+                if (address) {
+                    $('#submit_address').val(address);
+                } else {
+                    // Fallback to reverse geocode if no POI found
+                    if (typeof reverseGeocode === 'function') {
+                        reverseGeocode(lat, lng, function(err, address) {
+                            if (!err && address) {
+                                $('#submit_address').val(address);
+                            }
+                        });
+                    }
+                }
+            });
+        });
+    }
+}
+
+function setSubmitMapMarker(lat, lng) {
+    $('#submit_coordinate_lat').val(lat);
+    $('#submit_coordinate_long').val(lng);
+
+    var icon = L.divIcon({
+        className: 'submit-location-marker',
+        html: '<div style="width: 20px; height: 20px; background: #28a745; border: 3px solid white; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,0.3);"></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+    });
+
+    if (!submitMapMarker) {
+        submitMapMarker = L.marker([lat, lng], {
+            icon: icon,
+            draggable: true
+        }).addTo(submitMap);
+
+        submitMapMarker.on('dragend', function(e) {
+            var pos = e.target.getLatLng();
+            $('#submit_coordinate_lat').val(pos.lat);
+            $('#submit_coordinate_long').val(pos.lng);
+            
+            // Get nearest address from database first
+            getNearestAddressFromDB(pos.lat, pos.lng, function(address) {
+                if (address) {
+                    $('#submit_address').val(address);
+                } else {
+                    // Fallback to reverse geocode if no POI found
+                    if (typeof reverseGeocode === 'function') {
+                        reverseGeocode(pos.lat, pos.lng, function(err, address) {
+                            if (!err && address) {
+                                $('#submit_address').val(address);
+                            }
+                        });
+                    }
+                }
+            });
+        });
+    } else {
+        submitMapMarker.setLatLng([lat, lng]);
+    }
+}
+
+function setSubmitCurrentLocation() {
+    if (!navigator.geolocation) {
+        toastr.error(transMessages.geolocation || 'Trình duyệt không hỗ trợ định vị');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(function(position) {
+        var lat = position.coords.latitude;
+        var lng = position.coords.longitude;
+        
+        if (submitMap) {
+            submitMap.setView([lat, lng], 15);
+        }
+        setSubmitMapMarker(lat, lng);
+        
+        // Get nearest address from database first
+        getNearestAddressFromDB(lat, lng, function(address) {
+            if (address) {
+                $('#submit_address').val(address);
+            } else {
+                // Fallback to reverse geocode if no POI found
+                if (typeof reverseGeocode === 'function') {
+                    reverseGeocode(lat, lng, function(err, address) {
+                        if (!err && address) {
+                            $('#submit_address').val(address);
+                        }
+                    });
+                }
+            }
+        });
+    }, function(error) {
+        toastr.error(transMessages.geolocation || 'Không thể lấy vị trí hiện tại');
+    });
+}
+
+// Get nearest address from database
+function getNearestAddressFromDB(lat, lng, callback) {
+    if (typeof callback !== 'function') {
+        callback = function() {};
+    }
+    
+    $.request('AppHelper::onGetNearestAddress', {
+        data: {
+            lat: lat,
+            lng: lng,
+            radius: 0.01 // ~1km radius
+        },
+        success: function(data) {
+            if (data.success && data.address) {
+                callback(data.address);
+            } else {
+                callback(null);
+            }
+        },
+        error: function() {
+            callback(null);
+        }
+    });
+}
+
+function validateSubmitForm(event) {
+    // Validate images - check if image-uploader has files
+    var hasImages = false;
+    
+    // Check image-uploader input files (created by imageUploader plugin)
+    var imageInputs = $('.input-images input[type="file"]');
+    if (imageInputs.length > 0) {
+        imageInputs.each(function() {
+            if (this.files && this.files.length > 0) {
+                hasImages = true;
+                return false; // break loop
+            }
+        });
+    }
+    
+    // Also check uploaded images count (image-uploader stores files in DataTransfer)
+    var uploadedImages = $('.input-images .uploaded-image').length;
+    if (uploadedImages > 0) {
+        hasImages = true;
+    }
+    
+    if (!hasImages) {
+        event.preventDefault();
+        toastr.error('Vui lòng upload ít nhất 1 ảnh');
+        $('.input-images').focus();
+        return false;
+    }
+    
+    // Validate coordinates
+    var lat = $('#submit_coordinate_lat').val();
+    var lng = $('#submit_coordinate_long').val();
+    if (!lat || !lng || lat === '' || lng === '') {
+        event.preventDefault();
+        toastr.error('Vui lòng chọn vị trí trên bản đồ hoặc tìm kiếm địa chỉ');
+        $('#submitMap').focus();
+        return false;
+    }
+    
+    // Validate address
+    var address = $('#submit_address').val();
+    if (!address || address.trim() === '') {
+        event.preventDefault();
+        toastr.error('Vui lòng nhập địa chỉ hoặc chọn vị trí trên bản đồ để tự động lấy địa chỉ');
+        $('#submit_address').focus();
+        return false;
+    }
+    
+    // Validate flower status
+    var flowerStatus = $('#submit_flower_status_id').val();
+    if (!flowerStatus || flowerStatus === '') {
+        event.preventDefault();
+        toastr.error('Vui lòng chọn tình trạng hoa');
+        $('#submit_flower_status_id').focus();
+        return false;
+    }
+    
+    // Validate tree count
+    var treeCount = $('#submit_tree_count').val();
+    if (!treeCount || parseInt(treeCount) < 1) {
+        event.preventDefault();
+        toastr.error('Số lượng cây phải lớn hơn 0');
+        $('#submit_tree_count').focus();
+        return false;
+    }
+    
+    return true;
+}
+
+function onSubmitLocationSuccess(data) {
+    if (data.success) {
+        toastr.success('Cảm ơn bạn đã gửi điểm! Điểm của bạn đang chờ admin duyệt.');
+        $('#submitModal').modal('hide');
+        $('#submitLocationForm')[0].reset();
+        if (submitMapMarker) {
+            submitMap.removeLayer(submitMapMarker);
+            submitMapMarker = null;
+        }
+        // Reset image uploader
+        $('.input-images').html('');
+        // Re-initialize image uploader
+        $('.input-images').imageUploader({
+            imagesInputName: 'images',
+            maxFiles: 10,
+            maxSize: 5 * 1024 * 1024, // 5MB
+            extensions: ['.jpg', '.jpeg', '.png', '.gif']
+        });
+    } else {
+        toastr.error(data.message || 'Có lỗi xảy ra khi gửi điểm');
+    }
+}
+</script>

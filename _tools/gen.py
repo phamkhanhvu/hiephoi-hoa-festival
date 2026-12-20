@@ -214,7 +214,10 @@ def org_ld():
 def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', robots='index, follow, max-image-preview:large', extra_head='', active=''):
     canon = BASE + path
     img = image and (BASE + image if image.startswith('/') else image)
-    nav = ''.join(f'<a href="{E(u)}"{" aria-current=page" if u == active else ""}>{E(l)}</a>' for l, u in CFG['nav'])
+    def _live(u):  # ẩn mục menu trỏ tới chuyên mục chưa có bài
+        m_ = re.match(r'^/category/([^/]+)/$', u)
+        return not m_ or bool(by_cat.get(m_.group(1)))
+    nav = ''.join(f'<a href="{E(u)}"{" aria-current=page" if u == active else ""}>{E(l)}</a>' for l, u in CFG['nav'] if _live(u))
     lds = [{'@context': 'https://schema.org', '@graph': [org_ld(), {'@type': 'WebSite', '@id': BASE + '/#web', 'url': BASE + '/', 'name': CFG['name'], 'inLanguage': 'vi-VN', 'publisher': {'@id': BASE + '/#org'},
             'potentialAction': {'@type': 'SearchAction', 'target': BASE + '/tim-kiem/?q={q}', 'query-input': 'required name=q'}}] + (ld or [])}]
     foot_cats = ''.join(f'<li><a href="/category/{s}/">{E(n)}</a></li>' for s, n in cats.items() if by_cat.get(s))

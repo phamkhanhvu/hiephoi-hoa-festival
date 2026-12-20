@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị bản đồ mai anh đào</title>
+<link rel="icon" href="/maianhdao/assets/images/favicon.png">
+<style>
+:root{--pink:#c2185b;--line:#e5dfe2;--bg:#fbf6f8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#222}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2}
+h1{font-size:18px;margin:0 auto 0 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}button.warn{color:#b00020}
+main{max-width:980px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.card.pending{border-color:#f0a;box-shadow:0 0 0 2px #ffe3f0}
+.imgs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.imgs img{height:90px;border-radius:8px;cursor:zoom-in}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:12px;color:#666}input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{min-height:64px}.full{grid-column:1/-1}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.muted{color:#777;font-size:13px}
+#login{max-width:340px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}#login h2{margin:0 0 12px;font-size:18px}#login label{margin-top:10px}#msg{color:#b00020;min-height:1.4em;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<form id="login" hidden>
+ <h2>Quản trị bản đồ mai anh đào</h2>
+ <p class="muted">Dùng tài khoản quản trị của trang Festival Hoa (trang nội bộ).</p>
+ <label>Tài khoản<input id="user" autocomplete="username" required></label>
+ <label>Mật khẩu<input id="pass" type="password" autocomplete="current-password" required></label>
+ <p id="msg"></p>
+ <button class="pri">Đăng nhập</button>
+</form>
+<div id="app" hidden>
+<header><h1>Bản đồ mai anh đào</h1><a href="/festivalhoamaianhdao/" target="_blank">Xem bản đồ</a><button id="reload">Tải lại</button><button id="season" class="warn">Mùa mới: đặt tất cả về "Chưa nở"</button><button id="logout">Đăng xuất</button></header>
+<main><div class="tabs" id="tabs"></div><p id="note" class="muted"></p><div id="list"></div></main>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},pts=[],tab='pending';
+var ST={8:'Hoa nhiều',9:'Hoa vừa',10:'Hoa ít',11:'Chưa nở'},TABS=[['pending','Chờ duyệt'],['approved','Đang hiện'],['hidden','Đã ẩn']];
+function api(p,body){return fetch('/api/mad/admin/'+p,body?{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'mad'},body:JSON.stringify(body)}:{}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})})}
+function el(t,props,kids){var e=document.createElement(t);for(var k in props||{}){if(k==='text')e.textContent=props[k];else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k])}(kids||[]).forEach(function(c){e.appendChild(c)});return e}
+function field(lbl,input,cls){var l=el('label',{className:cls||''});l.appendChild(document.createTextNode(lbl));l.appendChild(input);return l}
+function twoStep(btn,label,fn){var armed=false,t;btn.onclick=function(){if(!armed){armed=true;btn.textContent='Bấm lần nữa để xác nhận';t=setTimeout(function(){armed=false;btn.textContent=label},4000);return}clearTimeout(t);armed=false;btn.textContent=label;fn()}}
+function load(){return api('points').then(function(j){if(j.http===401){$('app').hidden=true;$('login').hidden=false;return}pts=j.points||[];$('login').hidden=true;$('app').hidden=false;if(tab==='pending'&&!pts.some(function(p){return p.status==='pending'}))tab='approved';render()})}
+function render(){
+ var tabs=$('tabs');tabs.textContent='';TABS.forEach(function(t){var n=pts.filter(function(p){return p.status===t[0]}).length;var b=el('button',{text:t[1]+' ('+n+')'});b.setAttribute('aria-pressed',tab===t[0]);b.onclick=function(){tab=t[0];render()};tabs.appendChild(b)});
+ var list=$('list');list.textContent='';var rows=pts.filter(function(p){return p.status===tab});
+ $('note').textContent=rows.length?'':'Không có điểm nào ở mục này.';
+ rows.forEach(function(p){
+  var f={title:el('input',{value:p.title||''}),address:el('input',{value:p.address||''}),description:el('textarea',{value:p.description||''}),tree_count:el('input',{type:'number',min:1,value:p.tree_count||1}),status_id:el('select'),bloom_from:el('input',{type:'date',value:p.bloom_from||''}),bloom_to:el('input',{type:'date',value:p.bloom_to||''}),lat:el('input',{value:p.lat}),lng:el('input',{value:p.lng})};
+  Object.keys(ST).forEach(function(k){var o=el('option',{value:k,text:ST[k]});if(+k===+p.status_id)o.selected=true;f.status_id.appendChild(o)});
+  var imgs=el('div',{className:'imgs'});(p.images||[]).forEach(function(u){var i=el('img',{src:u,alt:'',loading:'lazy'});i.onclick=function(){window.open(u,'_blank')};imgs.appendChild(i)});
+  var info=el('p',{className:'muted',text:'#'+p.id+' · gửi lúc '+new Date(p.created_at).toLocaleString('vi-VN')+(p.submitted_email||p.submitted_phone?' · liên hệ người gửi: '+[p.submitted_phone,p.submitted_email].filter(Boolean).join(', '):'')});
+  var out=el('span',{className:'muted'});
+  function save(status){var b={id:p.id,status:status||p.status};Object.keys(f).forEach(function(k){b[k]=f[k].value});out.textContent='Đang lưu…';api('save',b).then(function(j){if(j.ok){out.textContent='Đã lưu';load()}else out.textContent=j.error||'Lỗi'})}
+  var bSave=el('button',{className:'pri',text:'Lưu'});bSave.onclick=function(){save()};
+  var row=el('div',{className:'row'},[bSave]);
+  if(p.status!=='approved'){var b1=el('button',{text:p.status==='pending'?'Duyệt và hiện lên bản đồ':'Hiện lại'});b1.onclick=function(){save('approved')};row.appendChild(b1)}
+  if(p.status==='approved'){var b2=el('button',{text:'Ẩn khỏi bản đồ'});b2.onclick=function(){save('hidden')};row.appendChild(b2)}
+  var bDel=el('button',{className:'warn',text:'Xoá hẳn'});twoStep(bDel,'Xoá hẳn',function(){api('delete',{id:p.id}).then(load)});row.appendChild(bDel);row.appendChild(out);
+  list.appendChild(el('div',{className:'card '+p.status},[imgs,info,el('div',{className:'grid'},[field('Tiêu đề',f.title),field('Địa chỉ',f.address),field('Mô tả',f.description,'full'),field('Số lượng cây',f.tree_count),field('Tình trạng hoa',f.status_id),field('Bắt đầu nở',f.bloom_from),field('Ngày tàn (qua ngày này bản đồ tự ghi "Đã tàn")',f.bloom_to),field('Vĩ độ',f.lat),field('Kinh độ',f.lng)]),row]));
+ });
+}
+$('login').onsubmit=function(e){e.preventDefault();$('msg').textContent='';api('login',{user:$('user').value,pass:$('pass').value}).then(function(j){if(j.ok){$('pass').value='';load()}else $('msg').textContent=j.error||'Không đăng nhập được.'})};
+$('reload').onclick=load;$('logout').onclick=function(){api('logout',{}).then(load)};
+twoStep($('season'),'Mùa mới: đặt tất cả về "Chưa nở"',function(){api('new-season',{}).then(load)});
+load();
+})();
+</script>
+</body>
+</html>
