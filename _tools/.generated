@@ -61,8 +61,6 @@
 2026/09/16/top-5-resort-nghi-duong-cao-cap-tai-da-lat-trai-nghiem-tien-canh-giua-long-pho-nui/index.html
 2026/09/25/kham-pha-10-thac-nuoc-hung-vi-bac-nhat-lam-dong/index.html
 404.html
-assets/site.js
-assets/style.css
 category/chuyen-ve-da-lat/index.html
 category/dac-san-mang-ve/index.html
 category/di-cung-gia-dinh/index.html
@@ -75,7 +73,6 @@ category/moi-tinh-luon/index.html
 category/mon-ngon-gia-on/index.html
 category/nguoi-dia-phuong-chi/index.html
 category/tong-hop/index.html
-feed.xml
 gioi-thieu/index.html
 index.html
 lien-he/index.html
@@ -84,7 +81,5 @@ page/3/index.html
 page/4/index.html
 page/5/index.html
 page/6/index.html
-robots.txt
 search.json
-sitemap.xml
 tim-kiem/index.html

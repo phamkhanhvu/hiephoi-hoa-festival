@@ -26,6 +26,8 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.path.join(ROOT, '_site.json'), encoding='utf-8'))
 BASE = 'https://' + CFG['domain']
 PER_PAGE = CFG.get('perPage', 12)
+LIST = CFG.get('listPath', '/')  # trang danh sách bài (trang chủ blog)
+ASSETS = CFG.get('assetDir', 'assets')
 TZ = dt.timezone(dt.timedelta(hours=7))
 E = lambda s: html.escape(str(s or ''), quote=True)
 
@@ -206,7 +208,7 @@ JS_HASH = hashlib.md5(JS.encode()).hexdigest()[:8]
 
 def org_ld():
     return {'@type': 'Organization', '@id': BASE + '/#org', 'name': CFG['publisher'], 'url': CFG.get('publisherUrl', BASE),
-            'logo': {'@type': 'ImageObject', 'url': BASE + '/logo.png', 'width': 512, 'height': 512}}
+            'logo': {'@type': 'ImageObject', 'url': BASE + CFG.get('orgLogo', '/logo.png')}}
 
 
 def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', robots='index, follow, max-image-preview:large', extra_head='', active=''):
@@ -238,12 +240,12 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
 {f'<meta property="og:image" content="{E(img)}"><meta name="twitter:image" content="{E(img)}">' if img else ''}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{CFG['themeColor']}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/logo.png">
+<link rel="icon" href="{CFG.get('favicon', '/favicon.svg')}">
+<link rel="apple-touch-icon" href="{CFG.get('orgLogo', '/logo.png')}">
 <link rel="alternate" type="application/rss+xml" title="{E(CFG['name'])}" href="{BASE}/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@600;700&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v={CSS_HASH}">
+<link rel="stylesheet" href="{CFG.get('fontsHref', 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@600;700&display=swap')}">
+<link rel="stylesheet" href="/{ASSETS}/style.css?v={CSS_HASH}">
 {extra_head}
 <script type="application/ld+json">{json.dumps(lds[0], ensure_ascii=False)}</script>
 {ga_tag}
@@ -252,7 +254,7 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
 <a class="skip" href="#main">Bỏ qua menu</a>
 <header class="top">
  <div class="wrap top-in">
-  <a class="brand" href="/" aria-label="{E(CFG['name'])} - Trang chủ"><img src="/favicon.svg" width="34" height="34" alt=""><span>{CFG['logoHtml']}</span></a>
+  <a class="brand" href="/" aria-label="{E(CFG['name'])} - Trang chủ">{CFG.get('logoImgHtml') or '<img src="/favicon.svg" width="34" height="34" alt="">'}<span>{CFG['logoHtml']}</span></a>
   <button class="menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">☰</button>
   <nav id="nav" class="nav" aria-label="Menu chính">{nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>
  </div>
@@ -260,13 +262,13 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
 <main id="main">{body}</main>
 <footer class="foot">
  <div class="wrap foot-in">
-  <div><p class="foot-brand">{CFG['logoHtml']}</p><p>{E(CFG['about'])}</p></div>
+  <div><p class="foot-brand">{CFG['logoHtml'] or E(CFG['name'])}</p><p>{E(CFG['about'])}</p></div>
   <div><h2>Chuyên mục</h2><ul>{foot_cats}</ul></div>
   <div><h2>Thông tin</h2><ul>{foot_pages}<li><a href="/feed.xml">RSS</a></li><li><a href="/sitemap.xml">Sơ đồ trang</a></li></ul></div>
  </div>
  <p class="wrap copy">© {dt.date.today().year} {E(CFG['name'])} · Thực hiện bởi <a href="{E(CFG.get('publisherUrl', BASE))}">{E(CFG['publisher'])}</a></p>
 </footer>
-<script src="/assets/site.js?v={JS_HASH}" defer></script>
+<script src="/{ASSETS}/site.js?v={JS_HASH}" defer></script>
 </body>
 </html>'''
 
@@ -327,6 +329,7 @@ MANIFEST = os.path.join(ROOT, '_tools', '.generated')
 OUT = set()
 old_out = set(open(MANIFEST).read().split('\n')) if os.path.exists(MANIFEST) else set()
 
+HOME_CRUMBS = [('Trang chủ', '/')] + ([(CFG.get('listName', 'Blog'), LIST)] if LIST != '/' else [])
 # ---------- trang bài ----------
 by_cat = {}
 for p in posts:
@@ -334,7 +337,7 @@ for p in posts:
 for i, p in enumerate(posts):
     body, toc = prep_body(p)
     cname = cats.get(p['cat'][0], p['cat'][1])
-    crumbs = [('Trang chủ', '/'), (cname, f"/category/{p['cat'][0]}/"), (p['title'], p['url'])]
+    crumbs = HOME_CRUMBS + [(cname, f"/category/{p['cat'][0]}/"), (p['title'], p['url'])]
     rel = [q for q in by_cat.get(p['cat'][0], []) if q is not p][:4]
     if len(rel) < 4:
         rel += [q for q in posts if q is not p and q not in rel][:4 - len(rel)]
@@ -408,10 +411,10 @@ def listing(base, items, title, desc, h1, intro, crumbs=None, home=False):
         write(path, layout(title if n == 1 else f'{title} - Trang {n}', desc, path, ''.join(parts), image=chunk[0]['image'] if chunk else CFG.get('ogImage'), ld=ld, extra_head=prevnext, active=base))
 
 
-listing('/', posts, CFG['homeTitle'], CFG['description'], CFG['homeH1'], CFG['homeIntro'], home=True)
+listing(LIST, posts, CFG['homeTitle'], CFG['description'], CFG['homeH1'], CFG['homeIntro'], home=True)
 for s, nm in cats.items():
     listing(f'/category/{s}/', by_cat.get(s, []), f'{nm} - {CFG["name"]}', CAT_DESC.get(s, f'Tổng hợp bài viết {nm} mới nhất trên {CFG["name"]}.'), nm, E(CAT_DESC.get(s, '')),
-            crumbs=[('Trang chủ', '/'), (nm, f'/category/{s}/')])
+            crumbs=HOME_CRUMBS + [(nm, f'/category/{s}/')])
 
 # ---------- trang tĩnh ----------
 for pg in pages:
@@ -434,17 +437,17 @@ write('/404.html', layout('Không tìm thấy trang', 'Trang bạn tìm không t
 
 
 # ---------- tài nguyên ----------
-os.makedirs(os.path.join(ROOT, 'assets'), exist_ok=True)
-open(os.path.join(ROOT, 'assets', 'style.css'), 'w', encoding='utf-8').write(CSS)
-open(os.path.join(ROOT, 'assets', 'site.js'), 'w', encoding='utf-8').write(JS)
-OUT.update(['assets/style.css', 'assets/site.js'])
+os.makedirs(os.path.join(ROOT, ASSETS), exist_ok=True)
+open(os.path.join(ROOT, ASSETS, 'style.css'), 'w', encoding='utf-8').write(CSS)
+open(os.path.join(ROOT, ASSETS, 'site.js'), 'w', encoding='utf-8').write(JS)
 
 # ---------- sitemap, RSS, robots ----------
 def xe(s):
     return html.escape(str(s), quote=False)
 
 
-urls = [(BASE + '/', posts[0]['_m'] if posts else dt.datetime.now(TZ), None)]
+urls = [(BASE + LIST, posts[0]['_m'] if posts else dt.datetime.now(TZ), None)]
+urls += [(BASE + u_, dt.datetime.now(TZ).replace(hour=0, minute=0, second=0, microsecond=0), None) for u_ in CFG.get('extraUrls', [])]
 urls += [(BASE + p['url'], p['_m'], p['image']) for p in posts]
 urls += [(BASE + f'/category/{s}/', by_cat[s][0]['_m'], None) for s in cats if by_cat.get(s)]
 urls += [(BASE + pg['url'], parse_date(pg.get('modified', '2026-12-20')), None) for pg in pages]
@@ -459,8 +462,22 @@ for p in posts[:30]:
     rss.append(f'<item><title>{xe(p["title"])}</title><link>{BASE}{p["url"]}</link><guid>{BASE}{p["url"]}</guid><pubDate>{p["_d"].strftime("%a, %d %b %Y %H:%M:%S %z")}</pubDate><category>{xe(cats.get(p["cat"][0], p["cat"][1]))}</category><description>{xe(p["desc"])}</description></item>')
 rss.append('</channel></rss>')
 open(os.path.join(ROOT, 'feed.xml'), 'w', encoding='utf-8').write(''.join(rss))
-open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tim-kiem/\nDisallow: /wp-admin/\n\nSitemap: {BASE}/sitemap.xml\n')
-OUT.update(['sitemap.xml', 'feed.xml', 'robots.txt'])
+if not CFG.get('keepRobots'):
+    open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tim-kiem/\nDisallow: /wp-admin/\n\nSitemap: {BASE}/sitemap.xml\n')
+
+# khối "bài mới" trên trang chủ riêng (ví dụ sensegroup.vn): thay danh sách giữa hai mốc
+hl = CFG.get('homeLatest')
+if hl:
+    fp = os.path.join(ROOT, hl['file'])
+    h = open(fp, encoding='utf-8').read()
+    items = ''
+    for p in posts[:hl.get('count', 6)]:
+        sz = img_size(p['image']) or (1200, 630)
+        items += (f'<li><div class="wp-block-latest-posts__featured-image"><a href="{E(p["url"])}" aria-label="{E(p["title"])}"><img loading="lazy" decoding="async" width="{sz[0]}" height="{sz[1]}" src="{E(p["image"])}" alt="{E(p["title"])}"></a></div>'
+                  f'<a class="wp-block-latest-posts__post-title" href="{E(p["url"])}">{E(p["title"])}</a><time datetime="{p["_d"].isoformat()}" class="wp-block-latest-posts__post-date">{vn_date(p["_d"])}</time></li>\n')
+    new, n_ = re.subn(r'(<ul class="wp-block-latest-posts__list[^>]*>).*?(</ul>)', lambda m: m.group(1) + items + m.group(2), h, count=1, flags=re.S)
+    if n_:
+        open(fp, 'w', encoding='utf-8').write(new)
 
 # ---------- chuyển hướng ----------
 red = {'/feed/': '/feed.xml', '/sitemap_index.xml': '/sitemap.xml', '/wp-sitemap.xml': '/sitemap.xml', '/post-sitemap.xml': '/sitemap.xml', '/page-sitemap.xml': '/sitemap.xml', '/category-sitemap.xml': '/sitemap.xml', '/search/': '/tim-kiem/'}
