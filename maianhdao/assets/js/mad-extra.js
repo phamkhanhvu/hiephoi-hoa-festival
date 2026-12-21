@@ -53,7 +53,7 @@
         reload();
       }, function (e) { $send.prop('disabled', false); if (e === undefined || (e && e.code)) noGps(); else toastr.error(T('Không gửi được, vui lòng thử lại.', 'Could not send. Please try again.')); });
     });
-    $m.find('.modal-body').append($box);
+    var $hr = $m.find('.modal-body hr').first(); if ($hr.length) $hr.before($box); else $m.find('.modal-body').append($box);
   };
 
   // ----- đang nở gần tôi + lộ trình -----
