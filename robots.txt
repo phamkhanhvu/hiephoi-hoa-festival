@@ -4,3 +4,4 @@ Disallow: /tim-kiem/
 Disallow: /wp-admin/
 
 Sitemap: https://dalatmap.com/sitemap.xml
+Sitemap: https://dalatmap.com/sitemap-hoa.xml

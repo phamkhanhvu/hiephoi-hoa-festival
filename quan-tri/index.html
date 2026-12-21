@@ -17,7 +17,7 @@ main{max-width:980px;margin:0 auto;padding:16px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
 .card.pending{border-color:#f0a;box-shadow:0 0 0 2px #ffe3f0}
-.imgs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.imgs img{height:90px;border-radius:8px;cursor:zoom-in}
+.imgs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.imgs img{height:120px;border-radius:8px;cursor:zoom-in}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 label{display:block;font-size:12px;color:#666}input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
 textarea{min-height:64px}.full{grid-column:1/-1}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}.muted{color:#777;font-size:13px}
@@ -40,16 +40,23 @@ textarea{min-height:64px}.full{grid-column:1/-1}.row{display:flex;gap:8px;flex-w
 </div>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},pts=[],tab='pending';
-var ST={8:'Hoa nhiều',9:'Hoa vừa',10:'Hoa ít',11:'Chưa nở'},TABS=[['pending','Chờ duyệt'],['approved','Đang hiện'],['hidden','Đã ẩn']];
+var $=function(i){return document.getElementById(i)},pts=[],photos=[],tab='pending';
+var ST={8:'Hoa nhiều',9:'Hoa vừa',10:'Hoa ít',11:'Chưa nở'},TABS=[['pending','Điểm chờ duyệt'],['photos','Ảnh check-in chờ duyệt'],['approved','Đang hiện'],['hidden','Đã ẩn']],ST5={8:'Hoa nhiều',9:'Hoa vừa',10:'Hoa ít',11:'Chưa nở',12:'Đã tàn'};
 function api(p,body){return fetch('/api/mad/admin/'+p,body?{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'mad'},body:JSON.stringify(body)}:{}).then(function(r){return r.json().then(function(j){j.http=r.status;return j})})}
 function el(t,props,kids){var e=document.createElement(t);for(var k in props||{}){if(k==='text')e.textContent=props[k];else if(k in e)e[k]=props[k];else e.setAttribute(k,props[k])}(kids||[]).forEach(function(c){e.appendChild(c)});return e}
 function field(lbl,input,cls){var l=el('label',{className:cls||''});l.appendChild(document.createTextNode(lbl));l.appendChild(input);return l}
 function twoStep(btn,label,fn){var armed=false,t;btn.onclick=function(){if(!armed){armed=true;btn.textContent='Bấm lần nữa để xác nhận';t=setTimeout(function(){armed=false;btn.textContent=label},4000);return}clearTimeout(t);armed=false;btn.textContent=label;fn()}}
-function load(){return api('points').then(function(j){if(j.http===401){$('app').hidden=true;$('login').hidden=false;return}pts=j.points||[];$('login').hidden=true;$('app').hidden=false;if(tab==='pending'&&!pts.some(function(p){return p.status==='pending'}))tab='approved';render()})}
+function load(){return api('points').then(function(j){if(j.http===401){$('app').hidden=true;$('login').hidden=false;return}pts=j.points||[];photos=j.photos||[];$('login').hidden=true;$('app').hidden=false;if(tab==='pending'&&!pts.some(function(p){return p.status==='pending'}))tab=photos.length?'photos':'approved';render()})}
 function render(){
- var tabs=$('tabs');tabs.textContent='';TABS.forEach(function(t){var n=pts.filter(function(p){return p.status===t[0]}).length;var b=el('button',{text:t[1]+' ('+n+')'});b.setAttribute('aria-pressed',tab===t[0]);b.onclick=function(){tab=t[0];render()};tabs.appendChild(b)});
- var list=$('list');list.textContent='';var rows=pts.filter(function(p){return p.status===tab});
+ var tabs=$('tabs');tabs.textContent='';TABS.forEach(function(t){var n=t[0]==='photos'?photos.length:pts.filter(function(p){return p.status===t[0]}).length;var b=el('button',{text:t[1]+' ('+n+')'});b.setAttribute('aria-pressed',tab===t[0]);b.onclick=function(){tab=t[0];render()};tabs.appendChild(b)});
+ var list=$('list');list.textContent='';
+ if(tab==='photos'){$('note').textContent=photos.length?'Ảnh khách gửi kèm khi check-in. Duyệt thì ảnh vào bộ ảnh của điểm đó.':'Không có ảnh nào chờ duyệt.';
+  photos.forEach(function(c){var i=el('img',{src:c.image,alt:'',loading:'lazy'});i.onclick=function(){window.open(c.image,'_blank')};var out=el('span',{className:'muted'});
+   var ok=el('button',{className:'pri',text:'Duyệt ảnh'});ok.onclick=function(){out.textContent='Đang lưu…';api('photo',{id:c.id,ok:true}).then(load)};
+   var no=el('button',{className:'warn',text:'Bỏ ảnh'});twoStep(no,'Bỏ ảnh',function(){api('photo',{id:c.id,ok:false}).then(load)});
+   list.appendChild(el('div',{className:'card'},[el('div',{className:'imgs'},[i]),el('p',{className:'muted',text:'Điểm #'+c.point_id+' · '+(c.title||'')+' · khách báo: '+(ST5[c.status_id]||'')+' · '+new Date(c.created_at).toLocaleString('vi-VN')}),el('div',{className:'row'},[ok,no,out])]))});
+  return}
+ var rows=pts.filter(function(p){return p.status===tab});
  $('note').textContent=rows.length?'':'Không có điểm nào ở mục này.';
  rows.forEach(function(p){
   var f={title:el('input',{value:p.title||''}),address:el('input',{value:p.address||''}),description:el('textarea',{value:p.description||''}),tree_count:el('input',{type:'number',min:1,value:p.tree_count||1}),status_id:el('select'),bloom_from:el('input',{type:'date',value:p.bloom_from||''}),bloom_to:el('input',{type:'date',value:p.bloom_to||''}),lat:el('input',{value:p.lat}),lng:el('input',{value:p.lng})};

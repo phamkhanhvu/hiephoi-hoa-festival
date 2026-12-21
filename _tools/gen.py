@@ -433,6 +433,12 @@ for pg in pages:
         body += f'<section class="wrap related"><h2 class="sec"><a href="/category/{lc}/">Bài mới từ {E(cats.get(lc, lc))} <span>Xem tất cả {len(by_cat[lc])} bài →</span></a></h2><div class="grid">{"".join(card(q) for q in by_cat[lc][:pg.get("latestCount", 9)])}</div></section>'
     write(pg['url'], layout(pg['title'], pg['desc'], pg['url'], body, image=pg.get('image') or CFG.get('ogImage'), ld=[bc_ld(crumbs)], extra_head=pg.get('head', ''), active=pg['url']))
 
+# khung trang cho các trang do máy chủ dựng (ví dụ trang từng điểm hoa): cùng đầu, chân, menu với blog
+if CFG.get('shellPath'):
+    fp_ = os.path.join(ROOT, CFG['shellPath'].lstrip('/'))
+    os.makedirs(os.path.dirname(fp_), exist_ok=True)
+    open(fp_, 'w', encoding='utf-8').write(layout('%%TITLE%%', '%%DESC%%', '%%PATH%%', '%%BODY%%', image='%%IMAGE%%', extra_head='%%HEAD%%', active=CFG.get('shellActive', '')))
+
 # tìm kiếm
 write('/tim-kiem/', layout('Tìm kiếm', f'Tìm bài viết trên {CFG["name"]}.', '/tim-kiem/',
       '<section class="wrap-narrow list-head"><h1>Tìm kiếm bài viết</h1><form class="search" role="search" action="/tim-kiem/"><input type="search" name="q" placeholder="Nhập từ khoá, ví dụ: quán cafe, mùa hoa…" aria-label="Từ khoá" autofocus><button>Tìm</button></form><div id="results" class="grid" aria-live="polite"></div></section>',
@@ -474,7 +480,7 @@ for p in posts[:30]:
 rss.append('</channel></rss>')
 open(os.path.join(ROOT, 'feed.xml'), 'w', encoding='utf-8').write(''.join(rss))
 if not CFG.get('keepRobots'):
-    open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tim-kiem/\nDisallow: /wp-admin/\n\nSitemap: {BASE}/sitemap.xml\n')
+    open(os.path.join(ROOT, 'robots.txt'), 'w').write(f'User-agent: *\nAllow: /\nDisallow: /tim-kiem/\nDisallow: /wp-admin/\n\nSitemap: {BASE}/sitemap.xml\n' + ''.join(f'Sitemap: {BASE}{x}\n' for x in CFG.get('extraSitemaps', [])))
 
 # khối "bài mới" trên trang chủ riêng (ví dụ sensegroup.vn): thay danh sách giữa hai mốc
 hl = CFG.get('homeLatest')
