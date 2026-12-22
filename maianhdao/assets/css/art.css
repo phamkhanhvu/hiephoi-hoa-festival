@@ -176,3 +176,7 @@ body{font-family:var(--text);color:var(--ink);background:var(--paper)}
   .modal .btn-primary:hover{background:var(--cerise);border-color:var(--cerise)}
 }
 .art-btn:active{transform:translateY(1px)}
+
+/* đã bỏ banner góc dưới: hạ nút phóng to xuống sát mép */
+.leaflet-bottom{bottom:12px}
+@media (max-width:767px){.leaflet-bottom{bottom:64px}}
