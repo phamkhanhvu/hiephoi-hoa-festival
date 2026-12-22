@@ -1,6 +1,6 @@
 /* Tuyến tham quan có thuyết minh: chuyển chặng không tải lại trang, để giọng đọc phát ngay trong cú chạm của khách (kể cả iPhone). */
 (function(){
-var BASE="/htx-vuon-nha-da-lat/tham-quan/", TITLES=["Lời chào", "Khu canh tác và nhà kính", "Rau củ, trái cây theo mùa", "Chăm sóc và thu hoạch", "Trò chuyện với người nông dân", "Tiếp nhận nông sản", "Phân loại và sơ chế", "Sấy thăng hoa", "Đóng gói thành phẩm", "Kiểm soát chất lượng và truy xuất nguồn gốc", "Mua sắm đặc sản"], V='?v=2', N=TITLES.length-1;
+var BASE="/htx-vuon-nha-da-lat/tham-quan/", TITLES=["Lời chào", "Khu canh tác và nhà kính", "Rau củ, trái cây theo mùa", "Chăm sóc và thu hoạch", "Trò chuyện với người nông dân", "Tiếp nhận nông sản", "Phân loại và sơ chế", "Sấy thăng hoa", "Đóng gói thành phẩm", "Kiểm soát chất lượng và truy xuất nguồn gốc", "Mua sắm đặc sản"], V='?v=3', N=TITLES.length-1;
 function idxOf(u){var p=new URL(u,location.href).pathname;if(p===BASE||p===BASE+'index.html')return 0;var m=p.match(/\/tham-quan\/chang-(\d+)\/?(index\.html)?$/);return m&&+m[1]>=1&&+m[1]<=N?+m[1]:-1}
 function href(k){return k===0?BASE:BASE+'chang-'+k+'/'}
 function src(k){return BASE+'audio/'+(k===0?'loi-chao':'chang-'+k)+'.mp3'+V}
@@ -30,8 +30,10 @@ function build(k){
 function ui(){if(!bar)return;bar.classList.toggle('on',!A.paused);bar.querySelector('.tour-play').setAttribute('aria-label',A.paused?'Phát thuyết minh':'Tạm dừng')}
 function time(){if(!bar)return;bar.querySelector('.tour-bar span').style.width=(A.duration?A.currentTime/A.duration*100:0)+'%';bar.querySelector('.tour-time').textContent=fmt(A.currentTime)+' / '+fmt(A.duration)}
 A.onplay=A.onpause=A.onended=ui;A.ontimeupdate=A.onloadedmetadata=time;
-A.onerror=function(){if(bar)bar.classList.add('noaudio')};          // chưa có file giọng đọc: thanh chỉ còn nút chuyển chặng
-A.onloadeddata=function(){if(bar)bar.classList.remove('noaudio')};
+A.onerror=function(){if(bar)bar.classList.add('noaudio');lab()};          // chưa có file giọng đọc: thanh chỉ còn nút chuyển chặng
+A.onloadeddata=function(){if(bar)bar.classList.remove('noaudio');lab()};
+// chưa có giọng đọc thì các nút ghi “Đọc thuyết minh”, có rồi thì “Nghe thuyết minh”
+function lab(){var no=bar&&bar.classList.contains('noaudio');document.querySelectorAll('[data-tour-start]').forEach(function(l){var t=l.firstChild;if(t&&t.nodeType===3&&/^(Nghe|Đọc) thuyết minh/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/^(Nghe|Đọc)/,no?'Đọc':'Nghe')})}
 function runInline(d){d.querySelectorAll('script:not([src])').forEach(function(s){try{(new Function(s.textContent))()}catch(e){}})}
 function load(u,push){
  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
@@ -54,6 +56,7 @@ function go(e){
 }
 function hook(){
  document.querySelectorAll('[data-tour-start]').forEach(function(l){if(l.__t)return;l.__t=1;l.addEventListener('click',go)});
+ lab();
  var mn=document.getElementById('mn'),bg=document.getElementById('bg');
  if(mn&&bg&&!bg.__t){bg.__t=1;bg.onclick=function(){bg.setAttribute('aria-expanded',mn.classList.toggle('open'))};mn.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){mn.classList.remove('open');bg.setAttribute('aria-expanded','false')})})}
 }
