@@ -13,3 +13,6 @@ fetch('/search.json').then(function(x){return x.json()}).then(function(list){
  r.innerHTML=hits.length?hits.map(function(x){var p=x[1];return '<article class="card"><a class="card-img" href="'+esc(p.u)+'"><img src="'+esc(p.i)+'" alt="" loading="lazy"></a><div class="card-body"><span class="tag">'+esc(p.c)+'</span><h2 class="card-title"><a href="'+esc(p.u)+'">'+esc(p.t)+'</a></h2><p class="meta">'+esc(p.d)+'</p></div></article>'}).join(''):'<p>Không tìm thấy bài phù hợp với “'+esc(q)+'”.</p>';
 });
 })();
+(function(){ // số điểm hoa đã lưu ở đầu trang
+window.dmSaved=function(){var b=document.querySelector('.hd-save b'),n=0;if(!b)return;try{n=JSON.parse(localStorage.getItem('mad.saved')||'[]').length}catch(e){}b.textContent=n||''};dmSaved();
+})();

@@ -1,10 +1,10 @@
 {
  "name": "Dalat Map",
  "domain": "dalatmap.com",
- "themeColor": "#b8336a",
- "logoHtml": "Dalat<em>Map</em>",
+ "themeColor": "#b1366a",
+ "logoHtml": "dalat<em>map.</em>",
  "description": "Dalat Map - bản đồ và cẩm nang Đà Lạt: đường đi, mùa hoa, điểm check-in, ăn uống, lưu trú, lễ hội. Có bản đồ mai anh đào Đà Lạt cập nhật theo mùa.",
- "homeTitle": "Dalat Map - Bản đồ du lịch Đà Lạt, bản đồ mai anh đào và cẩm nang đi đâu, ăn gì",
+ "homeTitle": "Dalat Map - Bản đồ mai anh đào Đà Lạt, cung đường hoa và cẩm nang đi Đà Lạt",
  "homeH1": "Dalat Map - bản đồ và cẩm nang du lịch Đà Lạt",
  "homeIntro": "<strong>Đi Đà Lạt không lạc đường.</strong> Dalat Map gom đường đi, mùa hoa, điểm check-in, quán ăn và chỗ ở theo từng khu vực, kèm <a href=\"/festivalhoamaianhdao/\">bản đồ mai anh đào</a> cập nhật mỗi mùa hoa.",
  "about": "Bản đồ và cẩm nang Đà Lạt theo khu vực: đường đi, mùa hoa, check-in, ăn uống, lưu trú.",
@@ -87,12 +87,6 @@
   "#b8336a",
   "#4a1430"
  ],
- "theme": {
-  "accent": "#a52a5c",
-  "accent2": "#2f7a62",
-  "soft": "#fbeef3",
-  "bg": "#fdf9f8"
- },
  "redirectPrefixes": {
   "/wp-admin/": "/"
  },
@@ -106,5 +100,12 @@
  "shellActive": "/diem-hoa/",
  "extraSitemaps": [
   "/sitemap-hoa.xml"
- ]
+ ],
+ "logoImgHtml": "<i class=\"lg\" aria-hidden=\"true\" style=\"font-style:normal\">✿</i>",
+ "themeCss": "theme-spring.css",
+ "homeTemplate": "home.html",
+ "ogImage": "/assets/home/hero.jpg",
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,600&display=swap",
+ "headExtra": "<a class=\"hd-save\" href=\"/?luu=1#ban-do\" aria-label=\"Điểm hoa đã lưu\">♡<b></b></a><a class=\"hd-add\" href=\"/festivalhoamaianhdao/?gui=1\">+ Gửi điểm hoa</a>",
+ "homeHead": "<link rel=\"stylesheet\" href=\"/maianhdao/assets/css/leaflet.css\"><link rel=\"stylesheet\" href=\"/maianhdao/assets/css/MarkerCluster.css\"><script defer src=\"/maianhdao/assets/js/leaflet.js\"></script><script defer src=\"/maianhdao/assets/js/leaflet.markercluster.js\"></script><script defer src=\"/maianhdao/assets/js/mad-state.js?v=1\"></script>"
 }

@@ -20,8 +20,9 @@
   /* ---------- tiêu đề + công cụ, đặt trên đầu cột danh sách ---------- */
   var $mast = $('<header class="art-mast">').insertAfter('#listDrawer .list-drawer-header');
   var $head = $('<div class="art-head">').appendTo($mast);
+  $('<a class="art-brand" href="/"><i aria-hidden="true">✿</i><span>dalat<b>map.</b></span></a>').attr('aria-label', T('Dalat Map - Trang chủ', 'Dalat Map - Home')).appendTo($head);
   $('<a class="art-lang">').attr('href', EN ? '/festivalhoamaianhdao/' : '/en/festivalhoamaianhdao/').text(EN ? 'Tiếng Việt' : 'English').appendTo($head);
-  $('<h1 class="art-name">').text(T('Mai anh đào', 'Cherry blossom')).appendTo($head);
+  $('<h1 class="art-name">').html(T('Bản đồ <em>mai anh đào</em>', 'Cherry blossom <em>map</em>')).appendTo($head);
   $('<p class="art-sub">').text(T('Bản đồ hoa Đà Lạt, do chính người đi ngắm cập nhật.', 'Da Lat’s blossom map, kept up to date by the people who visit.')).appendTo($head);
   var $live = $('<p class="art-live" aria-live="polite">').appendTo($head);
   var $tools = $('<div class="art-tools">').appendTo($mast);
@@ -33,7 +34,7 @@
   var $key = $('#statisticsElement');
   if ($key.length) $('<div class="art-key">').append($key).appendTo('body');
   var $mm = $('<div class="art-mast-m">').prependTo('.mobile-top-bar');
-  $('<strong>').text(T('Mai anh đào', 'Cherry blossom')).appendTo($mm);
+  $('<a class="art-brand" href="/"><i aria-hidden="true">✿</i><span>dalat<b>map.</b></span></a>').attr('aria-label', T('Dalat Map - Trang chủ', 'Dalat Map - Home')).appendTo($mm);
   var $liveM = $('<span>').appendTo($mm);
   var $pills = $('<div class="art-pills">').appendTo('.mobile-top-bar');
 
@@ -49,6 +50,28 @@
   $('<button type="button" class="art-btn js-near">').text(T('Gần tôi', 'Near me')).attr('aria-label', T('Đang nở gần tôi', 'In bloom near me')).appendTo($row);
   $('<button type="button" class="art-btn ghost js-add">').text(T('Gửi điểm hoa mới', 'Submit a new spot')).appendTo($acts);
   $('.submit-btn-wrapper-mobile .mobile-nav-label').text(T('Gửi điểm hoa mới', 'Submit a spot'));
+  // lọc theo tình trạng và điểm đã lưu: áp dụng cho cả danh sách lẫn ghim trên bản đồ
+  var flt = '', S = window.MADS, FL = [['', T('Tất cả', 'All')], ['bloom', T('Đang nở', 'In bloom'), '#e91e63'], ['chua-no', T('Chưa nở', 'Not yet'), '#81c784'], ['cho-mua-moi', T('Chờ mùa mới', 'Awaiting season'), '#a58cc0'], ['cho-cap-nhat', T('Chờ cập nhật', 'Needs update'), '#9E9E9E'], ['da-tan', T('Đã tàn', 'Faded'), '#A1887F'], ['saved', '♡ ' + T('Đã lưu', 'Saved')]];
+  var pass = function (l) { return !flt || (flt === 'saved' ? S.saved().indexOf(l.id) >= 0 : flt === 'bloom' ? S.isBloom(l) : l.map_bucket === flt); };
+  var $chips = $('<div class="art-chips" role="group">').attr('aria-label', T('Lọc điểm hoa', 'Filter spots')).appendTo($tools);
+  function chips() {
+    var all = cache(); $chips.empty();
+    FL.forEach(function (f) {
+      var keep = flt; flt = f[0]; var n = all.filter(pass).length; flt = keep;
+      if (!n && f[0] && f[0] !== 'bloom' && f[0] !== 'saved') return;
+      $('<button type="button">').attr({ 'data-f': f[0], 'aria-pressed': flt === f[0] }).append(f[2] ? $('<i>').css('background', f[2]) : '').append(document.createTextNode(f[1] + ' ')).append($('<span>').text(n)).appendTo($chips);
+    });
+  }
+  function pins() { if (typeof allMarkers === 'undefined' || !window.rootMap) return; cache().forEach(function (l) { var m = allMarkers[l.id]; if (!m) return; if (pass(l)) { if (!rootMap.hasLayer(m)) m.addTo(rootMap); } else rootMap.removeLayer(m); }); }
+  var upd = window.updateMapMarkers; if (upd) window.updateMapMarkers = function () { upd.apply(this, arguments); pins(); };
+  $chips.on('click', 'button', function () { flt = $(this).attr('data-f'); if (nearOn) { nearOn = false; picked = []; sync(); } pins(); window.renderLocationList(cache()); $('#listDrawer .list-drawer-content').scrollTop(0); });
+  $(document).on('click', '.hrt', function (e) {
+    e.stopPropagation(); var id = +$(this).attr('data-save'), on = S.toggle(id);
+    $('.hrt[data-save="' + id + '"]').attr('aria-pressed', on).text(on ? '♥' : '♡');
+    if (flt === 'saved') { pins(); window.renderLocationList(cache()); } else chips();
+  });
+  var heart = function (l) { var on = S.saved().indexOf(+l.id) >= 0; return '<button type="button" class="hrt" data-save="' + (+l.id) + '" aria-pressed="' + on + '" aria-label="' + esc(T('Lưu ', 'Save ') + (l.title || '')) + '">' + (on ? '♥' : '♡') + '</button>'; };
+  document.addEventListener('error', function (e) { var t = e.target; if (t.dataset && t.dataset.full && t.getAttribute('src') !== t.dataset.full) t.src = t.dataset.full; }, true);
   $(document).on('click', '.js-add', function () { $('.submit-btn-wrapper button, .submit-btn-wrapper-mobile button').first().trigger('click'); });
 
   function sync() {
@@ -86,17 +109,19 @@
   function item(l) {
     var name = sname(l), lat = parseFloat(l.coordinate_lat), lng = parseFloat(l.coordinate_long), ad = l.address || '';
     var note = l._km != null ? T('cách bạn ', '') + fmt(l._km) + T('', ' away') : (l.bloom_status_text && l.bloom_status_text !== name ? l.bloom_status_text : (l.time_ago ? (l.map_bucket === 'cho-cap-nhat' || l.map_bucket === 'cho-mua-moi' ? T('lần cuối ', 'last ') : T('cập nhật ', 'updated ')) + l.time_ago : ''));
-    return '<div class="art-item location-item" role="button" tabindex="0" data-location-id="' + (+l.id) + '"' + (isNaN(lat) || isNaN(lng) ? '' : ' data-location-lat="' + lat + '" data-location-lng="' + lng + '"') + '>' +
-      (l.image ? '<img loading="lazy" alt="" src="' + esc(l.image) + '">' : '<div class="art-nophoto"></div>') + '<div>' + status(l, note) +
+    return '<div class="art-row-i"><div class="art-item location-item" role="button" tabindex="0" data-location-id="' + (+l.id) + '"' + (isNaN(lat) || isNaN(lng) ? '' : ' data-location-lat="' + lat + '" data-location-lng="' + lng + '"') + '>' +
+      (l.image ? '<img loading="lazy" alt="" src="' + esc(S.thumb(l.image)) + '" data-full="' + esc(l.image) + '">' : '<div class="art-nophoto"></div>') + '<div>' + status(l, note) +
       '<h3 class="art-item-title">' + esc(l.title || T('Điểm hoa mai anh đào', 'Cherry blossom spot')) + '</h3>' +
       (ad ? '<p class="art-line">' + esc(ad.length > 90 ? ad.substring(0, 90) + '…' : ad) + '</p>' : '') +
-      (l.tree_count ? '<p class="art-line">' + (+l.tree_count) + T(' cây', +l.tree_count > 1 ? ' trees' : ' tree') + '</p>' : '') + '</div></div>';
+      (l.tree_count ? '<p class="art-line">' + (+l.tree_count) + T(' cây', +l.tree_count > 1 ? ' trees' : ' tree') + '</p>' : '') + '</div></div>' + heart(l) + '</div>';
   }
   var group = function (t, n) { return '<h2 class="art-group">' + esc(t) + '<span>' + n + T(' điểm', n > 1 ? ' spots' : ' spot') + '</span></h2>'; };
   window.renderLocationList = function (list) {
     var $b = $('#listDrawerBody'), html = '';
-    live();
+    live(); chips();
+    list = (list || []).filter(pass);
     if (nearOn && me && !(list && list.length && list[0]._km != null)) { list = nearList(); sync(); } // đang xem "gần tôi": giữ danh sách này khi bản đồ tự làm mới
+    if (!list.length && flt) { $b.html('<p class="art-empty">' + esc(flt === 'saved' ? T('Bạn chưa lưu điểm nào. Bấm ♡ ở một điểm hoa để lưu lại.', 'No saved spots yet. Tap ♡ on a spot to save it.') : T('Chưa có điểm nào ở tình trạng này.', 'No spots with this status.')) + '</p>'); return; }
     if (!list || !list.length) { $b.html('<p class="art-empty">' + esc(T('Chưa có điểm hoa nào ở vùng này. Kéo bản đồ sang chỗ khác, hoặc gửi điểm hoa bạn biết.', 'No spots in this area. Move the map, or submit a spot you know.')) + '</p>'); return; }
     if (list[0]._km != null) html = group(T('Gần bạn nhất', 'Nearest to you'), list.length) + list.map(item).join('');
     else {
@@ -132,7 +157,7 @@
       '<div class="art-ci"></div>' +
       (imgs.length > 1 ? '<div class="art-gallery">' + imgs.slice(1).map(function (s, i) { return '<img loading="lazy" alt="" src="' + esc(s) + '" data-i="' + (i + 1) + '">'; }).join('') + '</div>' : '') +
       '<div class="art-foot">' + (loc.coordinate_lat && loc.coordinate_long ? '<a class="art-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(loc.coordinate_lat + ',' + loc.coordinate_long) + '">' + T('Chỉ đường', 'Get directions') + '</a>' : '') +
-      '<a class="art-link" href="/diem-hoa/' + (+loc.id) + '/">' + T('Mở trang riêng của điểm này', 'Open this spot’s own page') + '</a></div>' +
+      '<a class="art-link" href="/diem-hoa/' + (+loc.id) + '/">' + T('Mở trang riêng của điểm này', 'Open this spot’s own page') + '</a>' + heart(loc) + '</div>' +
       '</div></div></div></div>';
     var $m = $(html).appendTo('body');
     $m.on('click', 'img[data-i]', function () { if (typeof openImageCarouselModal === 'function') openImageCarouselModal(imgs, +$(this).data('i')); });
@@ -203,6 +228,8 @@
   function frame() { if (drawer && window.matchMedia('(min-width:768px)').matches) drawer.classList.add('active'); }
   frame(); $(window).on('resize', frame);
   sync();
+
+  if (new URLSearchParams(location.search).get('gui')) setTimeout(function () { $('.js-add').first().trigger('click'); }, 600); // từ nút "Gửi điểm hoa" ở trang chủ
 
   /* ---------- mở thẳng một điểm: /festivalhoamaianhdao/?diem=95 ---------- */
   var want = parseInt(new URLSearchParams(location.search).get('diem'), 10), tries = 0;

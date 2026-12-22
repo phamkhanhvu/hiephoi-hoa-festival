@@ -201,6 +201,8 @@ def prep_body(p):
 CSS = open(os.path.join(TOOLS, 'style.css'), encoding='utf-8').read()
 if CFG.get('theme'):
     CSS += '\n:root{' + ';'.join(f'--{k}:{v}' for k, v in CFG['theme'].items()) + '}\n'
+if CFG.get('themeCss'):  # lớp giao diện riêng của site, ghi đè style.css
+    CSS += '\n' + open(os.path.join(TOOLS, CFG['themeCss']), encoding='utf-8').read()
 CSS_HASH = hashlib.md5(CSS.encode()).hexdigest()[:8]
 JS = open(os.path.join(TOOLS, 'site.js'), encoding='utf-8').read()
 JS_HASH = hashlib.md5(JS.encode()).hexdigest()[:8]
@@ -259,7 +261,7 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
  <div class="wrap top-in">
   <a class="brand" href="/" aria-label="{E(CFG['name'])} - Trang chủ">{CFG.get('logoImgHtml') or '<img src="/favicon.svg" width="34" height="34" alt="">'}<span>{CFG['logoHtml']}</span></a>
   <button class="menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">☰</button>
-  <nav id="nav" class="nav" aria-label="Menu chính">{nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>
+  <nav id="nav" class="nav" aria-label="Menu chính">{nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>{CFG.get('headExtra', '')}
  </div>
 </header>
 <main id="main">{body}</main>
@@ -392,7 +394,11 @@ def listing(base, items, title, desc, h1, intro, crumbs=None, home=False):
         parts = []
         if crumbs and n == 1:
             parts.append(f'<div class="wrap">{bc_html(crumbs)}</div>')
-        if home and n == 1 and chunk:
+        if home and n == 1 and CFG.get('homeTemplate'):  # trang chủ dựng từ khuôn riêng, chỉ chèn bài mới
+            t_ = open(os.path.join(TOOLS, CFG['homeTemplate']), encoding='utf-8').read()
+            more_ = ''.join(f'<a class="btn-line" href="/category/{s}/">{E(nm)}</a>' for s, nm in list(cats.items())[:2] if by_cat.get(s))
+            parts.append(t_.replace('%%POSTS%%', ''.join(card(q) for q in chunk[:6])).replace('%%MORE%%', f'<div class="hd-act">{more_}</div>'))
+        elif home and n == 1 and chunk:
             parts.append(f'<section class="wrap lead"><h1 class="sr">{E(h1)}</h1>{card(chunk[0], big=True, eager=True)}<div class="lead-side">{"".join(card(q) for q in chunk[1:4])}</div></section>')
             parts.append(f'<section class="wrap intro-band"><p>{intro}</p></section>')
             rest = chunk[4:]
@@ -406,12 +412,21 @@ def listing(base, items, title, desc, h1, intro, crumbs=None, home=False):
             parts.append(f'<section class="wrap list-head"><h1>{E(hh)}</h1>{f"<p>{intro}</p>" if n == 1 and intro else ""}</section>')
             first = n == 1
             parts.append(f'<section class="wrap"><div class="grid">{"".join(card(q, eager=first and k == 0) for k, q in enumerate(chunk)) or "<p>Chưa có bài viết.</p>"}</div></section>')
+        if home and n == 1 and CFG.get('homeTemplate') and total == 1 and len(items) > 6:
+            parts.append('<section class="wrap"><h2 class="sec">Bài khác</h2><div class="grid">' + ''.join(card(q) for q in chunk[6:]) + '</div></section>')
         parts.append(f'<div class="wrap">{pager(base, n, total)}</div>')
         ld = [{'@type': 'CollectionPage', 'url': BASE + path, 'name': title, 'isPartOf': {'@id': BASE + '/#web'}}]
         if crumbs:
             ld.append(bc_ld(crumbs))
         prevnext = (f'<link rel="prev" href="{BASE}{base if n == 2 else f"{base}page/{n - 1}/"}">' if n > 1 else '') + (f'<link rel="next" href="{BASE}{base}page/{n + 1}/">' if n < total else '')
-        write(path, layout(title if n == 1 else f'{title} - Trang {n}', desc, path, ''.join(parts), image=chunk[0]['image'] if chunk else CFG.get('ogImage'), ld=ld, extra_head=prevnext, active=base))
+        tpl_ = home and n == 1 and CFG.get('homeTemplate')
+        if tpl_:
+            hj_ = open(os.path.join(TOOLS, 'home.js'), encoding='utf-8').read()
+            os.makedirs(os.path.join(ROOT, ASSETS), exist_ok=True)
+            open(os.path.join(ROOT, ASSETS, 'home.js'), 'w', encoding='utf-8').write(hj_)
+            v_ = hashlib.md5(hj_.encode()).hexdigest()[:8]
+            prevnext += CFG.get('homeHead', '') + f'<script defer src="/{ASSETS}/home.js?v={v_}"></script>'
+        write(path, layout(title if n == 1 else f'{title} - Trang {n}', desc, path, ''.join(parts), image=(CFG.get('ogImage') if tpl_ else None) or (chunk[0]['image'] if chunk else CFG.get('ogImage')), ld=ld, extra_head=prevnext, active=base))
 
 
 listing(LIST, posts, CFG['homeTitle'], CFG['description'], CFG['homeH1'], CFG['homeIntro'], home=True)
