@@ -115,7 +115,9 @@ function jpeg(u) { const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(
 async function saveJpeg(buf) { const n = 'u' + Date.now().toString(36) + crypto.randomBytes(6).toString('hex') + '.jpg'; await putFile(n, buf); return '/maianhdao/u/' + n; }
 // Tình trạng hiển thị của một điểm: [tên, mã, màu]. Cùng quy tắc với oc-shim.js ở trình duyệt.
 function state(d, created) {
-  const t = vnDay();
+  const t = vnDay(), y = +t.slice(0, 4) - (t.slice(5) >= '10-01' ? 0 : 1);
+  // Mùa hoa tính từ 1/10: thông tin còn từ mùa trước thì chờ mùa mới
+  if (d.status_id !== 11 && !(d.bloom_to && d.bloom_to >= t) && !(d.bloom_from && d.bloom_from > t) && new Date(d.checked_at || created) < new Date(y + '-10-01T00:00:00+07:00')) return ['Chờ mùa hoa mới', 'cho-mua-moi', '#8a6daa'];
   if (d.bloom_to && d.bloom_to < t) return ['Đã tàn', 'da-tan', '#A1887F'];
   if (d.bloom_from && d.bloom_from > t) return ST[11];
   if (d.status_id !== 11 && !d.bloom_to && Date.now() - new Date(d.checked_at || created).getTime() > 45 * 864e5) return ['Chờ cập nhật', 'cho-cap-nhat', '#9E9E9E'];
@@ -273,14 +275,14 @@ ${imgs[0] ? `<figure class="hero"><img src="${esc(imgs[0])}" alt="${esc(name)}" 
 ${d.description ? `<p>${esc(d.description)}</p>` : ''}
 <p><a class="cta" href="/festivalhoamaianhdao/?diem=${r.id}">Xem trên bản đồ và check-in</a> &nbsp; <a href="https://www.google.com/maps/dir/?api=1&amp;destination=${d.lat},${d.lng}" rel="noopener" target="_blank">Chỉ đường bằng Google Maps →</a></p>
 <h2>Thông tin điểm hoa</h2>
-<ul><li><strong>Tình trạng:</strong> ${esc(s[0])}${s[1] === 'cho-cap-nhat' ? ' (chưa có ai báo tình trạng gần đây; bạn ghé thì check-in giúp nhé)' : ''}</li><li><strong>Địa chỉ:</strong> ${esc(d.address || '')}</li><li><strong>Số lượng cây:</strong> khoảng ${d.tree_count || 1} cây</li>${d.bloom_from ? `<li><strong>Bắt đầu nở:</strong> ${dmy(d.bloom_from)}</li>` : ''}${d.bloom_to ? `<li><strong>${d.bloom_to < vnDay() ? 'Đã tàn từ' : 'Dự kiến tàn'}:</strong> ${dmy(d.bloom_to)}</li>` : ''}<li><strong>Toạ độ:</strong> ${Number(d.lat).toFixed(6)}, ${Number(d.lng).toFixed(6)}</li></ul>
+<ul><li><strong>Tình trạng:</strong> ${esc(s[0])}${s[1] === 'cho-cap-nhat' || s[1] === 'cho-mua-moi' ? ' (chưa có ai báo tình trạng gần đây; bạn ghé thì check-in giúp nhé)' : ''}</li><li><strong>Địa chỉ:</strong> ${esc(d.address || '')}</li><li><strong>Số lượng cây:</strong> khoảng ${d.tree_count || 1} cây</li>${d.bloom_from ? `<li><strong>Bắt đầu nở:</strong> ${dmy(d.bloom_from)}</li>` : ''}${d.bloom_to ? `<li><strong>${d.bloom_to < vnDay() ? 'Đã tàn từ' : 'Dự kiến tàn'}:</strong> ${dmy(d.bloom_to)}</li>` : ''}<li><strong>Toạ độ:</strong> ${Number(d.lat).toFixed(6)}, ${Number(d.lng).toFixed(6)}</li></ul>
 ${imgs.length > 1 ? `<h2>Hình ảnh</h2>${imgs.slice(1).map((u, i) => `<img src="${esc(u)}" alt="${esc(name)} - ảnh ${i + 2}" loading="lazy" decoding="async">`).join('\n')}` : ''}
 ${near.length ? `<h2>Điểm hoa gần đây</h2><ul>${near.map(([k, x]) => `<li><a href="${pagePath(x)}">${esc(x.data.title)}</a> (${k < 1 ? Math.round(k * 1000) + ' m' : k.toFixed(1).replace('.', ',') + ' km'}) · ${esc(state(x.data, x.created_at)[0])}</li>`).join('')}</ul>` : ''}
 </div></article>`;
   return html(res, 200, root, { TITLE: esc(title), DESC: esc(desc), PATH: p, IMAGE: esc(abs(imgs[0] || '/maianhdao/assets/images/meta-image-v3.jpg')), HEAD: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script><script type="application/ld+json">${JSON.stringify(bc).replace(/</g, '\\u003c')}</script>`, BODY: body });
 }
 async function indexPage(res, root) {
-  const all = await rows(true), groups = [['Đang nở', ['nhieu', 'vua', 'it']], ['Chưa nở', ['chua-no']], ['Chờ cập nhật', ['cho-cap-nhat']], ['Đã tàn', ['da-tan']]];
+  const all = await rows(true), groups = [['Đang nở', ['nhieu', 'vua', 'it']], ['Chưa nở', ['chua-no']], ['Chờ mùa hoa mới', ['cho-mua-moi']], ['Chờ cập nhật', ['cho-cap-nhat']], ['Đã tàn', ['da-tan']]];
   const by = {}; for (const r of all) (by[state(r.data, r.created_at)[1]] ||= []).push(r);
   let body = `<section class="wrap list-head"><nav class="crumbs" aria-label="Breadcrumb" style="padding-top:0"><a href="/">Trang chủ</a> › <span>Điểm ngắm mai anh đào</span></nav><h1>Điểm ngắm mai anh đào Đà Lạt</h1><p>${all.length} điểm hoa mai anh đào ở Đà Lạt, có ảnh, địa chỉ, chỉ đường và tình trạng hoa do người dân, du khách cập nhật. Xem tất cả trên <a href="/festivalhoamaianhdao/">bản đồ mai anh đào</a>.</p></section>`;
   for (const [label, keys] of groups) { const list = keys.flatMap(k => by[k] || []); if (list.length) body += `<section class="wrap"><h2 class="sec">${label} (${list.length})</h2><div class="grid">${list.map(cardHtml).join('')}</div></section>`; }
