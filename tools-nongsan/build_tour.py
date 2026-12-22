@@ -11,7 +11,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else 'nongsan'
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 BASE = '/htx-vuon-nha-da-lat/tham-quan/'
 OUT = os.path.join(ROOT, 'htx-vuon-nha-da-lat', 'tham-quan')
-VER = '2'
+VER = '3'
 ZONES = {'vuon': 'Nhà vườn', 'xuong': 'Nhà xưởng', 'quay': 'Quầy đặc sản'}
 HOT = 'https://vuonnhadalat.com/upload/images/'
 
@@ -333,8 +333,10 @@ function build(k){
 function ui(){if(!bar)return;bar.classList.toggle('on',!A.paused);bar.querySelector('.tour-play').setAttribute('aria-label',A.paused?'Phát thuyết minh':'Tạm dừng')}
 function time(){if(!bar)return;bar.querySelector('.tour-bar span').style.width=(A.duration?A.currentTime/A.duration*100:0)+'%%';bar.querySelector('.tour-time').textContent=fmt(A.currentTime)+' / '+fmt(A.duration)}
 A.onplay=A.onpause=A.onended=ui;A.ontimeupdate=A.onloadedmetadata=time;
-A.onerror=function(){if(bar)bar.classList.add('noaudio')};          // chưa có file giọng đọc: thanh chỉ còn nút chuyển chặng
-A.onloadeddata=function(){if(bar)bar.classList.remove('noaudio')};
+A.onerror=function(){if(bar)bar.classList.add('noaudio');lab()};          // chưa có file giọng đọc: thanh chỉ còn nút chuyển chặng
+A.onloadeddata=function(){if(bar)bar.classList.remove('noaudio');lab()};
+// chưa có giọng đọc thì các nút ghi “Đọc thuyết minh”, có rồi thì “Nghe thuyết minh”
+function lab(){var no=bar&&bar.classList.contains('noaudio');document.querySelectorAll('[data-tour-start]').forEach(function(l){var t=l.firstChild;if(t&&t.nodeType===3&&/^(Nghe|Đọc) thuyết minh/.test(t.nodeValue))t.nodeValue=t.nodeValue.replace(/^(Nghe|Đọc)/,no?'Đọc':'Nghe')})}
 function runInline(d){d.querySelectorAll('script:not([src])').forEach(function(s){try{(new Function(s.textContent))()}catch(e){}})}
 function load(u,push){
  return fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
@@ -357,6 +359,7 @@ function go(e){
 }
 function hook(){
  document.querySelectorAll('[data-tour-start]').forEach(function(l){if(l.__t)return;l.__t=1;l.addEventListener('click',go)});
+ lab();
  var mn=document.getElementById('mn'),bg=document.getElementById('bg');
  if(mn&&bg&&!bg.__t){bg.__t=1;bg.onclick=function(){bg.setAttribute('aria-expanded',mn.classList.toggle('open'))};mn.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){mn.classList.remove('open');bg.setAttribute('aria-expanded','false')})})}
 }
