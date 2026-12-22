@@ -16,103 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
-<style>
-/* Trang này là một tuyến đi: đường kẻ dọc chạy suốt từ điểm 1 đến điểm 10, màu đổi theo ba khu. */
-:root{--vuon:var(--tea2);--xuong:var(--earth);--quay:var(--kaki);--rule:#dcd6c6}
-h1,h2,h3{text-wrap:balance}
-[id]{scroll-margin-top:96px}
-:focus-visible{outline:3px solid var(--kaki);outline-offset:3px}
-
-.tq-hero{padding:8rem 0 3.6rem;background:linear-gradient(160deg,#e7eee1,#faf7f0 62%)}
-.crumb{font-size:.88rem;color:var(--muted);margin-bottom:1.6rem}.crumb a{text-decoration:none;color:var(--tea2)}
-.tq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:3.5rem;align-items:center}
-.tq-at{color:var(--tea2);font-weight:600;margin-bottom:.7rem}
-.tq-hero h1{font-size:clamp(2.6rem,5.8vw,4.5rem);color:var(--tea);max-width:10ch}
-.tq-hero .sec-lead{margin-top:1.3rem}
-.tq-hero .btn.sec{border-color:var(--tea);color:var(--tea);background:rgba(255,255,255,.4)}
-.tq-hero .btn.sec:hover{background:#fff}
-
-.trail{width:100%;height:auto;display:block}
-.trail text{font-family:'Be Vietnam Pro',system-ui,sans-serif}
-.trail .zn{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:20px;fill:var(--tea)}
-.trail .lb{font-size:12.5px;font-weight:500;fill:var(--ink)}
-.trail .nm{font-size:13.5px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
-.trail a{transition:opacity .25s}
-.trail a:focus-visible{outline:none}.trail a:focus-visible circle{stroke:var(--kaki);stroke-width:5}
-.trail-note{font-size:.84rem;color:var(--muted);margin-top:.7rem}
-
-.ways{padding:3.2rem 0 0}
-.ways h2{font-size:clamp(1.5rem,3vw,2rem);color:var(--tea)}
-.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
-.seg button{font:600 1rem 'Be Vietnam Pro',system-ui,sans-serif;padding:.75rem 1.3rem;border-radius:99px;border:2px solid var(--tea);background:transparent;color:var(--tea);cursor:pointer}
-.seg button[aria-checked=true]{background:var(--tea);color:#fff}
-.way-desc{margin-top:1.1rem;max-width:44rem;font-size:1.06rem;min-height:3.4em}
-.way-desc a{color:var(--tea2);font-weight:600}
-.way-note{font-size:.88rem;color:var(--muted);max-width:44rem;margin-top:.5rem}
-
-.route{position:relative;padding:.4rem 0 1rem;--x:28px;--in:calc(var(--x)*2 + 26px)}
-.route::before,.route .fill{content:"";position:absolute;left:calc(var(--x) - 1px);top:4.1rem;width:3px;border-radius:3px}
-.route::before{bottom:4.5rem;background:var(--rule)}
-.route .fill{height:0;background:var(--tea2)}
-.zone{position:relative}
-.zone[data-z=vuon]{--c:var(--vuon)}.zone[data-z=xuong]{--c:var(--xuong)}.zone[data-z=quay]{--c:var(--quay)}
-.zone>h2{font-size:clamp(1.9rem,3.8vw,2.8rem);color:var(--tea);padding:2.4rem 0 .2rem var(--in)}
-.zone>h2 span{position:absolute;left:calc(var(--x) - 11px);top:3.15rem;width:25px;height:25px;border-radius:50%;background:var(--c);border:5px solid var(--cream)}
-.zone>.zi{padding-left:var(--in);color:var(--muted);max-width:46rem}
-.stops{list-style:none}
-.stop{position:relative;display:grid;grid-template-columns:minmax(0,36rem) minmax(0,360px);justify-content:space-between;gap:2.4rem;align-items:start;padding:1.8rem 0 1.8rem var(--in)}
-.stop .no{position:absolute;left:0;top:1.55rem;width:calc(var(--x)*2 + 1px);height:calc(var(--x)*2 + 1px);border-radius:50%;display:grid;place-items:center;font:700 1.3rem 'Fraunces',Georgia,serif;color:#fff;background:var(--c);box-shadow:0 0 0 7px var(--cream)}
-.stop h3{font-size:1.55rem;color:var(--tea);padding-top:.55rem}
-.stop p{margin-top:.5rem;max-width:36rem}
-.stop p a{color:var(--tea2);font-weight:600}
-.stop figure{border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#e6e9df}
-.stop figure img{width:100%;height:100%;object-fit:cover;display:block}
-.stop .skip{display:none;font-size:.86rem;color:var(--muted);margin-top:.6rem}
-.stop>*,.stop .tx>*{transition:opacity .25s}
-.route[data-way=vuon] .stop:not([data-w~=vuon])>:not(.tx),.route[data-way=vuon] .stop:not([data-w~=vuon]) .tx>:not(.skip){opacity:.34}
-.route[data-way=vuon] .stop:not([data-w~=vuon]) .skip{display:block}
-.trail[data-way=vuon] a:not([data-w~=vuon]){opacity:.28}
-
-.learn{padding:2rem 0 4rem}
-.learn-box{background:var(--tea);color:#fff;border-radius:28px;padding:clamp(1.8rem,5vw,3.6rem);display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:start}
-.learn-box.on{outline:3px solid var(--leaf);outline-offset:6px}
-.learn-box h2{font-size:clamp(1.8rem,3.5vw,2.6rem)}
-.learn-box p{color:#c9d6cc;margin-top:1rem;max-width:34rem}
-.learn-box figure{border-radius:16px;overflow:hidden;aspect-ratio:16/9;margin-top:1.6rem;background:rgba(255,255,255,.08)}
-.learn-box figure img{width:100%;height:100%;object-fit:cover;display:block}
-.topics{list-style:none;display:grid;gap:.6rem}
-.topics li{background:rgba(255,255,255,.07);border-radius:12px;padding:.85rem 1.1rem}
-.learn-box .topics-h{font-weight:600;color:var(--leaf);margin:0 0 .8rem}
-
-.prep{padding:0 0 4.5rem}
-.prep h2{font-size:clamp(1.9rem,3.8vw,2.8rem);color:var(--tea)}
-.prep dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3.5rem;margin-top:1.6rem}
-.prep dl>div{border-top:1px solid var(--rule);padding:1.3rem 0 1.7rem}
-.prep dt{font:700 1.3rem 'Fraunces',Georgia,serif;color:var(--tea)}
-.prep dd{margin-top:.45rem;max-width:34rem}
-.prep dd a{color:var(--tea2);font-weight:600}
-.prep .btns{margin-top:.6rem}
-.prep .btn.sec{border-color:var(--tea);color:var(--tea);background:transparent}
-.prep .btn.sec:hover{background:#fff}
-.prep .src{margin-top:1.4rem;max-width:46rem}
-
-@media (max-width:860px){
-  .tq-hero{padding:6.5rem 0 2.6rem}
-  .tq-grid{grid-template-columns:1fr;gap:2.2rem}
-  .trail .lb{display:none}
-  .trail .zn{font-size:27px}
-  .route{--x:21px;--in:calc(var(--x)*2 + 16px)}
-  .route::before,.route .fill{top:3.8rem}
-  .stop{grid-template-columns:1fr;gap:1.1rem;padding:1.4rem 0 1.4rem var(--in)}
-  .stop .no{font-size:1.05rem;top:1.25rem;box-shadow:0 0 0 5px var(--cream)}
-  .stop h3{font-size:1.35rem;padding-top:.3rem}
-  .zone>h2 span{top:2.95rem;width:21px;height:21px;left:calc(var(--x) - 9px);border-width:4px}
-  .stop figure{aspect-ratio:16/10}
-  .learn-box{grid-template-columns:1fr;gap:1.8rem}
-  .prep dl{grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="stylesheet" href="/htx-vuon-nha-da-lat/tham-quan/tour.css?v=2">
 </head>
 <body>
 
@@ -124,7 +28,8 @@ h1,h2,h3{text-wrap:balance}
     </a>
     <button class="burger" id="bg" aria-label="Mở menu" aria-expanded="false" aria-controls="mn">☰</button>
     <ul class="menu" id="mn">
-      <li><a href="#tuyen">10 điểm dừng</a></li>
+      <li><a href="#loi-chao">Lời chào</a></li>
+      <li><a href="#tuyen">10 chặng</a></li>
       <li><a href="#hoc-tap">Đoàn học tập</a></li>
       <li><a href="#dat-lich">Đặt lịch</a></li>
       <li><a href="/htx-vuon-nha-da-lat/">← HTX Vườn Nhà</a></li>
@@ -142,8 +47,8 @@ h1,h2,h3{text-wrap:balance}
         <h1>Từ luống rau đến hộp quà</h1>
         <p class="sec-lead">Mười điểm dừng qua nhà vườn, nhà xưởng và quầy đặc sản của hợp tác xã ở Xuân Thành, phường Xuân Trường – Đà Lạt. Xem rau được trồng, sơ chế, sấy thăng hoa và đóng gói ra sao, rồi chọn đặc sản mang về.</p>
         <div class="btns">
-          <a class="btn pri" href="tel:0976016666">Gọi đặt lịch 0976 016 666</a>
-          <a class="btn sec" href="#tuyen">Xem 10 điểm dừng</a>
+          <a class="btn pri" href="/htx-vuon-nha-da-lat/tham-quan/chang-1/" data-tour-start>Nghe thuyết minh từ chặng 1</a>
+          <a class="btn sec" href="tel:0976016666">Gọi đặt lịch 0976 016 666</a>
         </div>
       </div>
       <div>
@@ -171,8 +76,17 @@ h1,h2,h3{text-wrap:balance}
           <a href="#d9" data-w="tron lop" aria-label="Điểm 9: Kiểm soát chất lượng và truy xuất nguồn gốc"><circle cx="332" cy="452" r="17" fill="#7b5532" stroke="#faf7f0" stroke-width="3"/><text class="nm" x="332" y="452">9</text><text class="lb" x="332" y="486" text-anchor="middle">Kiểm tra, mã QR</text></a>
           <a href="#d10" data-w="vuon tron lop" aria-label="Điểm 10: Mua sắm đặc sản"><circle cx="190" cy="574" r="17" fill="#e2662c" stroke="#faf7f0" stroke-width="3"/><text class="nm" x="190" y="574">10</text><text class="lb" x="216" y="579">Mua sắm</text></a>
         </svg>
-        <p class="trail-note">Sơ đồ cho biết thứ tự tham quan, không phải bản đồ mặt bằng. Bấm vào số để xem điểm đó.</p>
+        <p class="trail-note">Sơ đồ cho biết thứ tự tham quan, không phải bản đồ mặt bằng. Bấm vào số để xem chặng đó.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="welcome" id="loi-chao" aria-labelledby="welH">
+  <div class="wrap">
+    <div class="welcome-box">
+      <div><h2 id="welH">Lời chào</h2><a class="btn pri" href="/htx-vuon-nha-da-lat/tham-quan/chang-1/" data-tour-start>Vào chặng 1</a></div>
+      <div><p>Xin chào anh chị. Mời anh chị bước vào tuyến tham quan Hợp tác xã Vườn Nhà Đà Lạt, tại Xuân Thành, phường Xuân Trường – Đà Lạt.</p><p>Hợp tác xã thành lập năm 2019 và tự gọi mình là “mảnh vườn chung”: nơi người nông dân yên tâm trồng, còn người ở phố yên tâm ăn.</p><p>Tuyến có mười chặng, đi theo đúng đường của một bó rau. Bốn chặng đầu ở nhà vườn, nơi rau mọc. Năm chặng tiếp theo ở nhà xưởng, nơi rau được sơ chế, sấy và đóng gói. Chặng cuối là quầy đặc sản.</p><p>Ở mỗi chặng, anh chị nghe thuyết minh, rồi bấm Chặng tiếp để đi tiếp. Trong vườn, mời anh chị đi theo lối đi. Vào xưởng, mời anh chị làm theo hướng dẫn của nhân viên.</p><p>Mình bắt đầu với chặng một: khu canh tác và nhà kính.</p></div>
     </div>
   </div>
 </section>
@@ -200,17 +114,17 @@ h1,h2,h3{text-wrap:balance}
         <p class="zi">Bắt đầu ở nơi rau mọc. Dọc đường trong vườn, anh chị có thể dừng chụp ảnh.</p>
         <ol class="stops">
           <li class="stop" id="d1" data-w="vuon tron lop"><span class="no" aria-hidden="true">1</span>
-            <div class="tx"><h3>Khu canh tác và nhà kính</h3><p>Đi giữa các luống rau và hệ thống nhà kính của hợp tác xã. Vườn Nhà có 30.000 m² diện tích vườn.</p></div>
+            <div class="tx"><h3>Khu canh tác và nhà kính</h3><p>Đi giữa các luống rau và hệ thống nhà kính của hợp tác xã. Vườn Nhà có 30.000 m² diện tích vườn.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-1/" data-tour-start>Nghe thuyết minh chặng 1</a></div>
           </li>
           <li class="stop" id="d2" data-w="vuon tron lop"><span class="no" aria-hidden="true">2</span>
-            <div class="tx"><h3>Rau củ, trái cây theo mùa</h3><p>Nhận mặt từng loại đang vào vụ. Tùy mùa, có thể gặp những giống ít thấy ngoài chợ như ớt trái cây Sweet Palermo, bí sợi mì, cà rốt cọng tím hay cải cầu vồng.</p></div>
+            <div class="tx"><h3>Rau củ, trái cây theo mùa</h3><p>Nhận mặt từng loại đang vào vụ. Tùy mùa, có thể gặp những giống ít thấy ngoài chợ như ớt trái cây Sweet Palermo, bí sợi mì, cà rốt cọng tím hay cải cầu vồng.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-2/" data-tour-start>Nghe thuyết minh chặng 2</a></div>
             <figure><img src="https://vuonnhadalat.com/upload/images/dich-vu-1.jpg" alt="Nông sản Đà Lạt của Vườn Nhà" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"></figure>
           </li>
           <li class="stop" id="d3" data-w="vuon tron lop"><span class="no" aria-hidden="true">3</span>
-            <div class="tx"><h3>Chăm sóc và thu hoạch</h3><p>Xem người làm vườn chăm cây và thu hoạch. Hợp tác xã canh tác theo phương châm “An toàn – Có trách nhiệm – Ưu tiên sinh học”.</p></div>
+            <div class="tx"><h3>Chăm sóc và thu hoạch</h3><p>Xem người làm vườn chăm cây và thu hoạch. Hợp tác xã canh tác theo phương châm “An toàn – Có trách nhiệm – Ưu tiên sinh học”.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-3/" data-tour-start>Nghe thuyết minh chặng 3</a></div>
           </li>
           <li class="stop" id="d4" data-w="vuon tron lop"><span class="no" aria-hidden="true">4</span>
-            <div class="tx"><h3>Trò chuyện với người nông dân</h3><p>Hỏi thẳng người trồng về nghề làm rau. Hơn 200 hộ nông dân đang liên kết với Vườn Nhà.</p></div>
+            <div class="tx"><h3>Trò chuyện với người nông dân</h3><p>Hỏi thẳng người trồng về nghề làm rau. Hơn 200 hộ nông dân đang liên kết với Vườn Nhà.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-4/" data-tour-start>Nghe thuyết minh chặng 4</a></div>
           </li>
         </ol>
       </div>
@@ -220,22 +134,22 @@ h1,h2,h3{text-wrap:balance}
         <p class="zi">Đi theo đúng đường của nông sản sau khi rời vườn, qua năm công đoạn.</p>
         <ol class="stops" start="5">
           <li class="stop" id="d5" data-w="tron lop"><span class="no" aria-hidden="true">5</span>
-            <div class="tx"><h3>Tiếp nhận nông sản</h3><p>Rau củ từ vườn và các hộ liên kết được đưa về xưởng ngay sau thu hoạch. Mọi thứ bắt đầu từ đây.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p></div>
+            <div class="tx"><h3>Tiếp nhận nông sản</h3><p>Rau củ từ vườn và các hộ liên kết được đưa về xưởng ngay sau thu hoạch. Mọi thứ bắt đầu từ đây.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-5/" data-tour-start>Nghe thuyết minh chặng 5</a></div>
           </li>
           <li class="stop" id="d6" data-w="tron lop"><span class="no" aria-hidden="true">6</span>
-            <div class="tx"><h3>Phân loại và sơ chế</h3><p>Từng mẻ rau củ được phân loại và làm sạch trước khi đi tiếp.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p></div>
+            <div class="tx"><h3>Phân loại và sơ chế</h3><p>Từng mẻ rau củ được phân loại và làm sạch trước khi đi tiếp.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-6/" data-tour-start>Nghe thuyết minh chặng 6</a></div>
             <figure><img src="/img/vndl-so-che.jpg" alt="Sơ chế rau củ tại HTX Vườn Nhà Đà Lạt" loading="lazy"></figure>
           </li>
           <li class="stop" id="d7" data-w="tron lop"><span class="no" aria-hidden="true">7</span>
-            <div class="tx"><h3>Sấy thăng hoa</h3><p>Công nghệ chế biến chủ lực của Vườn Nhà, giữ phần lớn dưỡng chất, màu sắc và hương vị. Dâu tây, dâu tằm, sữa chua khô mix rau củ đều đi qua công đoạn này.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p></div>
+            <div class="tx"><h3>Sấy thăng hoa</h3><p>Công nghệ chế biến chủ lực của Vườn Nhà, giữ phần lớn dưỡng chất, màu sắc và hương vị. Dâu tây, dâu tằm, sữa chua khô mix rau củ đều đi qua công đoạn này.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-7/" data-tour-start>Nghe thuyết minh chặng 7</a></div>
             <figure><img src="https://vuonnhadalat.com/upload/images/dich-vu-2.jpg" alt="Tham quan xưởng sấy thăng hoa tại Vườn Nhà" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()"></figure>
           </li>
           <li class="stop" id="d8" data-w="tron lop"><span class="no" aria-hidden="true">8</span>
-            <div class="tx"><h3>Đóng gói thành phẩm</h3><p>Sản phẩm được đóng gói và dán nhãn. Quy trình sơ chế, đóng gói khép kín của hợp tác xã đạt chứng nhận ISO 9001:2015.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p></div>
+            <div class="tx"><h3>Đóng gói thành phẩm</h3><p>Sản phẩm được đóng gói và dán nhãn. Quy trình sơ chế, đóng gói khép kín của hợp tác xã đạt chứng nhận ISO 9001:2015.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-8/" data-tour-start>Nghe thuyết minh chặng 8</a></div>
             <figure><img src="/img/vndl-hop.jpg" alt="Thùng rau củ quả HTX Vườn Nhà Đà Lạt" loading="lazy"></figure>
           </li>
           <li class="stop" id="d9" data-w="tron lop"><span class="no" aria-hidden="true">9</span>
-            <div class="tx"><h3>Kiểm soát chất lượng và truy xuất nguồn gốc</h3><p>Mỗi sản phẩm mang một mã QR. Quét thử để xem nhật ký canh tác của chính gói rau trên tay.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p></div>
+            <div class="tx"><h3>Kiểm soát chất lượng và truy xuất nguồn gốc</h3><p>Mỗi sản phẩm mang một mã QR. Quét thử để xem nhật ký canh tác của chính gói rau trên tay.</p><p class="skip">Cách đi “Dạo vườn” không ghé điểm này.</p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-9/" data-tour-start>Nghe thuyết minh chặng 9</a></div>
             <figure><img src="/img/vndl-cai-2.jpg" alt="Túi rau đóng gói có nhãn mã QR" loading="lazy"></figure>
           </li>
         </ol>
@@ -246,7 +160,7 @@ h1,h2,h3{text-wrap:balance}
         <p class="zi">Điểm cuối của tuyến, cũng là nơi nếm lại những gì vừa xem.</p>
         <ol class="stops" start="10">
           <li class="stop" id="d10" data-w="vuon tron lop"><span class="no" aria-hidden="true">10</span>
-            <div class="tx"><h3>Mua sắm đặc sản</h3><p>Chọn quà mang về: rau củ tươi theo mùa, trà thảo mộc, bột rau củ, trái cây sấy thăng hoa và giỏ quà đặc sản. <a href="/htx-vuon-nha-da-lat/#ocop">Xem trước các sản phẩm OCOP</a></p></div>
+            <div class="tx"><h3>Mua sắm đặc sản</h3><p>Chọn quà mang về: rau củ tươi theo mùa, trà thảo mộc, bột rau củ, trái cây sấy thăng hoa và giỏ quà đặc sản. <a href="/htx-vuon-nha-da-lat/#ocop">Xem trước các sản phẩm OCOP</a></p><a class="listen" href="/htx-vuon-nha-da-lat/tham-quan/chang-10/" data-tour-start>Nghe thuyết minh chặng 10</a></div>
             <figure><img src="/img/vndl-quay.jpg" alt="Quầy rau củ đóng gói Vườn Nhà Đà Lạt" loading="lazy"></figure>
           </li>
         </ol>
@@ -355,5 +269,6 @@ h1,h2,h3{text-wrap:balance}
   addEventListener('resize',paint);paint();
 })();
 </script>
+<script src="/htx-vuon-nha-da-lat/tham-quan/tour.js?v=2" defer></script>
 </body>
 </html>

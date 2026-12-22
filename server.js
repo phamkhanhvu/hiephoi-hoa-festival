@@ -447,7 +447,8 @@ const SOURCES = {
   senvio: { repo: 'phamkhanhvu/bao-tang-hoa-da-lat', branch: 'main' },
   sensegroup: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'sensegroup-site' },
   tpdl: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'thanhphodalat-site' }, // thanhphodalat.com (blogs.js)
-  dalatmap: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'dalatmap-site' } // dalatmap.com (blogs.js)
+  dalatmap: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'dalatmap-site' }, // dalatmap.com (blogs.js)
+  nongsan: { repo: 'phamkhanhvu/hiephoi-hoa-festival', branch: 'nongsan-site' } // nongsanxuantruongdalat.com: nội dung + giọng đọc, push là lên, không cần deploy
 };
 const srcDir = n => path.join(CACHE, n, 'current');
 const srcReady = n => fs.existsSync(path.join(srcDir(n), 'index.html'));
@@ -634,7 +635,7 @@ const server = http.createServer(async (req, res) => {
     if (pn === '/hooks/github') return await githubHook(req, res);
     if (pn === '/api/visits') return await visitApi(u.searchParams.get('action') || 'count', req, res, getSession(req));
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
-    if (/(^|\.)nongsanxuantruongdalat\.com$/.test(host)) return serveDir(req, res, path.join(__dirname, 'nongsan'), u.pathname, { block: false });
+    if (/(^|\.)nongsanxuantruongdalat\.com$/.test(host)) return serveDir(req, res, srcReady('nongsan') ? srcDir('nongsan') : path.join(__dirname, 'nongsan'), u.pathname, { block: false }); // nhánh nongsan-site; thư mục nongsan/ trong main là bản dự phòng
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
     if (isSenvioHost(host)) {
       if (!srcReady('senvio')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }

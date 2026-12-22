@@ -1,0 +1,95 @@
+/* Trang này là một tuyến đi: đường kẻ dọc chạy suốt từ điểm 1 đến điểm 10, màu đổi theo ba khu. */
+:root{--vuon:var(--tea2);--xuong:var(--earth);--quay:var(--kaki);--rule:#dcd6c6}
+h1,h2,h3{text-wrap:balance}
+[id]{scroll-margin-top:96px}
+:focus-visible{outline:3px solid var(--kaki);outline-offset:3px}
+
+.tq-hero{padding:8rem 0 3.6rem;background:linear-gradient(160deg,#e7eee1,#faf7f0 62%)}
+.crumb{font-size:.88rem;color:var(--muted);margin-bottom:1.6rem}.crumb a{text-decoration:none;color:var(--tea2)}
+.tq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:3.5rem;align-items:center}
+.tq-at{color:var(--tea2);font-weight:600;margin-bottom:.7rem}
+.tq-hero h1{font-size:clamp(2.6rem,5.8vw,4.5rem);color:var(--tea);max-width:10ch}
+.tq-hero .sec-lead{margin-top:1.3rem}
+.tq-hero .btn.sec{border-color:var(--tea);color:var(--tea);background:rgba(255,255,255,.4)}
+.tq-hero .btn.sec:hover{background:#fff}
+
+.trail{width:100%;height:auto;display:block}
+.trail text{font-family:'Be Vietnam Pro',system-ui,sans-serif}
+.trail .zn{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:20px;fill:var(--tea)}
+.trail .lb{font-size:12.5px;font-weight:500;fill:var(--ink)}
+.trail .nm{font-size:13.5px;font-weight:700;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.trail a{transition:opacity .25s}
+.trail a:focus-visible{outline:none}.trail a:focus-visible circle{stroke:var(--kaki);stroke-width:5}
+.trail-note{font-size:.84rem;color:var(--muted);margin-top:.7rem}
+
+.ways{padding:3.2rem 0 0}
+.ways h2{font-size:clamp(1.5rem,3vw,2rem);color:var(--tea)}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+.seg button{font:600 1rem 'Be Vietnam Pro',system-ui,sans-serif;padding:.75rem 1.3rem;border-radius:99px;border:2px solid var(--tea);background:transparent;color:var(--tea);cursor:pointer}
+.seg button[aria-checked=true]{background:var(--tea);color:#fff}
+.way-desc{margin-top:1.1rem;max-width:44rem;font-size:1.06rem;min-height:3.4em}
+.way-desc a{color:var(--tea2);font-weight:600}
+.way-note{font-size:.88rem;color:var(--muted);max-width:44rem;margin-top:.5rem}
+
+.route{position:relative;padding:.4rem 0 1rem;--x:28px;--in:calc(var(--x)*2 + 26px)}
+.route::before,.route .fill{content:"";position:absolute;left:calc(var(--x) - 1px);top:4.1rem;width:3px;border-radius:3px}
+.route::before{bottom:4.5rem;background:var(--rule)}
+.route .fill{height:0;background:var(--tea2)}
+.zone{position:relative}
+.zone[data-z=vuon]{--c:var(--vuon)}.zone[data-z=xuong]{--c:var(--xuong)}.zone[data-z=quay]{--c:var(--quay)}
+.zone>h2{font-size:clamp(1.9rem,3.8vw,2.8rem);color:var(--tea);padding:2.4rem 0 .2rem var(--in)}
+.zone>h2 span{position:absolute;left:calc(var(--x) - 11px);top:3.15rem;width:25px;height:25px;border-radius:50%;background:var(--c);border:5px solid var(--cream)}
+.zone>.zi{padding-left:var(--in);color:var(--muted);max-width:46rem}
+.stops{list-style:none}
+.stop{position:relative;display:grid;grid-template-columns:minmax(0,36rem) minmax(0,360px);justify-content:space-between;gap:2.4rem;align-items:start;padding:1.8rem 0 1.8rem var(--in)}
+.stop .no{position:absolute;left:0;top:1.55rem;width:calc(var(--x)*2 + 1px);height:calc(var(--x)*2 + 1px);border-radius:50%;display:grid;place-items:center;font:700 1.3rem 'Fraunces',Georgia,serif;color:#fff;background:var(--c);box-shadow:0 0 0 7px var(--cream)}
+.stop h3{font-size:1.55rem;color:var(--tea);padding-top:.55rem}
+.stop p{margin-top:.5rem;max-width:36rem}
+.stop p a{color:var(--tea2);font-weight:600}
+.stop figure{border-radius:18px;overflow:hidden;aspect-ratio:4/3;background:#e6e9df}
+.stop figure img{width:100%;height:100%;object-fit:cover;display:block}
+.stop .skip{display:none;font-size:.86rem;color:var(--muted);margin-top:.6rem}
+.stop>*,.stop .tx>*{transition:opacity .25s}
+.route[data-way=vuon] .stop:not([data-w~=vuon])>:not(.tx),.route[data-way=vuon] .stop:not([data-w~=vuon]) .tx>:not(.skip){opacity:.34}
+.route[data-way=vuon] .stop:not([data-w~=vuon]) .skip{display:block}
+.trail[data-way=vuon] a:not([data-w~=vuon]){opacity:.28}
+
+.learn{padding:2rem 0 4rem}
+.learn-box{background:var(--tea);color:#fff;border-radius:28px;padding:clamp(1.8rem,5vw,3.6rem);display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:start}
+.learn-box.on{outline:3px solid var(--leaf);outline-offset:6px}
+.learn-box h2{font-size:clamp(1.8rem,3.5vw,2.6rem)}
+.learn-box p{color:#c9d6cc;margin-top:1rem;max-width:34rem}
+.learn-box figure{border-radius:16px;overflow:hidden;aspect-ratio:16/9;margin-top:1.6rem;background:rgba(255,255,255,.08)}
+.learn-box figure img{width:100%;height:100%;object-fit:cover;display:block}
+.topics{list-style:none;display:grid;gap:.6rem}
+.topics li{background:rgba(255,255,255,.07);border-radius:12px;padding:.85rem 1.1rem}
+.learn-box .topics-h{font-weight:600;color:var(--leaf);margin:0 0 .8rem}
+
+.prep{padding:0 0 4.5rem}
+.prep h2{font-size:clamp(1.9rem,3.8vw,2.8rem);color:var(--tea)}
+.prep dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 3.5rem;margin-top:1.6rem}
+.prep dl>div{border-top:1px solid var(--rule);padding:1.3rem 0 1.7rem}
+.prep dt{font:700 1.3rem 'Fraunces',Georgia,serif;color:var(--tea)}
+.prep dd{margin-top:.45rem;max-width:34rem}
+.prep dd a{color:var(--tea2);font-weight:600}
+.prep .btns{margin-top:.6rem}
+.prep .btn.sec{border-color:var(--tea);color:var(--tea);background:transparent}
+.prep .btn.sec:hover{background:#fff}
+.prep .src{margin-top:1.4rem;max-width:46rem}
+
+@media (max-width:860px){
+  .tq-hero{padding:6.5rem 0 2.6rem}
+  .tq-grid{grid-template-columns:1fr;gap:2.2rem}
+  .trail .lb{display:none}
+  .trail .zn{font-size:27px}
+  .route{--x:21px;--in:calc(var(--x)*2 + 16px)}
+  .route::before,.route .fill{top:3.8rem}
+  .stop{grid-template-columns:1fr;gap:1.1rem;padding:1.4rem 0 1.4rem var(--in)}
+  .stop .no{font-size:1.05rem;top:1.25rem;box-shadow:0 0 0 5px var(--cream)}
+  .stop h3{font-size:1.35rem;padding-top:.3rem}
+  .zone>h2 span{top:2.95rem;width:21px;height:21px;left:calc(var(--x) - 9px);border-width:4px}
+  .stop figure{aspect-ratio:16/10}
+  .learn-box{grid-template-columns:1fr;gap:1.8rem}
+  .prep dl{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
