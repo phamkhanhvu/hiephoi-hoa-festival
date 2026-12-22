@@ -234,10 +234,37 @@ function updateFestivalMarkers(festivalPoints) {
             return;
         }
         
-        // Create ripple effect marker
-        var marker = createFestivalMarker(point);
-        marker.addTo(rootMap);
-        festivalMarkers.push(marker);
+        festivalMarkers.push(createFestivalMarker(point));
+    });
+
+    // Các điểm sự kiện sát nhau gộp thành một nút có số, phóng to thì tách ra
+    if (festivalGroup) rootMap.removeLayer(festivalGroup);
+    festivalGroup = L.markerClusterGroup({
+        maxClusterRadius: 44,
+        showCoverageOnHover: false,
+        iconCreateFunction: function(c) {
+            var live = c.getAllChildMarkers().some(function(m) { return m.options.live; });
+            return festivalIcon(live, c.getChildCount());
+        }
+    });
+    festivalMarkers.forEach(function(m) { festivalGroup.addLayer(m); });
+    rootMap.addLayer(festivalGroup);
+}
+var festivalGroup = null;
+
+// Sự kiện còn chương trình chưa kết thúc thì nút màu hồng có vòng sóng; đã qua thì nút nhỏ, màu mực
+function festivalLive(point) {
+    var now = Date.now();
+    return (point.programs || []).some(function(p) {
+        return p.end_time && new Date(p.end_time.replace(' ', 'T') + '+07:00').getTime() > now;
+    });
+}
+function festivalIcon(live, count) {
+    return L.divIcon({
+        className: 'festival-marker',
+        html: '<div class="fest-pin' + (live ? ' is-live' : '') + '"><i class="fa fa-calendar-alt"></i>' + (count > 1 ? '<b>' + count + '</b>' : '') + '</div>',
+        iconSize: [28, 38],
+        iconAnchor: [14, 46] // ghim đứng phía trên toạ độ để không che điểm hoa
     });
 }
 
@@ -246,24 +273,8 @@ function createFestivalMarker(point) {
     var lat = point.coordinate_lat;
     var lng = point.coordinate_long;
     
-    // Create custom HTML marker with ripple effect
-    var markerHtml = '<div class="festival-marker-wrapper">' +
-        '<div class="festival-marker-ripple"></div>' +
-        '<div class="festival-marker-ripple festival-marker-ripple-delay"></div>' +
-        '<div class="festival-marker-icon">' +
-        '<i class="fa fa-calendar-alt"></i>' +
-        '</div>' +
-        '</div>';
-    
-    var icon = L.divIcon({
-        className: 'festival-marker',
-        html: markerHtml,
-        iconSize: [40, 40],
-        iconAnchor: [20, 20],
-        popupAnchor: [0, -20]
-    });
-    
-    var marker = L.marker([lat, lng], { icon: icon });
+    var live = festivalLive(point);
+    var marker = L.marker([lat, lng], { icon: festivalIcon(live, 1), live: live, title: point.name });
     
     // Add click event to show modal
     marker.on('click', function() {

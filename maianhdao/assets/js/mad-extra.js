@@ -43,6 +43,10 @@
     $('<button type="button" class="art-btn ghost js-off" hidden>').text(T('Xem tất cả', 'Show all')).appendTo($to);
   }
   buttons($acts); buttons($pills);
+  // điện thoại: ô tìm kiếm và nút "Gần tôi" chung một hàng cho đỡ chiếm bản đồ
+  $pills.find('.js-near').remove();
+  var $row = $('<div class="art-row">').insertAfter($mm).append($('.mobile-top-bar .search-wapper').first());
+  $('<button type="button" class="art-btn js-near">').text(T('Gần tôi', 'Near me')).attr('aria-label', T('Đang nở gần tôi', 'In bloom near me')).appendTo($row);
   $('<button type="button" class="art-btn ghost js-add">').text(T('Gửi điểm hoa mới', 'Submit a new spot')).appendTo($acts);
   $('.submit-btn-wrapper-mobile .mobile-nav-label').text(T('Gửi điểm hoa mới', 'Submit a spot'));
   $(document).on('click', '.js-add', function () { $('.submit-btn-wrapper button, .submit-btn-wrapper-mobile button').first().trigger('click'); });
@@ -50,21 +54,38 @@
   function sync() {
     $('.js-near, .js-add').prop('hidden', nearOn); $('.js-off').prop('hidden', !nearOn); $('.js-route').prop('hidden', !nearOn || picked.length < 2);
   }
+  // chú thích: luôn có 4 mức hoa, thêm các tình trạng khác khi bản đồ đang có; điện thoại chỉ hiện mức đang có
+  var KEYS = [['nhieu', T('Hoa nhiều', 'Many'), '#e91e63'], ['vua', T('Hoa vừa', 'Some'), '#f48fb1'], ['it', T('Hoa ít', 'Few'), '#fce4ec'], ['chua-no', T('Chưa nở', 'Not yet'), '#81c784'], ['cho-mua-moi', T('Chờ mùa hoa mới', 'Awaiting new season'), '#a58cc0'], ['cho-cap-nhat', T('Chờ cập nhật', 'Needs update'), '#9E9E9E'], ['da-tan', T('Đã tàn', 'Faded'), '#A1887F']];
+  function legend(all) {
+    var has = {}; all.forEach(function (l) { has[l.map_bucket] = (has[l.map_bucket] || 0) + 1; });
+    var svg = $key.find('svg').first(); if (!svg.length) svg = $('#statisticsElementMobile svg').first();
+    var g = svg.data('tpl') || svg[0].outerHTML.replace(/#(e91e63|f48fb1|fce4ec|81c784)/gi, 'currentColor');
+    function draw($to, only) {
+      if (!$to.length) return; $to.empty();
+      KEYS.forEach(function (k, i) {
+        if (only ? !has[k[0]] : i > 3 && !has[k[0]]) return;
+        $('<div class="d-inline-flex align-items-center statistics-legend-item">').css('color', k[2]).append(g).append($('<span class="statistics-label">').text(k[1])).appendTo($to);
+      });
+      $to.find('svg').data('tpl', g);
+    }
+    draw($key, false); draw($('#statisticsElementMobile'), true);
+  }
   function live() {
     var all = cache(), n = all.filter(function (l) { return BLOOM[l.map_bucket]; }).length;
     if (!all.length) return;
+    legend(all);
     $live.empty().append(document.createTextNode(n ? T('Hôm nay có ' + n + ' điểm đang nở.', n + (n > 1 ? ' spots are' : ' spot is') + ' in bloom today.') : T('Chưa có điểm nào báo đang nở.', 'No spot is reported in bloom yet.')))
       .append($('<small>').text(n ? T('Trên tổng số ' + all.length + ' điểm hoa của bản đồ.', 'Out of ' + all.length + ' spots on the map.') : T('Bạn thấy hoa nở ở đâu đó? Check-in tại điểm hoặc gửi điểm hoa mới để mọi người cùng biết.', 'Seen blossom somewhere? Check in at a spot or submit a new one so others know.')));
     $liveM.text(n ? T(n + ' điểm đang nở', n + ' in bloom') : T('Chưa có điểm báo nở', 'None in bloom yet'));
   }
 
   /* ---------- danh sách điểm hoa ---------- */
-  var GROUPS = [['bloom', T('Đang nở', 'In bloom')], ['chua-no', T('Chưa nở', 'Not yet blooming')], ['cho-cap-nhat', T('Chờ cập nhật', 'Needs an update')], ['da-tan', T('Đã tàn', 'Faded')]];
+  var GROUPS = [['bloom', T('Đang nở', 'In bloom')], ['chua-no', T('Chưa nở', 'Not yet blooming')], ['cho-mua-moi', T('Chờ mùa hoa mới', 'Awaiting the new season')], ['cho-cap-nhat', T('Chờ cập nhật', 'Needs an update')], ['da-tan', T('Đã tàn', 'Faded')]];
   var gkey = function (l) { return BLOOM[l.map_bucket] ? 'bloom' : l.map_bucket; };
   function status(l, note) { return '<p class="art-status" style="--c:' + esc(color(l)) + '"><i></i>' + esc(sname(l)) + (note ? '<em>' + esc(note) + '</em>' : '') + '</p>'; }
   function item(l) {
     var name = sname(l), lat = parseFloat(l.coordinate_lat), lng = parseFloat(l.coordinate_long), ad = l.address || '';
-    var note = l._km != null ? T('cách bạn ', '') + fmt(l._km) + T('', ' away') : (l.bloom_status_text && l.bloom_status_text !== name ? l.bloom_status_text : (l.time_ago ? (l.map_bucket === 'cho-cap-nhat' ? T('lần cuối ', 'last ') : T('cập nhật ', 'updated ')) + l.time_ago : ''));
+    var note = l._km != null ? T('cách bạn ', '') + fmt(l._km) + T('', ' away') : (l.bloom_status_text && l.bloom_status_text !== name ? l.bloom_status_text : (l.time_ago ? (l.map_bucket === 'cho-cap-nhat' || l.map_bucket === 'cho-mua-moi' ? T('lần cuối ', 'last ') : T('cập nhật ', 'updated ')) + l.time_ago : ''));
     return '<div class="art-item location-item" role="button" tabindex="0" data-location-id="' + (+l.id) + '"' + (isNaN(lat) || isNaN(lng) ? '' : ' data-location-lat="' + lat + '" data-location-lng="' + lng + '"') + '>' +
       (l.image ? '<img loading="lazy" alt="" src="' + esc(l.image) + '">' : '<div class="art-nophoto"></div>') + '<div>' + status(l, note) +
       '<h3 class="art-item-title">' + esc(l.title || T('Điểm hoa mai anh đào', 'Cherry blossom spot')) + '</h3>' +

@@ -10,6 +10,8 @@
   var FADED = { name: EN ? 'Faded' : 'Đã tàn', slug: 'da-tan', color: '#A1887F' };
   var NOTYET = { name: EN ? 'Not yet blooming' : 'Chưa nở', slug: 'chua-no', color: '#81c784' };
   var STALE = { name: EN ? 'Needs update' : 'Chờ cập nhật', slug: 'cho-cap-nhat', color: '#9E9E9E' }; // lâu chưa ai báo tình trạng
+  var WAIT = { name: EN ? 'Awaiting the new season' : 'Chờ mùa hoa mới', slug: 'cho-mua-moi', color: '#a58cc0' }; // thông tin còn từ mùa trước
+  function seasonStart() { var n = new Date(); return new Date(n.getMonth() >= 9 ? n.getFullYear() : n.getFullYear() - 1, 9, 1).getTime(); } // mùa hoa tính từ 1/10
   ST[11] = NOTYET; // quản trị đặt tay "Chưa nở" (đầu mùa)
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function dmy(s) { if (!s) return null; var a = String(s).split('-'); return a[2] + '/' + a[1] + '/' + a[0]; }
@@ -22,7 +24,9 @@
   function derive(p) {
     var today = new Date(); today.setHours(0, 0, 0, 0);
     var st = ST[p.status_id] || ST[8], eff = st, bf = day(p.bloom_from), bt = day(p.bloom_to), text = null, days = null, bcolor = null, bname = null;
-    if (bt && bt < today) { eff = FADED; text = bname = FADED.name; days = 0; bcolor = FADED.color; }
+    var old = new Date(p.checked_at || p.created_at).getTime() < seasonStart() && p.status_id !== 11;
+    if (old && !(bt && bt >= today) && !(bf && bf > today)) { eff = WAIT; }
+    else if (bt && bt < today) { eff = FADED; text = bname = FADED.name; days = 0; bcolor = FADED.color; }
     else if (bf && bf > today) { eff = NOTYET; text = bname = NOTYET.name; bcolor = NOTYET.color; }
     else if (p.status_id !== 11 && !bt && Date.now() - new Date(p.checked_at || p.created_at).getTime() > 45 * 864e5) { eff = STALE; }
     else if (bt) { days = Math.round((bt - today) / 864e5); text = days === 0 ? (EN ? 'Last day' : 'Ngày cuối') : (EN ? days + ' days left' : 'Còn ' + days + ' ngày'); bname = st.name; bcolor = st.color; }
