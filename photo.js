@@ -114,6 +114,14 @@ function ctxOf(req, u, body, files) {
 
 // ---------- cấu hình / quyền ----------
 let cfgCache;
+// Đặt lại mật khẩu quản trị: đặt biến môi trường PHOTO_RESET (chuỗi bất kỳ, mỗi lần một chuỗi mới) trong Vibe rồi triển khai lại.
+// Trong 30 phút sau khi máy chủ khởi động, trạm hiện màn hình đặt mật khẩu mới; dùng được một lần cho mỗi chuỗi.
+const RESET_NONCE = String(process.env.PHOTO_RESET || '').trim();
+const BOOT_AT = Date.now();
+async function resetOpen() {
+  if (!RESET_NONCE || Date.now() - BOOT_AT > 30 * 60 * 1000) return false;
+  const c = await cfg(); return !!c && c.resetNonce !== RESET_NONCE;
+}
 async function cfg() { if (cfgCache === undefined) cfgCache = await rd('data/config.php', false); return cfgCache; }
 async function setCfg(c) { cfgCache = c; await wr('data/config.php', c); }
 async function capBytes() { const c = await cfg(); const gb = isObj(c) ? Number(c.capGb ?? CAP_DEFAULT_GB) : CAP_DEFAULT_GB; return Math.floor(gb * 1073741824); }
@@ -291,12 +299,14 @@ async function api(req, res, u) {
   const needPost = () => { if (req.method !== 'POST') fail('Sai phương thức gọi.', 405); };
 
   switch (a) {
-    case 'status': out({ ok: true, version: VERSION, setup: (await cfg()) !== false, admin: await isAdmin(x), writable: true, limit: MAX_UPLOAD });
+    case 'status': out({ ok: true, version: VERSION, setup: (await cfg()) !== false && !(await resetOpen()), admin: await isAdmin(x), writable: true, limit: MAX_UPLOAD });
     case 'setup': needPost(); return locked(async () => {
-      if ((await cfg()) !== false) fail('Hệ thống đã được thiết lập. Hãy đăng nhập.', 409);
+      const reset = await resetOpen();
+      if ((await cfg()) !== false && !reset) fail('Hệ thống đã được thiết lập. Hãy đăng nhập.', 409);
       const pw = String(x.p('password'));
       if (pw.length < 8) fail('Mật khẩu cần ít nhất 8 ký tự.');
-      const c = { hash: require('bcryptjs').hashSync(pw, 10), secret: hex(32), created: now() };
+      const c = Object.assign({}, (await cfg()) || {}, { hash: require('bcryptjs').hashSync(pw, 10), secret: hex(32), created: now() });
+      if (reset) { c.resetNonce = RESET_NONCE; await wr('data/throttle.php', {}); }
       await setCfg(c); out({ ok: true, token: makeToken(c) });
     });
     case 'login': needPost(); return locked(async () => {
