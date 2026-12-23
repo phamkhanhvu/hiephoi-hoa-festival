@@ -393,13 +393,17 @@ function openFind() {
 }
 async function findMe(file) {
   const say = (t) => { const el = document.getElementById('find-state'); if (el) el.textContent = t; };
+  let step = 'tải bộ dò mặt';
   try {
     say('Đang tải bộ nhận diện (khoảng 25 MB, chỉ tải lần đầu, nên dùng Wi‑Fi)…');
-    const fid = await import(`${ROOT}assets/faceid2.js?v=1`);
+    const fid = await import(`${ROOT}assets/faceid2.js?v=2`);
     await fid.loadSelfieDetector();
+    step = 'tải bộ nhận diện';
     await fid.loadArc();
+    step = 'đọc ảnh selfie';
     say('Đang tìm khuôn mặt trong ảnh selfie…');
     const d = await fid.embedSelfie(file);
+    step = 'tìm trong album';
     if (!d) return say('Không thấy khuôn mặt trong ảnh. Bạn chụp lại rõ mặt, đủ sáng, nhìn thẳng nhé.');
     say('Đang tìm trong album…');
     const ask = async (vec) => (await fetch(`${ROOT}api/index.php?a=find&e=${code}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: Array.from(vec) }) })).json();
@@ -418,7 +422,9 @@ async function findMe(file) {
     closeFind();
     setMine(ids);
   } catch (e) {
-    say('Điện thoại chưa chạy được phần nhận diện. Bạn thử lại, hoặc xem toàn bộ album.');
+    const why = String((e && (e.message || e)) || '').slice(0, 120);
+    say(`Điện thoại chưa chạy được phần nhận diện (bước ${step}${why ? ': ' + why : ''}). Bạn thử lại, hoặc xem toàn bộ album.`);
+    track('find_error');
   }
 }
 

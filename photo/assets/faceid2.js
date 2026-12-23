@@ -96,20 +96,43 @@ const center = (pts) => {
   return [x / pts.length, y / pts.length];
 };
 
+/** Đọc ảnh khách chọn: thử createImageBitmap (xoay theo EXIF), không được thì dùng thẻ <img> (Safari cũ). */
+async function decodeImage(blob) {
+  try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch (e) { /* thử cách khác */ }
+  try { return await createImageBitmap(blob); } catch (e) { /* thử cách khác */ }
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+}
+
 /** Ảnh selfie của khách → đặc trưng của khuôn mặt lớn nhất, hoặc null nếu không thấy mặt. */
 export async function embedSelfie(blob) {
   const api = await loadSelfieDetector();
   await loadArc();
-  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
-  const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const bmp = await decodeImage(blob);
+  const w0 = bmp.naturalWidth || bmp.width, h0 = bmp.naturalHeight || bmp.height;
+  if (!w0 || !h0) throw new Error('không đọc được ảnh');
+  const k = Math.min(1, 1280 / Math.max(w0, h0));
   const c = document.createElement('canvas');
-  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close && bmp.close();
-  let found = [];
-  for (const inputSize of [416, 608, 320]) {
-    found = await api.detectAllFaces(c, new api.TinyFaceDetectorOptions({ inputSize, scoreThreshold: 0.35 })).withFaceLandmarks();
-    if (found.length) break;
+  const detect = async () => {
+    for (const inputSize of [416, 608, 320]) {
+      const f = await api.detectAllFaces(c, new api.TinyFaceDetectorOptions({ inputSize, scoreThreshold: 0.35 })).withFaceLandmarks();
+      if (f.length) return f;
+    }
+    return [];
+  };
+  let found;
+  try { found = await detect(); } catch (e) {
+    // một số iPhone không chạy được WebGL của bộ dò mặt: chuyển sang tính bằng CPU
+    await api.tf.setBackend('cpu'); await api.tf.ready();
+    found = await detect();
   }
   if (!found.length) return null;
   found.sort((a, b) => b.detection.box.area - a.detection.box.area);
