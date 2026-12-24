@@ -522,6 +522,20 @@ function startSync() {
   run(); setInterval(run, 10 * 60 * 1000);
 }
 const isDalatEventHost = h => /(^|\.)dalatevent\.com$/.test(h) || /^de\./.test(h) || /dalatevent/.test(h);
+// ---------- game DalatEvent: tên miền con riêng kiot.dalatevent.com (nguồn `game` ở gốc tên miền) ----------
+const KIOT_HOST = 'kiot.dalatevent.com';
+const pageLoading = res => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); };
+// Trang cầu nối ở địa chỉ cũ (dalatevent.com/game/chuyen.html). Tiến trình chơi lưu trên máy (localStorage) đi theo từng địa chỉ web,
+// nên game ở địa chỉ mới mở trang này trong một khung ẩn để xin bản lưu cũ. Chỉ trả lời đúng địa chỉ mới, chỉ đọc, không ghi gì.
+const KIOT_BRIDGE = `<!doctype html><meta charset=utf-8><meta name=robots content=noindex><title>DalatEvent</title><script>
+(function(){ var O = 'https://${KIOT_HOST}';
+  addEventListener('message', function(e){ if (e.origin !== O || e.data !== 'dl-save?') return;
+    var o = { dlSave: 1 };
+    try { ['quayhang-dalat-v3', 'quayhang-dalat-v2', 'dl_sidemin'].forEach(function(k){ var v = localStorage.getItem(k); if (v != null) o[k] = v; }); } catch (err) { o.err = 1; }
+    e.source.postMessage(o, O); });
+  try { if (parent !== window) parent.postMessage('dl-ready', O); } catch (err) {}
+})();
+</script>`;
 
 const sense = require('./sense');
 const blogs = require('./blogs');
@@ -676,6 +690,10 @@ const server = http.createServer(async (req, res) => {
     if (pn === '/hooks/github') return await githubHook(req, res);
     if (pn === '/api/visits') return await visitApi(u.searchParams.get('action') || 'count', req, res, getSession(req));
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (host === KIOT_HOST) { // game ở gốc tên miền con; /game/... (đường dẫn cũ gõ theo thói quen) thì bỏ tiền tố
+      if (u.pathname === '/game' || u.pathname.startsWith('/game/')) { res.writeHead(302, { Location: (u.pathname.slice('/game'.length) || '/') + u.search }); return res.end(); }
+      return srcReady('game') ? serveDir(req, res, srcDir('game'), u.pathname, { block: false }) : pageLoading(res);
+    }
     if (/(^|\.)nongsanxuantruongdalat\.com$/.test(host)) return serveDir(req, res, srcReady('nongsan') ? srcDir('nongsan') : path.join(__dirname, 'nongsan'), u.pathname, { block: false }); // nhánh nongsan-site; thư mục nongsan/ trong main là bản dự phòng
     if (/(^|\.)senvio\.vn$/.test(host)) return serveDir(req, res, path.join(__dirname, 'senvio'), u.pathname, { block: false });
     if (isSenvioHost(host)) {
@@ -683,6 +701,7 @@ const server = http.createServer(async (req, res) => {
       return serveDir(req, res, srcDir('senvio'), u.pathname, { block: false });
     }
     if (!de) { if (req.method === 'GET' && (u.pathname === '/' || (u.pathname.endsWith('.html') && !u.pathname.includes('8k2x')))) trackVisit(req, u.pathname).catch(() => {}); return serveStatic(req, res, u.pathname); }
+    if (u.pathname === '/game/chuyen.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Security-Policy': `frame-ancestors https://${KIOT_HOST}`, 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? undefined : KIOT_BRIDGE); }
     if (u.pathname === '/game' || u.pathname.startsWith('/game/')) {
       if (!srcReady('game')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
       return serveDir(req, res, srcDir('game'), u.pathname.slice('/game'.length) || '/', { redirectDir: '/game', block: false });
