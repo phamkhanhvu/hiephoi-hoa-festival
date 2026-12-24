@@ -25,6 +25,7 @@ async function posInit(pool) {
   } else {
     mem = { docs: new Map(), vers: new Map() }; // chạy thử cục bộ khi không có DATABASE_URL
   }
+  sepaySummary('khởi động').catch(e => console.error('sepay', e.message));
 }
 const k2 = (c, i) => c + '\u0000' + i;
 async function dbAll(col) {
@@ -134,6 +135,17 @@ async function posApi(req, res) {
 }
 
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+// Nhật ký SePay (chỉ hiện trong Nhật ký hoạt động của Vibe, không lộ ra web): để biết SePay có gọi tới không và vì sao tiền về mà bill không tự xác nhận.
+// Không ghi khoá API và không ghi nguyên nội dung chuyển khoản.
+const vnTime = ms => new Date(ms + 7 * 3600e3).toISOString().replace('T', ' ').slice(5, 16);
+const bare = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/[^a-z0-9]/g, '');
+async function sepaySummary(tag) {
+  const confRaw = await dbGet('config', 'sepay');
+  const rows = (await dbAll('bank_tx')).map(r => parse(r.data)).filter(x => x && x.at).sort((a, b) => b.at - a.at);
+  const d2 = Date.now() - 2 * 864e5;
+  console.log('[sepay] ' + tag + ': khoá API ' + (confRaw && parse(confRaw).key ? 'đã đặt' : 'CHƯA ĐẶT') + ' · đã nhận ' + rows.length + ' giao dịch, 48 giờ qua ' + rows.filter(x => x.at >= d2).length
+    + ' · gần nhất: ' + (rows.slice(0, 5).map(x => vnTime(x.at) + ' ' + x.amount + 'đ' + (x.billId ? '' : ' (chưa gắn bill)')).join(' | ') || 'chưa có'));
+}
 async function sepayHook(req, res, u) {
   try {
     const confRaw = await dbGet('config', 'sepay');
@@ -142,17 +154,26 @@ async function sepayHook(req, res, u) {
     const auth = String(req.headers.authorization || '').trim();
     const qk = String(u.searchParams.get('key') || '');
     const ok = key !== '' && (safeEq('Apikey ' + key, auth) || (qk !== '' && safeEq(key, qk)));
-    if (!ok) return sendJson(res, 401, '{"success":false,"error":"unauthorized"}');
+    if (!ok) {
+      console.log('[sepay] ' + req.method + ' bị từ chối 401: ' + (key === '' ? 'POS chưa đặt khoá API' : auth === '' && qk === '' ? 'không gửi kèm khoá' : 'khoá gửi tới không khớp (kiểu ' + (auth.split(' ')[0] || '?key').slice(0, 12) + ')'));
+      return sendJson(res, 401, '{"success":false,"error":"unauthorized"}');
+    }
     let inp; try { inp = JSON.parse(await readRaw(req, 1e6)); } catch (e) { inp = null; }
-    if (!inp || typeof inp !== 'object' || inp.id === undefined || inp.id === null) return sendJson(res, 400, '{"success":false}');
-    if ((inp.transferType || '') !== 'in') return sendJson(res, 200, '{"success":true,"ignored":true}');
+    if (!inp || typeof inp !== 'object' || inp.id === undefined || inp.id === null) { console.log('[sepay] đúng khoá nhưng dữ liệu gửi tới không hợp lệ (400)'); return sendJson(res, 400, '{"success":false}'); }
+    if ((inp.transferType || '') !== 'in') { console.log('[sepay] bỏ qua giao dịch tiền ra'); return sendJson(res, 200, '{"success":true,"ignored":true}'); }
     const id = String(inp.id).replace(/[^0-9A-Za-z_\-]/g, '');
     const doc = {
       sid: id, amount: Math.round(Number(inp.transferAmount || 0)), content: String(inp.content ?? ''),
       code: String(inp.code ?? ''), gateway: String(inp.gateway ?? ''), acc: String(inp.accountNumber ?? ''),
       ref: String(inp.referenceCode ?? ''), bankTime: String(inp.transactionDate ?? ''), at: Date.now(), billId: null
     };
-    if (await dbInsertIgnore('bank_tx', 'sp' + id, JSON.stringify(doc))) await bump('bank_tx');
+    const fresh = await dbInsertIgnore('bank_tx', 'sp' + id, JSON.stringify(doc));
+    if (fresh) await bump('bank_tx');
+    try {
+      const wait = (await dbAll('tables')).map(r => parse(r.data)).filter(t => t && t.pay && t.pay.ref), c = bare(doc.content);
+      const hit = wait.find(t => c.includes(String(t.pay.ref).toLowerCase()));
+      console.log('[sepay] nhận ' + doc.amount + 'đ' + (fresh ? '' : ' (SePay gửi lại, đã có)') + ' · ' + (hit ? 'khớp mã hoá đơn bàn ' + hit.label + ', bill ' + hit.pay.total + 'đ' + (hit.pay.total === doc.amount ? ', đúng tiền' : ', KHÁC số tiền') : 'nội dung không chứa mã hoá đơn nào đang chờ (' + wait.length + ' bàn đang chờ thu)'));
+    } catch (e) { console.error('sepay log', e.message); }
     return sendJson(res, 200, '{"success":true}');
   } catch (e) { console.error('sepay', e.message); return sendJson(res, 500, '{"success":false}'); }
 }
