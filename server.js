@@ -703,6 +703,8 @@ const server = http.createServer(async (req, res) => {
     if (!de) { if (req.method === 'GET' && (u.pathname === '/' || (u.pathname.endsWith('.html') && !u.pathname.includes('8k2x')))) trackVisit(req, u.pathname).catch(() => {}); return serveStatic(req, res, u.pathname); }
     if (u.pathname === '/game/chuyen.html') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'Content-Security-Policy': `frame-ancestors https://${KIOT_HOST}`, 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? undefined : KIOT_BRIDGE); }
     if (u.pathname === '/game' || u.pathname.startsWith('/game/')) {
+      // game đã dời sang kiot.dalatevent.com: địa chỉ cũ chuyển hướng, giữ đường dẫn và ?map=...; các host xem thử (de.*, tinhgon) vẫn mở /game tại chỗ
+      if (/^(www\.)?dalatevent\.com$/.test(host)) { res.writeHead(302, { Location: 'https://' + KIOT_HOST + (u.pathname.slice('/game'.length) || '/') + u.search, 'Cache-Control': 'no-store' }); return res.end(); }
       if (!srcReady('game')) { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=20><meta name=viewport content="width=device-width"><title>Đang tải</title><body style="font-family:sans-serif;text-align:center;padding:4rem">Đang tải dữ liệu, trang sẽ tự làm mới sau ít giây…'); }
       return serveDir(req, res, srcDir('game'), u.pathname.slice('/game'.length) || '/', { redirectDir: '/game', block: false });
     }
