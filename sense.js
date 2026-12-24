@@ -6,6 +6,7 @@ const path = require('path');
 const https = require('https');
 const crypto = require('crypto');
 const photo = require('./photo');
+const sgblog = require('./sgblog');
 
 const OLD_IP = '103.138.88.43'; // host Mắt Bão cũ (gói mở tạm, hết hẳn khoảng 26/12/2026)
 const IMPORT_HASH = 'da2033eadeefccf6a174628234437b948c08d6726bb233be9d0599105f26eacd'; // thay khi tạo token
@@ -16,6 +17,7 @@ const isSenseHost = h => /(^|\.)sensegroup\.vn$/.test(h) || /^sg\./.test(h);
 let pg = null, mem = null;
 async function posInit(pool) {
   await photo.init(pool);
+  sgblog.init(pool);
   if (pool) {
     pg = pool;
     await pg.query('CREATE TABLE IF NOT EXISTS pos_docs (col varchar(40) NOT NULL, id varchar(80) NOT NULL, data text NOT NULL, PRIMARY KEY (col, id))');
@@ -261,6 +263,7 @@ async function handle(req, res, u, ctx) {
     return photo.handle(req, res, u, path.join(ctx.srcDir('sensegroup'), 'photo'));
   }
   if (pn === '/hooks/github') return ctx.githubHook(req, res);
+  if (pn === '/quan-tri' || pn.startsWith('/quan-tri/') || pn.startsWith('/blog-media/')) { if (await sgblog.handle(req, res, u, ctx)) return; } // trang quản trị blog
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   if ((req.headers.host || '').startsWith('www.sensegroup')) { res.writeHead(301, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
   { const to = require('./blogs').lookup(ctx.srcDir('sensegroup'), pn); if (to) { res.writeHead(301, { Location: to }); return res.end(); } }
@@ -277,6 +280,12 @@ async function handle(req, res, u, ctx) {
   if (rel.split(/[/\\]/).some(p => p.startsWith('.') && p !== '.well-known')) return notFound(req, res, root, ctx);
   let f = path.join(root, rel);
   if (f !== root && !f.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+  { // bài đăng từ trang quản trị và các trang danh sách dựng lại theo đó (sgblog.js) đè lên file của nhánh
+    const o = await sgblog.lookup(ctx, rel);
+    if (o && o.gone) return notFound(req, res, root, ctx);
+    if (o && o.slash) { res.writeHead(301, { Location: pn + '/' + u.search }); return res.end(); }
+    if (o) { const b = Buffer.from(o.body, 'utf8'); res.writeHead(200, { 'Content-Type': o.type, 'Content-Length': b.length, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? undefined : b); }
+  }
   let st = null; try { st = fs.statSync(f); } catch (e) {}
   if (st && st.isDirectory()) {
     if (!pn.endsWith('/')) { res.writeHead(301, { Location: pn + '/' + u.search }); return res.end(); }
@@ -296,6 +305,8 @@ async function handle(req, res, u, ctx) {
   return ctx.sendFile(req, res, f);
 }
 function notFound(req, res, root, ctx) {
+  const own = sgblog.page404();
+  if (own) { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return res.end(req.method === 'HEAD' ? undefined : own); }
   const f = path.join(root, '404.html');
   if (fs.existsSync(f)) {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });

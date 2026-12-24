@@ -676,7 +676,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/dat-lai-mat-khau' && (req.method === 'GET' || req.method === 'POST')) return await adminReset(req, res, u);
     const blogKey = u.pathname === '/hooks/github' ? null : blogs.siteFor(host, req.headers.cookie);
     if (blogKey) return blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
-    if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
+    if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook, kvGet, kvSet, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
     const de = isDalatEventHost(host);
     let pn = u.pathname;
     if (de && (u.pathname === '/festivalhoadalat2026' || u.pathname.startsWith('/festivalhoadalat2026/'))) { res.writeHead(301, { Location: 'https://dfa.com.vn/festival-hoa-da-lat' }); return res.end(); }
