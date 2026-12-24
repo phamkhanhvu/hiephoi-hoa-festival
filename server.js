@@ -97,6 +97,46 @@ function checkPass(user, pass) {
   return ADMIN_PASS !== '' && eq(ADMIN_PASS, pass);
 }
 
+// ---------- đặt lại tài khoản quản trị bằng liên kết dùng một lần ----------
+// Trong mã chỉ có SHA-256 của mã bí mật (mã thật chỉ gửi riêng cho chủ trang). Hết hạn theo RESET_UNTIL; dùng xong là khoá.
+// Lần sau cần đặt lại: tạo mã mới, thay RESET_HASH + RESET_UNTIL rồi push.
+const RESET_HASH = '657c1d341f2ec4eb719432ef4adcc26c6e28eaf47eebbbcddd24e4c519bb0cee';
+const RESET_UNTIL = at('2026-12-25 23:59:59');
+const resetTries = new Map(); // ip -> {n, t}
+async function adminReset(req, res, u) {
+  const page = (msg, form) => { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer' }); res.end(`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Đặt lại mật khẩu quản trị</title><body style="font-family:system-ui,sans-serif;max-width:26rem;margin:3rem auto;padding:0 1rem;line-height:1.5"><h1 style="font-size:1.3rem">Đặt lại mật khẩu quản trị</h1><p id="m">${msg}</p>${form || ''}</body></html>`); };
+  const ip = clientIp(req), now = Date.now(), tr = resetTries.get(ip);
+  if (tr && now - tr.t > 900e3) resetTries.delete(ip);
+  if ((resetTries.get(ip)?.n || 0) >= 10) fail('Thử quá nhiều lần. Vui lòng thử lại sau 15 phút.', 429);
+  const post = req.method === 'POST';
+  const b = post ? ((await readBody(req)) || {}) : {};
+  const tok = String(post ? (b.t ?? '') : (u.searchParams.get('t') || ''));
+  const good = () => { const x = Buffer.from(sha(tok)), y = Buffer.from(RESET_HASH); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+  const dead = now > RESET_UNTIL || (await kvGet('admin-reset-used', null)) === RESET_HASH;
+  if (dead || !good()) {
+    const c = resetTries.get(ip) || { n: 0, t: now }; c.n++; resetTries.set(ip, c);
+    if (post) fail('Liên kết không hợp lệ, đã dùng hoặc đã hết hạn.', 403);
+    return page('Liên kết không hợp lệ, đã dùng hoặc đã hết hạn.');
+  }
+  if (!post) {
+    const cur = await kvGet('admin', null);
+    const esc = s => String(s).replace(/[&<>"']/g, ch => '&#' + ch.charCodeAt(0) + ';');
+    const inp = 'style="display:block;width:100%;box-sizing:border-box;padding:.6rem;margin:.2rem 0 .9rem;font-size:1rem"';
+    return page('Nhập tên đăng nhập và mật khẩu mới (tối thiểu 10 ký tự). Liên kết này chỉ dùng được một lần.', `<form id="f"><label>Tên đăng nhập<input name="user" autocomplete="username" required maxlength="60" value="${esc(cur && cur.user ? cur.user : (ADMIN_USER || ''))}" ${inp}></label><label>Mật khẩu mới<input name="pass" type="password" autocomplete="new-password" required minlength="10" ${inp}></label><label>Nhập lại mật khẩu<input name="pass2" type="password" autocomplete="new-password" required minlength="10" ${inp}></label><button style="padding:.7rem 1.2rem;font-size:1rem">Lưu mật khẩu mới</button></form><script>var f=document.getElementById('f'),m=document.getElementById('m');f.onsubmit=function(e){e.preventDefault();fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:new URLSearchParams(location.search).get('t'),user:f.user.value,pass:f.pass.value,pass2:f.pass2.value})}).then(function(r){return r.json()}).then(function(j){if(j.ok){f.remove();history.replaceState(null,'',location.pathname);m.textContent='Đã lưu. Anh đăng nhập lại ở trang quản trị bằng tài khoản mới.'}else{m.textContent=j.error||'Có lỗi, vui lòng thử lại.';m.style.color='#b00020'}}).catch(function(){m.textContent='Mất kết nối, vui lòng thử lại.'})}</script>`);
+  }
+  const user = clean(b.user ?? '', 60), p1 = String(b.pass ?? ''), p2 = String(b.pass2 ?? '');
+  if (!user || p1.length < 10) fail('Tên đăng nhập không được trống và mật khẩu tối thiểu 10 ký tự.');
+  if (p1 !== p2) fail('Hai lần nhập mật khẩu chưa khớp.');
+  const salt = crypto.randomBytes(16);
+  await locked(async () => {
+    if ((await kvGet('admin-reset-used', null)) === RESET_HASH) fail('Liên kết đã được dùng.', 403);
+    await kvSet('admin', { user, salt: salt.toString('hex'), hash: crypto.scryptSync(p1, salt, 32).toString('hex') });
+    await kvSet('admin-reset-used', RESET_HASH);
+  });
+  sessions.clear(); // đăng xuất mọi phiên cũ
+  return json(res, { ok: true });
+}
+
 // ---------- API đăng ký (decal / chương trình / gala) ----------
 const CLOSE_AT = at('2026-12-10 23:59:59');
 const GROUPS = ['Chủ shop hoa', 'Vựa hoa', 'Florist', 'Nhà vườn / trang trại', 'Công ty / doanh nghiệp ngành hoa', 'Hội viên Hiệp hội', 'Người yêu hoa / du khách', 'Khác'];
@@ -619,6 +659,7 @@ const server = http.createServer(async (req, res) => {
     if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__sg')) { const on = u.searchParams.get('__sg') === '1'; res.writeHead(302, { 'Set-Cookie': `sgpv=${on ? 1 : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
     // xem trước blog trên địa chỉ mặc định: /?__blog=tpdl hoặc /?__blog=dalatmap (đặt cookie), ?__blog=0 để tắt
     if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__blog')) { const b = u.searchParams.get('__blog'); const on = !!blogs.SITES[b]; res.writeHead(302, { 'Set-Cookie': `bpv=${on ? b : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
+    if (u.pathname === '/dat-lai-mat-khau' && (req.method === 'GET' || req.method === 'POST')) return await adminReset(req, res, u);
     const blogKey = u.pathname === '/hooks/github' ? null : blogs.siteFor(host, req.headers.cookie);
     if (blogKey) return blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
     if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook });
