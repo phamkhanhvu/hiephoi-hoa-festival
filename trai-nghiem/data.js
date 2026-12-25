@@ -99,7 +99,7 @@ places: [
 
 /* 10 tuyến 1 ngày, tuyến nào cũng ghé HTX Vườn Nhà Đà Lạt */
 routes: [
- { id:1, name:"Săn mây – đồi chè – Vườn Nhà", tag:"Kinh điển", who:"Lần đầu đến Xuân Trường", season:"Quanh năm, mây đẹp nhất tháng 9–3", km:"≈ 70 km xe máy/ô tô",
+ { id:1, img:"/assets/xuantruong-v2/img/may-sang.jpg", name:"Săn mây – đồi chè – Vườn Nhà", tag:"Kinh điển", who:"Lần đầu đến Xuân Trường", season:"Quanh năm, mây đẹp nhất tháng 9–3", km:"≈ 70 km xe máy/ô tô",
    intro:"Đón bình minh trên biển mây Cầu Đất, đi giữa đồi chè rồi về Xuân Thành xem rau sạch được trồng và sấy thăng hoa.",
    stops:[
     {t:"4:30", p:null, a:"Rời trung tâm Đà Lạt theo Quốc lộ 20 về Cầu Đất (khoảng 45 phút). Mặc áo ấm, sáng sớm trên đồi rất lạnh."},
@@ -112,7 +112,7 @@ routes: [
     {t:"15:00", p:"gaTraiMat", a:"Lên tàu du lịch về ga Đà Lạt nếu có chuyến phù hợp, hoặc quay lại bằng xe."},
     {t:"17:00", p:"gaDaLat", a:"Về khách sạn ở trung tâm Đà Lạt nghỉ ngơi. Mang theo túi rau, đặc sản Vườn Nhà làm quà."}
    ]},
- { id:2, name:"Mùa hồng treo gió", tag:"Theo mùa", who:"Người mê chụp ảnh, mua quà", season:"Giữa tháng 9 – tháng 1", km:"≈ 45 km",
+ { id:2, img:"/assets/xuantruong-v2/img/hong-3.jpg", name:"Mùa hồng treo gió", tag:"Theo mùa", who:"Người mê chụp ảnh, mua quà", season:"Giữa tháng 9 – tháng 1", km:"≈ 45 km",
    intro:"Một ngày đi theo trái hồng: hái hồng chín ở vườn, xem cách treo gió, rồi đến xưởng sấy của Vườn Nhà và ngủ lại trên đồi.",
    stops:[
     {t:"6:30", p:"choTraiMat", a:"Ăn sáng ở chợ Trại Mát."},
@@ -124,7 +124,7 @@ routes: [
     {t:"16:30", p:"choTramHanh", a:"Mua đồ cho bữa tối."},
     {t:"17:30", p:"cloud9", a:"Nhận lều glamping, ăn tối, ngủ lại để sáng sau đón mây."}
    ]},
- { id:3, name:"Một ngày làm nông dân", tag:"Trải nghiệm sâu", who:"Gia đình, người muốn tự tay làm", season:"Quanh năm", km:"≈ 20 km",
+ { id:3, img:"/assets/xuantruong-v2/img/thu-hoach.jpg", name:"Một ngày làm nông dân", tag:"Trải nghiệm sâu", who:"Gia đình, người muốn tự tay làm", season:"Quanh năm", km:"≈ 20 km",
    intro:"Dành gần trọn ngày ở Vườn Nhà: ra đồng, thu hoạch, sơ chế, đóng hộp quà của chính mình, chiều ngắm hoàng hôn đồi thông.",
    stops:[
     {t:"6:30", p:"choTraiMat", a:"Ăn sáng, mua bánh mì ở chợ Trại Mát."},
@@ -137,7 +137,7 @@ routes: [
     {t:"16:30", p:"doiMay", a:"Cà phê đồi thông Túy Sơn ngắm hoàng hôn."},
     {t:"18:00", p:"ixora", a:"Về homestay gần ga Trại Mát nghỉ đêm."}
    ]},
- { id:4, name:"Tàu hỏa – chùa Ve Chai – Vườn Nhà", tag:"Không cần xe riêng", who:"Gia đình có trẻ nhỏ, người lớn tuổi", season:"Quanh năm", km:"Tàu + đi bộ, taxi ngắn",
+ { id:4, img:"/assets/xuantruong-v2/img/pho-may.jpg", name:"Tàu hỏa – chùa Ve Chai – Vườn Nhà", tag:"Không cần xe riêng", who:"Gia đình có trẻ nhỏ, người lớn tuổi", season:"Quanh năm", km:"Tàu + đi bộ, taxi ngắn",
    intro:"Đi tàu cổ từ ga Đà Lạt xuống Trại Mát, thăm chùa, rồi đi một quãng ngắn tới Vườn Nhà. Nhẹ nhàng, ít leo dốc.",
    stops:[
     {t:"7:30", p:"gaDaLat", a:"Mua vé tàu Đà Lạt – Trại Mát tại ga (xem lịch chạy hôm đó), chụp ảnh nhà ga cổ."},
@@ -150,7 +150,7 @@ routes: [
     {t:"15:00", p:"gaTraiMat", a:"Lên tàu về Đà Lạt (kiểm tra giờ chuyến về khi mua vé)."},
     {t:"16:00", p:"gaDaLat", a:"Về khách sạn trung tâm, tối dạo Hồ Xuân Hương."}
    ]},
- { id:5, name:"Hương cà phê & trà Cầu Đất", tag:"Ẩm thực", who:"Người mê cà phê, trà", season:"Thu hoạch cà phê khoảng tháng 10–1", km:"≈ 60 km",
+ { id:5, img:"/assets/xuantruong-v2/img/tra.jpg", name:"Hương cà phê & trà Cầu Đất", tag:"Ẩm thực", who:"Người mê cà phê, trà", season:"Thu hoạch cà phê khoảng tháng 10–1", km:"≈ 60 km",
    intro:"Theo hành trình hạt cà phê và lá chè ở độ cao 1.600 m, kết thúc bằng các món trà thảo mộc, sấy thăng hoa của Vườn Nhà.",
    stops:[
     {t:"6:00", p:"noiNay", a:"Cà phê sáng ngắm mây ở Trường Thọ."},
@@ -162,7 +162,7 @@ routes: [
     {t:"16:30", p:"doiMay", a:"Ly cà phê hoàng hôn ở Túy Sơn."},
     {t:"18:00", p:null, a:"Về nơi nghỉ ở trung tâm Đà Lạt (khoảng 20 phút)."}
    ]},
- { id:6, name:"Rừng thông – thác Hang Cọp – vườn rau", tag:"Vận động", who:"Bạn trẻ, nhóm bạn", season:"Mùa khô tháng 11–4", km:"≈ 35 km + 5 km đi bộ",
+ { id:6, img:"/assets/xuantruong-v2/img/binh-minh.jpg", name:"Rừng thông – thác Hang Cọp – vườn rau", tag:"Vận động", who:"Bạn trẻ, nhóm bạn", season:"Mùa khô tháng 11–4", km:"≈ 35 km + 5 km đi bộ",
    intro:"Buổi sáng xuống thác giữa rừng thông, buổi chiều đổi nhịp ở vườn rau và kết thúc bằng hoàng hôn.",
    stops:[
     {t:"6:00", p:"choTraiMat", a:"Ăn sáng, mua nước uống."},
@@ -174,7 +174,7 @@ routes: [
     {t:"16:30", p:"linhPhuoc", a:"Ghé chùa Linh Phước buổi chiều, ít khách."},
     {t:"18:00", p:"ixora", a:"Về homestay nghỉ, hoặc về trung tâm."}
    ]},
- { id:7, name:"Vang & nông sản cao nguyên", tag:"Người lớn", who:"Cặp đôi, nhóm bạn trên 18 tuổi", season:"Quanh năm", km:"≈ 50 km",
+ { id:7, img:"/assets/xuantruong-v2/img/dien-gio-2.jpg", name:"Vang & nông sản cao nguyên", tag:"Người lớn", who:"Cặp đôi, nhóm bạn trên 18 tuổi", season:"Quanh năm", km:"≈ 50 km",
    intro:"Sáng ở nông trại, chiều xuống hầm vang dưới lòng đất, tối ngủ lại trên đồi chè.",
    stops:[
     {t:"7:00", p:"choTraiMat", a:"Ăn sáng ở chợ Trại Mát."},
@@ -185,7 +185,7 @@ routes: [
     {t:"16:30", p:"doiChe", a:"Dạo đồi chè buổi chiều."},
     {t:"17:30", p:"cloudView", a:"Nhận chỗ glamping, ăn tối, ngủ lại."}
    ]},
- { id:8, name:"Mai anh đào trên đồi chè", tag:"Theo mùa", who:"Người mê chụp ảnh", season:"Khoảng tháng 1–2", km:"≈ 60 km",
+ { id:8, img:"/assets/xuantruong-v2/img/mai-anh-dao.jpg", name:"Mai anh đào trên đồi chè", tag:"Theo mùa", who:"Người mê chụp ảnh", season:"Khoảng tháng 1–2", km:"≈ 60 km",
    intro:"Mùa mai anh đào nở hồng giữa luống chè xanh. Đi sớm để tránh đông, chiều về Vườn Nhà.",
    stops:[
     {t:"5:00", p:"nhaGo", a:"Đón bình minh và biển mây."},
@@ -198,7 +198,7 @@ routes: [
     {t:"16:30", p:"camTuCau", a:"Chụp ảnh vườn hoa gần đó."},
     {t:"17:30", p:null, a:"Về nơi nghỉ ở trung tâm Đà Lạt."}
    ]},
- { id:9, name:"Đoàn học tập: nông nghiệp xanh", tag:"Học sinh – sinh viên", who:"Trường học, đoàn doanh nghiệp", season:"Quanh năm (đặt trước)", km:"Xe đoàn ≈ 60 km",
+ { id:9, img:"/assets/xuantruong-v2/img/nha-kinh.jpg", name:"Đoàn học tập: nông nghiệp xanh", tag:"Học sinh – sinh viên", who:"Trường học, đoàn doanh nghiệp", season:"Quanh năm (đặt trước)", km:"Xe đoàn ≈ 60 km",
    intro:"Một ngày học ngoài lớp: canh tác an toàn, sấy thăng hoa, truy xuất nguồn gốc, lịch sử chè và năng lượng tái tạo.",
    stops:[
     {t:"7:00", p:null, a:"Xe đoàn đón tại trường/khách sạn."},
@@ -210,7 +210,7 @@ routes: [
     {t:"14:30", p:"doiChe", a:"Đồi chè Cầu Đất: lịch sử sở trà 1927, quan sát điện gió – bài học năng lượng tái tạo."},
     {t:"16:30", p:null, a:"Tổng kết, xe đưa đoàn về."}
    ]},
- { id:10, name:"Ngày chậm – đêm trên đồi", tag:"Chữa lành", who:"Cặp đôi, người cần nghỉ ngơi", season:"Quanh năm", km:"≈ 40 km",
+ { id:10, img:"/assets/xuantruong-v2/img/may-dem.jpg", name:"Ngày chậm – đêm trên đồi", tag:"Chữa lành", who:"Cặp đôi, người cần nghỉ ngơi", season:"Quanh năm", km:"≈ 40 km",
    intro:"Không vội: ngủ dậy muộn, dạo vườn, mua đồ ở chợ quê, nấu bữa tối và ngủ giữa mây.",
    stops:[
     {t:"7:30", p:"choTraiMat", a:"Ăn sáng thong thả ở chợ Trại Mát."},
