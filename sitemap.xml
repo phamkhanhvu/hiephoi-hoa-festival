@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url><loc>https://dalatmap.com/</loc><lastmod>2026-12-24T10:23:58+07:00</lastmod></url>
-<url><loc>https://dalatmap.com/festivalhoamaianhdao/</loc><lastmod>2026-12-24T00:00:00+07:00</lastmod></url>
-<url><loc>https://dalatmap.com/en/festivalhoamaianhdao/</loc><lastmod>2026-12-24T00:00:00+07:00</lastmod></url>
+<url><loc>https://dalatmap.com/</loc><lastmod>2026-12-25T10:29:02+07:00</lastmod></url>
+<url><loc>https://dalatmap.com/festivalhoamaianhdao/</loc><lastmod>2026-12-25T00:00:00+07:00</lastmod></url>
+<url><loc>https://dalatmap.com/en/festivalhoamaianhdao/</loc><lastmod>2026-12-25T00:00:00+07:00</lastmod></url>
+<url><loc>https://dalatmap.com/nen-o-khu-nao-khi-di-da-lat/</loc><lastmod>2026-12-25T10:29:02+07:00</lastmod><image:image><image:loc>https://dalatmap.com/covers/nen-o-khu-nao-khi-di-da-lat.jpg</image:loc></image:image></url>
 <url><loc>https://dalatmap.com/an-gi-o-da-lat-theo-khu-vuc/</loc><lastmod>2026-12-24T10:23:58+07:00</lastmod><image:image><image:loc>https://dalatmap.com/covers/an-gi-o-da-lat-theo-khu-vuc.jpg</image:loc></image:image></url>
 <url><loc>https://dalatmap.com/diem-check-in-trung-tam-da-lat-di-bo/</loc><lastmod>2026-12-23T10:29:17+07:00</lastmod><image:image><image:loc>https://dalatmap.com/covers/diem-check-in-trung-tam-da-lat-di-bo.jpg</image:loc></image:image></url>
 <url><loc>https://dalatmap.com/da-lat-thang-12-thang-1-co-hoa-gi/</loc><lastmod>2026-12-22T10:28:48+07:00</lastmod><image:image><image:loc>https://dalatmap.com/covers/da-lat-thang-12-thang-1-co-hoa-gi.jpg</image:loc></image:image></url>
@@ -15,6 +16,7 @@
 <url><loc>https://dalatmap.com/category/mua-hoa/</loc><lastmod>2026-12-22T10:28:48+07:00</lastmod></url>
 <url><loc>https://dalatmap.com/category/diem-check-in/</loc><lastmod>2026-12-23T10:29:17+07:00</lastmod></url>
 <url><loc>https://dalatmap.com/category/an-uong/</loc><lastmod>2026-12-24T10:23:58+07:00</lastmod></url>
+<url><loc>https://dalatmap.com/category/luu-tru/</loc><lastmod>2026-12-25T10:29:02+07:00</lastmod></url>
 <url><loc>https://dalatmap.com/ban-do-mai-anh-dao/</loc><lastmod>2026-12-20T00:00:00+07:00</lastmod></url>
 <url><loc>https://dalatmap.com/gioi-thieu/</loc><lastmod>2026-12-20T00:00:00+07:00</lastmod></url>
 <url><loc>https://dalatmap.com/lien-he/</loc><lastmod>2026-12-20T00:00:00+07:00</lastmod></url>
