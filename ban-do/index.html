@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b36">
+<title>Bản đồ trải nghiệm du lịch canh nông | Nông sản Xuân Trường – Đà Lạt</title>
+<meta name="description" content="Bản đồ các điểm du lịch canh nông, săn mây, đồi chè, vườn hồng, di tích, quán cà phê và nơi nghỉ ở phường Xuân Trường – Đà Lạt, cùng 10 tuyến trải nghiệm một ngày.">
+<link rel="canonical" href="https://nongsanxuantruongdalat.com/ban-do/">
+<meta property="og:type" content="website"><meta property="og:title" content="Bản đồ trải nghiệm du lịch canh nông | Nông sản Xuân Trường – Đà Lạt"><meta property="og:description" content="Bản đồ các điểm du lịch canh nông, săn mây, đồi chè, vườn hồng, di tích, quán cà phê và nơi nghỉ ở phường Xuân Trường – Đà Lạt, cùng 10 tuyến trải nghiệm một ngày.">
+<meta property="og:url" content="https://nongsanxuantruongdalat.com/ban-do/"><meta property="og:image" content="https://nongsanxuantruongdalat.com/assets/xuantruong-v2/img/hero.jpg">
+<link rel="icon" href="/assets/xuantruong-v2/img/logo-icon.jpg">
+<link rel="stylesheet" href="/assets/xuantruong-v2/style.css"><link rel="stylesheet" href="/trai-nghiem/tn.css?v=1">
+<link rel="stylesheet" href="/ban-do/leaflet/leaflet.css">
+</head>
+<body>
+<div class="topbar"><div class="container toprow"><span>Phường Xuân Trường – Đà Lạt, tỉnh Lâm Đồng</span><span>Cổng thông tin nông sản địa phương</span></div></div>
+<header class="header"><div class="container header-row">
+<a class="brand" href="/" aria-label="Nông sản Xuân Trường – Trang chủ"><img src="/assets/xuantruong-v2/img/logo-icon.jpg" alt=""><div><strong>Nông sản Xuân Trường</strong><small>ĐÀ LẠT · LÂM ĐỒNG</small></div></a>
+<nav id="nav" aria-label="Điều hướng chính"><a href="/#nong-san">Nông sản</a><a href="/#co-so">Cơ sở tiêu biểu</a><a href="/trai-nghiem/">10 tuyến 1 ngày</a><a href="/ban-do/">Bản đồ trải nghiệm</a><a href="/htx-vuon-nha-da-lat/tham-quan/">Tham quan Vườn Nhà</a></nav>
+<a class="btn solid" href="tel:0976016666">Đặt lịch Vườn Nhà</a><button class="menu" id="menu" aria-label="Mở menu" aria-expanded="false">☰</button>
+</div></header>
+<main class="map-wrap">
+<aside class="map-side">
+<div class="crumb" style="margin:0 0 8px"><a href="/">Trang chủ</a> › <a href="/trai-nghiem/">Trải nghiệm 1 ngày</a> › Bản đồ</div>
+<h1>Bản đồ trải nghiệm</h1>
+<p class="sub">Du lịch kết hợp canh nông ở phường Xuân Trường – Đà Lạt: vườn, đồi chè, săn mây, di tích, quán xá và nơi nghỉ.</p>
+<label for="rsel">CHỌN TUYẾN 1 NGÀY</label>
+<select id="rsel"><option value="">— Tất cả địa điểm —</option></select>
+<div id="rinfo"></div>
+<label>LOẠI ĐỊA ĐIỂM</label>
+<div class="cat-chips" id="cats"></div>
+<ul class="plist" id="plist"></ul>
+<p class="map-note">Tọa độ theo OpenStreetMap. Điểm ghi “vị trí gần đúng” chỉ đặt theo thôn/khu vực — gọi trước hoặc hỏi người dân khi đến. Đường nối trên bản đồ chỉ thể hiện thứ tự các điểm, không phải đường đi thực tế; bấm “Chỉ đường” để mở Google Maps.</p>
+</aside>
+<div id="map" role="application" aria-label="Bản đồ các điểm trải nghiệm"></div>
+</main>
+<script src="/ban-do/leaflet/leaflet.js"></script>
+<script src="/trai-nghiem/data.js?v=1"></script>
+<script src="/ban-do/map.js?v=1"></script>
+<script>(function(){var m=document.getElementById("menu"),n=document.getElementById("nav");if(m)m.onclick=function(){var o=n.classList.toggle("open");m.setAttribute("aria-expanded",o);m.textContent=o?"×":"☰"};})();</script>
+</body></html>
