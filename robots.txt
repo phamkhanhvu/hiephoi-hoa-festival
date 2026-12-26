@@ -3,4 +3,4 @@ Allow: /
 Disallow: /tim-kiem/
 Disallow: /wp-admin/
 
-Sitemap: https://thanhphodalat.com/sitemap.xml
+Sitemap: https://dalatnganhoa.com/sitemap.xml
