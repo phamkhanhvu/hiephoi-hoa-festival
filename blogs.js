@@ -1,12 +1,13 @@
-// Blog tĩnh chuẩn SEO cho thanhphodalat.com và dalatmap.com.
+// Blog tĩnh chuẩn SEO cho dalatnganhoa.com (trước là thanhphodalat.com) và dalatmap.com.
 // Nội dung nằm ở nhánh git riêng (thanhphodalat-site, dalatmap-site), được server.js đồng bộ qua SOURCES.
+// Từ 26/12/2026 dữ liệu của thanhphodalat.com chạy trên tên miền dalatnganhoa.com; tên miền cũ (và www) chuyển 301 sang tên miền mới, giữ nguyên đường dẫn.
 // dalatmap.com còn có bản đồ mai anh đào: trang tĩnh trong nhánh nội dung, dữ liệu qua maianhdao.js.
 const fs = require('fs');
 const path = require('path');
 const mad = require('./maianhdao');
 
 const SITES = {
-  tpdl: { host: /(^|\.)thanhphodalat\.com$/, apex: 'thanhphodalat.com' },
+  tpdl: { host: /(^|\.)(dalatnganhoa|thanhphodalat)\.com$/, apex: 'dalatnganhoa.com' },
   dalatmap: { host: /(^|\.)dalatmap\.com$/, apex: 'dalatmap.com', mad: true }
 };
 const redirCache = {};
@@ -42,7 +43,7 @@ const loading = res => { res.writeHead(200, { 'Content-Type': 'text/html; charse
 
 function handle(key, req, res, u, ctx) {
   const S = SITES[key], host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].split(':')[0].toLowerCase();
-  if (host === 'www.' + S.apex) return go(res, 301, 'https://' + S.apex + u.pathname + u.search);
+  if (host !== S.apex && S.host.test(host)) return go(res, 301, 'https://' + S.apex + u.pathname + u.search); // www và tên miền cũ về tên miền chính
   const root = ctx.srcDir(key);
   if (S.mad && mad.owns(u.pathname)) {
     if (!ctx.srcReady(key)) { res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': '20' }); return res.end('{"success":false,"message":"Đang tải dữ liệu, vui lòng thử lại sau ít giây."}'); }
