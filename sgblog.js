@@ -1,5 +1,7 @@
-// Trang quản trị blog sensegroup.vn (/quan-tri/): nhân viên đăng nhập, soạn bài, tải ảnh, bấm đăng là lên web.
-// Bài đăng từ đây lưu trong PostgreSQL (bảng sgblog_posts, ảnh trong sgblog_media), không nằm trong nhánh sensegroup-site.
+// Trang quản trị blog (/quan-tri/) cho các site blog tĩnh: nhân viên đăng nhập, soạn bài, tải ảnh, bấm đăng là lên web.
+// Dùng cho sensegroup.vn (sense.js) và dalatnganhoa.com (blogs.js); mỗi site một bản tạo bằng create({ src, db, domain, brand, icon }).
+// Bài đăng từ đây lưu trong PostgreSQL (bảng <db>_posts, ảnh trong <db>_media; sensegroup.vn là sgblog_*), không nằm trong nhánh nội dung.
+// Tài khoản người đăng bài (kv "sgblog-users") và liên kết mời dùng chung cho mọi site.
 // Mỗi khi có thay đổi, máy chủ dựng lại blog bằng sgblog-gen.js (cùng đầu ra với _tools/gen.py) và giữ trong bộ nhớ
 // những trang khác so với nhánh (bài mới, /blog/, chuyên mục, sitemap, RSS, khối bài mới ở trang chủ). sense.js hỏi lookup() trước khi phát file tĩnh.
 'use strict';
@@ -8,6 +10,8 @@ const path = require('path');
 const crypto = require('crypto');
 const gen = require('./sgblog-gen');
 
+function create(O) {
+const q = sql => sql.replace(/sgblog_(posts|media)/g, O.db + '_$1'); // tên bảng theo site
 let pg = null, schema = null;
 const mem = { posts: new Map(), media: new Map() }; // chạy thử ở máy khi không có DATABASE_URL
 let ver = 1;                      // tăng mỗi lần dữ liệu đổi
@@ -15,53 +19,53 @@ let cur = null;                   // { key, files: Map, gone: Set, build, nextAt
 let building = null, failed = null;
 let mediaDims = null;             // tên ảnh -> [w, h]
 const fails = new Map();          // giới hạn đăng nhập sai theo IP
-const ADMIN_HTML = fs.readFileSync(path.join(__dirname, 'sgblog-admin.html'), 'utf8');
+const ADMIN_HTML = fs.readFileSync(path.join(__dirname, 'sgblog-admin.html'), 'utf8').replace(/__BRAND__/g, O.brand).replace(/__DOMAIN__/g, O.domain).replace(/__ICON__/g, O.icon);
 const RESERVED = new Set(['quan-tri', 'blog', 'blog-media', 'blog-assets', 'category', 'tim-kiem', 'pos', 'photo', 'hooks', 'wp-content', 'wp-json', 'wp-admin', 'wp-includes', 'covers', 'page', 'feed', 'api', 'dat-lai-mat-khau', 'index.html', 'sitemap.xml', 'feed.xml', 'robots.txt', 'search.json', '404.html']);
 
 function init(pool) { pg = pool || null; }
 async function ensure() {
   if (pg && !schema) schema = (async () => {
-    await pg.query('CREATE TABLE IF NOT EXISTS sgblog_posts (url TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())');
-    await pg.query('CREATE TABLE IF NOT EXISTS sgblog_media (name TEXT PRIMARY KEY, ct TEXT NOT NULL, w INT NOT NULL, h INT NOT NULL, uploader TEXT, data BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())');
+    await pg.query(q('CREATE TABLE IF NOT EXISTS sgblog_posts (url TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now())'));
+    await pg.query(q('CREATE TABLE IF NOT EXISTS sgblog_media (name TEXT PRIMARY KEY, ct TEXT NOT NULL, w INT NOT NULL, h INT NOT NULL, uploader TEXT, data BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())'));
   })().catch(e => { schema = null; throw e; });
   if (schema) await schema;
 }
 
 // ---------- lưu trữ ----------
-async function dbPosts() { await ensure(); return pg ? (await pg.query('SELECT data FROM sgblog_posts')).rows.map(r => r.data) : [...mem.posts.values()].map(p => JSON.parse(JSON.stringify(p))); }
-async function dbPost(url) { await ensure(); if (pg) { const r = await pg.query('SELECT data FROM sgblog_posts WHERE url = $1', [url]); return r.rows.length ? r.rows[0].data : null; } return mem.posts.has(url) ? JSON.parse(JSON.stringify(mem.posts.get(url))) : null; }
-async function dbPut(p) { await ensure(); if (pg) await pg.query('INSERT INTO sgblog_posts (url, data) VALUES ($1, $2) ON CONFLICT (url) DO UPDATE SET data = EXCLUDED.data, updated_at = now()', [p.url, JSON.stringify(p)]); else mem.posts.set(p.url, p); ver++; }
-async function dbDel(url) { await ensure(); if (pg) await pg.query('DELETE FROM sgblog_posts WHERE url = $1', [url]); else mem.posts.delete(url); ver++; }
+async function dbPosts() { await ensure(); return pg ? (await pg.query(q('SELECT data FROM sgblog_posts'))).rows.map(r => r.data) : [...mem.posts.values()].map(p => JSON.parse(JSON.stringify(p))); }
+async function dbPost(url) { await ensure(); if (pg) { const r = await pg.query(q('SELECT data FROM sgblog_posts WHERE url = $1'), [url]); return r.rows.length ? r.rows[0].data : null; } return mem.posts.has(url) ? JSON.parse(JSON.stringify(mem.posts.get(url))) : null; }
+async function dbPut(p) { await ensure(); if (pg) await pg.query(q('INSERT INTO sgblog_posts (url, data) VALUES ($1, $2) ON CONFLICT (url) DO UPDATE SET data = EXCLUDED.data, updated_at = now()'), [p.url, JSON.stringify(p)]); else mem.posts.set(p.url, p); ver++; }
+async function dbDel(url) { await ensure(); if (pg) await pg.query(q('DELETE FROM sgblog_posts WHERE url = $1'), [url]); else mem.posts.delete(url); ver++; }
 async function dims() {
   if (mediaDims) return mediaDims;
   await ensure();
   const m = new Map();
-  if (pg) for (const r of (await pg.query('SELECT name, w, h FROM sgblog_media')).rows) m.set(r.name, [r.w, r.h]);
+  if (pg) for (const r of (await pg.query(q('SELECT name, w, h FROM sgblog_media'))).rows) m.set(r.name, [r.w, r.h]);
   else for (const [n, f] of mem.media) m.set(n, [f.w, f.h]);
   return (mediaDims = m);
 }
 async function mediaPut(name, ct, w, h, by, data) {
   await ensure();
-  if (pg) await pg.query('INSERT INTO sgblog_media (name, ct, w, h, uploader, data) VALUES ($1, $2, $3, $4, $5, $6)', [name, ct, w, h, by, data]); else mem.media.set(name, { ct, w, h, data });
+  if (pg) await pg.query(q('INSERT INTO sgblog_media (name, ct, w, h, uploader, data) VALUES ($1, $2, $3, $4, $5, $6)'), [name, ct, w, h, by, data]); else mem.media.set(name, { ct, w, h, data });
   (await dims()).set(name, [w, h]);
 }
 async function mediaGet(name) {
   await ensure();
-  if (pg) { const r = await pg.query('SELECT ct, data FROM sgblog_media WHERE name = $1', [name]); return r.rows[0] || null; }
+  if (pg) { const r = await pg.query(q('SELECT ct, data FROM sgblog_media WHERE name = $1'), [name]); return r.rows[0] || null; }
   return mem.media.get(name) || null;
 }
 
 // ---------- dựng blog và phần khác biệt so với nhánh ----------
-const srcSha = ctx => { try { return fs.readFileSync(path.join(ctx.srcDir('sensegroup'), '..', 'sha'), 'utf8').trim(); } catch (e) { return ''; } };
+const srcSha = ctx => { try { return fs.readFileSync(path.join(ctx.srcDir(O.src), '..', 'sha'), 'utf8').trim(); } catch (e) { return ''; } };
 const mediaUrlName = u => { const m = /^\/blog-media\/([a-z0-9]{6,40}\.(?:jpg|png|webp|gif))$/.exec(String(u || '')); return m ? m[1] : null; };
 async function current(ctx, force) {
-  if (!ctx.srcReady('sensegroup')) return null;
+  if (!ctx.srcReady(O.src)) return null;
   const key = srcSha(ctx) + ':' + ver;
   if (cur && cur.key === key && !(cur.nextAt && Date.now() >= cur.nextAt) && !force) return cur;
   if (building) { await building.catch(() => {}); return cur; }
   if (failed && failed.key === key && Date.now() - failed.t < 60e3 && !force) return cur; // dựng lỗi: không thử lại liên tục
   building = (async () => {
-    const root = ctx.srcDir('sensegroup'), recs = await dbPosts(), d = await dims(), now = Date.now();
+    const root = ctx.srcDir(O.src), recs = await dbPosts(), d = await dims(), now = Date.now();
     const b = gen.build({ root, now, extra: recs.filter(p => !p.hidden), hidden: recs.filter(p => p.hidden).map(p => p.url), mediaSize: u => { const n = mediaUrlName(u); return n ? d.get(n) || null : null; } });
     const files = new Map(), gone = new Set(b.removed);
     if (recs.length) for (const [rel, c] of b.files) { let old = null; try { old = fs.readFileSync(path.join(root, rel), 'utf8'); } catch (e) {} if (old !== c) files.set(rel, c); }
@@ -177,9 +181,10 @@ function sanitize(html) {
 
 // ---------- API ----------
 const postStatus = (p, now) => p.hidden ? 'hidden' : p.draft ? 'draft' : gen.parseDate(p.date).ts > now + 300e3 ? 'scheduled' : 'published';
-function sitePost(ctx, url) { // bài gốc trong nhánh (đọc từ _posts)
-  const dir = path.join(ctx.srcDir('sensegroup'), '_posts');
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) { if (!f.endsWith('.json')) continue; try { const p = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); if ((p.url || `/${p.slug}/`) === url) return p; } catch (e) {} }
+const permaUrl = (cfg, date, slug) => { const d = gen.parseDate(date), z = n => String(n).padStart(2, '0'); return ((cfg && cfg.permalink) || '/{y}/{m}/{d}/{slug}/').replace('{y}', d.y).replace('{m}', z(d.mo)).replace('{d}', z(d.d)).replace('{slug}', slug); };
+function sitePost(ctx, url, cfg) { // bài gốc trong nhánh (đọc từ _posts); bài không ghi url thì tính theo permalink của site, như bộ dựng
+  const dir = path.join(ctx.srcDir(O.src), '_posts');
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) { if (!f.endsWith('.json')) continue; try { const p = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); if ((p.url || permaUrl(cfg, p.date, p.slug || gen.slugify(p.title || ''))) === url) return p; } catch (e) {} }
   return null;
 }
 async function api(req, res, u, ctx, action) {
@@ -232,7 +237,7 @@ async function api(req, res, u, ctx, action) {
   if (action === 'state') {
     if (!ses) return json(res, 200, { ok: true, loggedIn: false });
     const c = await current(ctx);
-    return json(res, 200, { ok: true, loggedIn: true, user: ses.u, name: ses.name, role: ses.r, ready: !!c, cats: c ? c.build.cfg.cats : {}, domain: c ? c.build.cfg.domain : 'sensegroup.vn' });
+    return json(res, 200, { ok: true, loggedIn: true, user: ses.u, name: ses.name, role: ses.r, ready: !!c, cats: c ? c.build.cfg.cats : {}, domain: c ? c.build.cfg.domain : O.domain, permalink: c ? c.build.cfg.permalink || '/{y}/{m}/{d}/{slug}/' : '/{slug}/' });
   }
   if (!ses) return bad(res, 'Cần đăng nhập.', 401);
   const c = await current(ctx);
@@ -248,9 +253,11 @@ async function api(req, res, u, ctx, action) {
   }
   if (action === 'post') {
     const url = String(u.searchParams.get('url') || '');
-    const p = (await dbPost(url)) || sitePost(ctx, url);
+    const p = (await dbPost(url)) || sitePost(ctx, url, cfg);
     if (!p) return bad(res, 'Không tìm thấy bài.', 404);
-    return json(res, 200, { ok: true, post: { url, title: p.title, html: p.html, cat: (p.cat || [])[0] || '', image: p.image || '', imageAlt: p.imageAlt || '', desc: p.desc || '', seotitle: p.seotitle || '', kw: p.kw || '', date: p.date, status: postStatus(p, now) } });
+    // bài của nhánh không ghi ảnh đại diện (dùng ảnh bìa tự tạo /covers/...): đưa ảnh bìa đó vào ô ảnh để sửa bài không phải chọn lại
+    const built = p.image ? null : c.build.posts.find(x => x.url === url), cover = built && /^\/covers\//.test(built.image || '') ? built.image : '';
+    return json(res, 200, { ok: true, post: { url, title: p.title, html: p.html, cat: (p.cat || [])[0] || '', image: p.image || cover, imageAlt: p.imageAlt || '', desc: p.desc || '', seotitle: p.seotitle || '', kw: p.kw || '', date: p.date, status: postStatus(p, now) } });
   }
   if (action === 'save' && post) {
     const b = await body(3e6);
@@ -260,27 +267,33 @@ async function api(req, res, u, ctx, action) {
     const cat = String(b.cat || ''); if (!cfg.cats[cat]) return bad(res, 'Hãy chọn chuyên mục.');
     let image = String(b.image || '').trim(); if (image && !/^(https:\/\/|\/(?!\/))[^\s"<>]+$/.test(image)) return bad(res, 'Ảnh đại diện không hợp lệ.');
     if (!draft && !image) return bad(res, 'Hãy chọn ảnh đại diện trước khi đăng.');
+    const root = ctx.srcDir(O.src), dated = /\{[ymd]\}/.test(cfg.permalink || '/{y}/{m}/{d}/{slug}/');
+    const taken = async x => RESERVED.has(x.replace(/^\/|\/$/g, '')) || fs.existsSync(path.join(root, x)) || !!(await dbPost(x));
     let base = null, url = String(b.url || '');
-    if (url) { base = (await dbPost(url)) || sitePost(ctx, url); if (!base) return bad(res, 'Không tìm thấy bài để sửa.', 404); }
-    else {
-      const root = ctx.srcDir('sensegroup'); let slug = gen.slugify(clean(b.slug, 120) || title); if (!slug) return bad(res, 'Tiêu đề cần có chữ hoặc số.');
-      const taken = async s => RESERVED.has(s) || fs.existsSync(path.join(root, s)) || !!(await dbPost(`/${s}/`));
-      if (await taken(slug)) { let n = 2; while (await taken(`${slug.slice(0, 76)}-${n}`)) n++; slug = `${slug.slice(0, 76)}-${n}`; }
-      url = `/${slug}/`; base = { slug, url, tags: [] };
-    }
+    if (url) { base = (await dbPost(url)) || sitePost(ctx, url, cfg); if (!base) return bad(res, 'Không tìm thấy bài để sửa.', 404); }
+    else { const slug = gen.slugify(clean(b.slug, 120) || title); if (!slug) return bad(res, 'Tiêu đề cần có chữ hoặc số.'); base = { slug, tags: [] }; }
     const wasLive = base.date && !base.draft && !base.hidden;
     let date = base.date || vnNow(now);
     if (b.date) { let d; try { d = gen.parseDate(String(b.date)); } catch (e) { return bad(res, 'Ngày đăng không hợp lệ.'); } date = d.iso.slice(0, 19); }
     else if (!wasLive || gen.parseDate(date).ts > now) date = vnNow(now); // nháp chuyển sang đăng, hoặc bỏ hẹn giờ: lấy giờ hiện tại
+    // Đường dẫn: đặt khi tạo bài. Site có ngày trong đường dẫn: bài nháp chưa từng lên web (chưa có cờ live) thì đường dẫn đi theo ngày đăng;
+    // bài đã từng đăng thì giữ nguyên đường dẫn dù gỡ về nháp rồi đăng lại.
+    const oldUrl = url;
+    if (!url || (dated && !wasLive && !base.live && !sitePost(ctx, url, cfg))) {
+      const s0 = base.slug || gen.slugify(title); let slug = s0, nu = permaUrl(cfg, date, slug);
+      if (nu !== oldUrl && await taken(nu)) { let n = 2; while (await taken(permaUrl(cfg, date, `${s0.slice(0, 76)}-${n}`))) n++; slug = `${s0.slice(0, 76)}-${n}`; nu = permaUrl(cfg, date, slug); }
+      url = nu; base = { ...base, slug };
+    }
     const p = { ...base, url, title, html, cat: [cat, cfg.cats[cat]], image, imageAlt: clean(b.imageAlt, 200), desc: clean(b.desc, 320), seotitle: clean(b.seotitle, 120), kw: clean(b.kw, 200), date, modified: wasLive ? vnNow(now) : date, draft, author: base.author || ses.name, editedBy: ses.name };
-    if (!p.imageAlt) delete p.imageAlt; delete p.hidden; if (!draft) delete p.draft;
+    if (!p.imageAlt) delete p.imageAlt; delete p.hidden; if (!draft) { delete p.draft; p.live = true; }
     await dbPut(p);
+    if (oldUrl && oldUrl !== url) await dbDel(oldUrl); // nháp đổi ngày: bỏ bản ở đường dẫn cũ
     await current(ctx);
     return json(res, 200, { ok: true, url, status: postStatus(p, Date.now()) });
   }
   if (action === 'delete' && post) {
     const b = await body(), url = String(b.url || '');
-    const rec = await dbPost(url), orig = sitePost(ctx, url);
+    const rec = await dbPost(url), orig = sitePost(ctx, url, cfg);
     if (!rec && !orig) return bad(res, 'Không tìm thấy bài.', 404);
     if (orig) await dbPut({ url, hidden: true, title: orig.title, date: orig.date, cat: orig.cat, image: orig.image || '', author: (rec || {}).author || '', editedBy: ses.name }); // bài gốc của web: chỉ ẩn, khôi phục được
     else await dbDel(url);
@@ -289,7 +302,7 @@ async function api(req, res, u, ctx, action) {
   }
   if (action === 'restore' && post) { // bỏ ẩn hoặc bỏ bản sửa, trả về bài gốc của web
     const b = await body(), url = String(b.url || '');
-    if (!sitePost(ctx, url)) return bad(res, 'Bài này không có bản gốc để khôi phục.', 404);
+    if (!sitePost(ctx, url, cfg)) return bad(res, 'Bài này không có bản gốc để khôi phục.', 404);
     await dbDel(url); await current(ctx);
     return json(res, 200, { ok: true });
   }
@@ -297,7 +310,7 @@ async function api(req, res, u, ctx, action) {
     const url = String(u.searchParams.get('url') || ''), rec = await dbPost(url);
     if (!rec || rec.hidden) return bad(res, 'Không tìm thấy bài.', 404);
     const d = await dims(), recs = (await dbPosts()).filter(p => !p.hidden && p.url !== url);
-    const b = gen.build({ root: ctx.srcDir('sensegroup'), extra: recs.concat([{ ...rec, _preview: true }]), mediaSize: x => { const n = mediaUrlName(x); return n ? d.get(n) || null : null; } });
+    const b = gen.build({ root: ctx.srcDir(O.src), extra: recs.concat([{ ...rec, _preview: true }]), mediaSize: x => { const n = mediaUrlName(x); return n ? d.get(n) || null : null; } });
     const h = b.files.get(url.slice(1) + 'index.html');
     if (!h) return bad(res, 'Không dựng được bản xem trước.', 500);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
@@ -364,8 +377,12 @@ async function handle(req, res, u, ctx) {
   const a = /^\/quan-tri\/api\/([a-z-]+)$/.exec(pn);
   if (!a || (req.method !== 'GET' && req.method !== 'POST')) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Không tìm thấy trang.'); return true; }
   try { await api(req, res, u, ctx, a[1]); }
-  catch (e) { if (e && e.code === 413) bad(res, 'Dữ liệu quá lớn.', 413); else { console.error('sgblog api', e); if (!res.headersSent) bad(res, 'Lỗi máy chủ, vui lòng thử lại.', 500); else res.end(); } }
+  catch (e) { if (e && e.code === 413) bad(res, 'Dữ liệu quá lớn.', 413); else { console.error('sgblog api', O.src, e); if (!res.headersSent) bad(res, 'Lỗi máy chủ, vui lòng thử lại.', 500); else res.end(); } }
   return true;
 }
 
-module.exports = { init, handle, lookup, page404, sanitize };
+return { init, handle, lookup, page404, sanitize };
+}
+
+// sensegroup.vn dùng thẳng module này (sense.js); site khác gọi create().
+module.exports = Object.assign(create({ src: 'sensegroup', db: 'sgblog', domain: 'sensegroup.vn', brand: 'Sense Group', icon: '/wp-content/uploads/2024/07/icon-co-1.png' }), { create });

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Quản trị blog · Sense Group</title>
-<link rel="icon" href="/wp-content/uploads/2024/07/icon-co-1.png">
+<title>Quản trị blog · __BRAND__</title>
+<link rel="icon" href="__ICON__">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap">
 <style>
@@ -100,7 +100,7 @@ textarea{resize:vertical;min-height:84px}
 <body>
 <header class="top" id="top" hidden>
  <div class="top-in">
-  <a class="brand" href="/quan-tri/" data-go="list"><b>Sense Group</b> · Quản trị blog</a>
+  <a class="brand" href="/quan-tri/" data-go="list"><b>__BRAND__</b> · Quản trị blog</a>
   <span class="who" id="who"></span>
   <button class="btn s" data-go="list">Bài viết</button>
   <button class="btn s" data-go="users" id="nav-users" hidden>Người đăng bài</button>
@@ -113,7 +113,7 @@ textarea{resize:vertical;min-height:84px}
 <section id="v-login" hidden>
  <form class="login" id="f-login" autocomplete="on">
   <h1>Quản trị blog</h1>
-  <p>Đăng nhập để viết và đăng bài lên sensegroup.vn.</p>
+  <p>Đăng nhập để viết và đăng bài lên __DOMAIN__.</p>
   <div class="f"><label for="l-user">Tên đăng nhập</label><input id="l-user" type="text" autocomplete="username" autocapitalize="none" required></div>
   <div class="f"><label for="l-pass">Mật khẩu</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
   <button class="btn p" style="width:100%">Đăng nhập</button>
@@ -228,7 +228,7 @@ textarea{resize:vertical;min-height:84px}
 <script>
 (function(){
 'use strict';
-var $=function(id){return document.getElementById(id)},S={me:null,cats:{},posts:[],cur:null,dirty:false,domain:'sensegroup.vn'};
+var $=function(id){return document.getElementById(id)},S={me:null,cats:{},posts:[],cur:null,dirty:false,domain:'__DOMAIN__',perma:'/{slug}/'};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})};
 function api(a,body,raw){
   var o={credentials:'same-origin',headers:{}};
@@ -244,7 +244,7 @@ window.addEventListener('beforeunload',function(e){if(S.dirty){e.preventDefault(
 // ---------- đăng nhập ----------
 function boot(){api('state').then(function(j){
   if(!j.ok||!j.loggedIn){show('login');$('l-user').focus();return}
-  S.me=j;S.cats=j.cats||{};S.domain=j.domain||S.domain;
+  S.me=j;S.cats=j.cats||{};S.domain=j.domain||S.domain;S.perma=j.permalink||S.perma;
   $('who').textContent=j.name+(j.role==='admin'?' (quản trị)':'');$('nav-users').hidden=j.role!=='admin';$('nav-pass').hidden=j.role!=='editor';
   var o='<option value="">Mọi chuyên mục</option>',o2='<option value="">Chọn chuyên mục…</option>';Object.keys(S.cats).forEach(function(k){var x='<option value="'+esc(k)+'">'+esc(S.cats[k])+'</option>';o+=x;o2+=x});$('fc').innerHTML=o;$('e-cat').innerHTML=o2;
   if(!j.ready)toast('Máy chủ đang tải dữ liệu, thử lại sau ít giây.',1);
@@ -281,6 +281,8 @@ $('new').addEventListener('click',function(){openEdit(null)});
 // ---------- soạn bài ----------
 var ed=$('ed');
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+// đường dẫn bài theo cấu trúc của site (có site chèn ngày đăng vào đường dẫn)
+function permaHint(s){var v=$('e-date').value,d=v?new Date(v):new Date(),z=function(n){return(n<10?'0':'')+n};if(isNaN(d))d=new Date();return S.perma.replace('{y}',d.getFullYear()).replace('{m}',z(d.getMonth()+1)).replace('{d}',z(d.getDate())).replace('{slug}',s)}
 function slugify(s){return fold(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80)}
 function lsKey(){return'sgb-draft:'+(S.cur&&S.cur.url||'new')}
 function fields(){return{title:$('e-title').value,html:ed.innerHTML,cat:$('e-cat').value,image:S.cur.image||'',desc:$('e-desc').value,kw:$('e-kw').value,seotitle:$('e-seot').value,date:$('e-date').value,slug:$('e-slug').value}}
@@ -310,7 +312,7 @@ function stats(){
   var text=ed.innerText.replace(/\s+/g,' ').trim(),w=text?text.split(' ').length:0,t=$('e-title').value.trim(),d=$('e-desc').value.trim();
   $('e-words').textContent=w+' từ · khoảng '+Math.max(1,Math.round(w/220))+' phút đọc';
   $('e-desc-h').textContent=d?d.length+' ký tự (nên 120-160)':'Bỏ trống thì lấy đoạn đầu bài.';
-  if(!S.cur||!S.cur.url){if(!S.slugTouched)$('e-slug').value=slugify(t);$('e-slug-h').textContent=S.domain+'/'+($('e-slug').value||'…')+'/'}
+  if(!S.cur||!S.cur.url){if(!S.slugTouched)$('e-slug').value=slugify(t);$('e-slug-h').textContent=S.domain+permaHint($('e-slug').value||'…')}
   var kw=fold($('e-kw').value.trim()),ch=[[t.length>=30&&t.length<=70,'Tiêu đề 30-70 ký tự (đang '+t.length+')'],[w>=600,'Bài từ 600 từ trở lên'],[ed.querySelectorAll('h2').length>=2,'Có ít nhất 2 đề mục H2'],[!!(S.cur&&S.cur.image),'Có ảnh đại diện'],[ed.querySelectorAll('img').length>=1,'Có ảnh trong bài'],[!!kw&&fold(t).indexOf(kw)>-1,'Từ khoá chính có trong tiêu đề']];
   $('e-check').innerHTML=ch.map(function(c){return'<li'+(c[0]?' class="ok"':'')+'>'+c[1]+'</li>'}).join('');
 }

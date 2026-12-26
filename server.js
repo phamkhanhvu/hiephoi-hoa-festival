@@ -675,7 +675,7 @@ const server = http.createServer(async (req, res) => {
     if (/\.tinhgon\.xyz$/.test(host) && u.searchParams.has('__blog')) { const b = u.searchParams.get('__blog'); const on = !!blogs.SITES[b]; res.writeHead(302, { 'Set-Cookie': `bpv=${on ? b : 0}; Path=/; Secure; SameSite=Lax${on ? '' : '; Max-Age=0'}`, Location: '/' }); return res.end(); }
     if (u.pathname === '/dat-lai-mat-khau' && (req.method === 'GET' || req.method === 'POST')) return await adminReset(req, res, u);
     const blogKey = u.pathname === '/hooks/github' ? null : blogs.siteFor(host, req.headers.cookie);
-    if (blogKey) return blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
+    if (blogKey) return await blogs.handle(blogKey, req, res, u, { srcDir, srcReady, sendFile, kvGet, kvSet, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
     if (sense.isSenseHost(host) || (/\.tinhgon\.xyz$/.test(host) && /(?:^|;\s*)sgpv=1/.test(req.headers.cookie || ''))) return await sense.handle(req, res, u, { srcDir, srcReady, sendFile, githubHook, kvGet, kvSet, clientIp, adminCheck: async (a, b) => (await checkAdminKv(a, b)) || checkPass(a, b) });
     const de = isDalatEventHost(host);
     let pn = u.pathname;

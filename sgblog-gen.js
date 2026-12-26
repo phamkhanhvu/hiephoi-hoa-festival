@@ -83,7 +83,48 @@ function sizeOf(buf) {
     }
     return undefined; // chưa đọc tới: cần đọc thêm
   }
+  if (buf.toString('latin1', 4, 8) === 'ftyp' && /avif|avis|mif1|heic|heix/.test(buf.toString('latin1', 8, Math.min(buf.length, 8 + Math.max(0, buf.readUInt32BE(0) - 8))))) return avifSize(buf);
   return null;
+}
+// AVIF/HEIF: kích thước ảnh chính = hộp "ispe" gắn với item chính (pitm) trong meta/iprp, như Pillow trả về.
+// Trả undefined khi hộp meta chưa nằm trọn trong phần đã đọc (cần đọc thêm).
+function avifSize(buf) {
+  const boxes = (s, e) => {
+    const out = []; let o = s;
+    while (o + 8 <= e) {
+      let sz = buf.readUInt32BE(o), hd = 8; const t = buf.toString('latin1', o + 4, o + 8);
+      if (sz === 1) { if (o + 16 > e) break; sz = Number(buf.readBigUInt64BE(o + 8)); hd = 16; } else if (sz === 0) sz = e - o;
+      if (sz < hd) break;
+      if (o + sz > e) { out.push({ t, s: o + hd, e, cut: true }); break; }
+      out.push({ t, s: o + hd, e: o + sz }); o += sz;
+    }
+    return out;
+  };
+  try {
+    const top = boxes(0, buf.length), meta = top.find(b => b.t === 'meta');
+    if (!meta) return top.some(b => b.cut) || !top.some(b => b.t === 'mdat') ? undefined : null;
+    if (meta.cut) return undefined;
+    const kids = boxes(meta.s + 4, meta.e), pitm = kids.find(b => b.t === 'pitm'), iprp = kids.find(b => b.t === 'iprp');
+    if (!iprp) return null;
+    const pk = boxes(iprp.s, iprp.e), ipco = pk.find(b => b.t === 'ipco'), ipma = pk.find(b => b.t === 'ipma');
+    if (!ipco) return null;
+    const props = boxes(ipco.s, ipco.e);
+    const ispe = b => [buf.readUInt32BE(b.s + 4), buf.readUInt32BE(b.s + 8)];
+    if (pitm && ipma) {
+      const pid = buf[pitm.s] === 0 ? buf.readUInt16BE(pitm.s + 4) : buf.readUInt32BE(pitm.s + 4);
+      const ver = buf[ipma.s], wide = buf[ipma.s + 3] & 1; let o = ipma.s + 4; const n = buf.readUInt32BE(o); o += 4;
+      for (let i = 0; i < n && o < ipma.e; i++) {
+        const id = ver < 1 ? buf.readUInt16BE(o) : buf.readUInt32BE(o); o += ver < 1 ? 2 : 4;
+        const cnt = buf[o++];
+        for (let j = 0; j < cnt; j++) {
+          const idx = wide ? buf.readUInt16BE(o) & 0x7fff : buf[o] & 0x7f; o += wide ? 2 : 1;
+          if (id === pid && props[idx - 1] && props[idx - 1].t === 'ispe') return ispe(props[idx - 1]);
+        }
+      }
+    }
+    const first = props.find(b => b.t === 'ispe');
+    return first ? ispe(first) : null;
+  } catch (e) { return null; }
 }
 const sizeCache = new Map(); // đường dẫn file -> {m, size}
 function fileSize(fp) {
