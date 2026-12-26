@@ -55,23 +55,9 @@ button{font:inherit}
 .more:hover{color:var(--green)}
 
 /* đầu trang */
-.hd{position:sticky;top:0;z-index:50;background:rgba(10,20,40,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
-.hd-in{display:flex;align-items:center;gap:26px;height:var(--hd)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 17px/1.1 'Montserrat',sans-serif;letter-spacing:-.01em;flex:none}
 .logo img{width:46px;height:46px;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
 .logo small{display:block;font:500 11.5px/1 'Inter',sans-serif;opacity:.7;margin-top:4px;letter-spacing:0}
-.nav{display:flex;gap:24px;margin-left:auto;font-size:14.5px;font-weight:500}
-.nav a{text-decoration:none;opacity:.86;padding:8px 0;white-space:nowrap}
-.nav a:hover{opacity:1;color:var(--green2)}
-.hd-tel{font:700 15px/1 'Montserrat',sans-serif;text-decoration:none;white-space:nowrap}
-.hd-tel:hover{color:var(--green2)}
-.hd-cta{min-height:44px;padding:0 20px;font-size:14px;flex:none}
-.burger{display:none;width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:none;color:#fff;cursor:pointer;position:relative;flex:none}
-.burger span,.burger span::before,.burger span::after{position:absolute;left:11px;width:20px;height:2px;border-radius:2px;background:currentColor;content:"";transition:transform .2s,opacity .2s}
-.burger span{top:20px}.burger span::before{left:0;top:-6px}.burger span::after{left:0;top:6px}
-.burger[aria-expanded=true] span{background:transparent}
-.burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}
-.burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
 
 /* mở đầu */
 .hero{background:var(--navy);color:#fff;padding:56px 0 76px;overflow:hidden}
@@ -270,11 +256,6 @@ html:not(.js) .nojs-note{display:block;margin-top:10px}
 .mbar{display:none}
 
 @media (max-width:1180px){
-  .nav{position:absolute;left:0;right:0;top:var(--hd);margin:0;flex-direction:column;gap:0;padding:8px 40px 18px;background:var(--navy);border-top:1px solid rgba(255,255,255,.14);display:none;font-size:16px}
-  .nav.open{display:flex}
-  .nav a{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12);opacity:1}
-  .hd-tel{margin-left:auto}
-  .burger{display:block}
   .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .logos{grid-template-columns:repeat(5,minmax(0,1fr))}
   .who-grid{grid-template-columns:200px minmax(0,1fr);gap:40px}
@@ -295,10 +276,6 @@ html:not(.js) .nojs-note{display:block;margin-top:10px}
   .wrap{width:calc(100% - 40px)}
   .logo{font-size:15.5px;gap:10px}
   .logo img{width:40px;height:40px}
-  .hd-in{gap:10px}
-  .hd-tel{display:none}
-  .hd-cta{margin-left:auto;min-height:42px;padding:0 16px}
-  .nav{padding:6px 20px 14px}
   .hero{padding:30px 0 48px}
   .hero-kick{margin-bottom:16px;font-size:13.5px}
   .hero h1{font-size:clamp(46px,14.4vw,64px)}
@@ -361,22 +338,166 @@ html:not(.js) .nojs-note{display:block;margin-top:10px}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+/* Topmenu dùng chung của sensegroup.vn. Nguồn: _tools/menu/menu.css (bản trong /sg-menu/ do _tools/menu.py chép ra, đừng sửa ở đó).
+   Mọi luật đều nằm trong .sgm để không đụng tới CSS riêng của từng trang (trang chủ, blog, trang WordPress cũ, cẩm nang du lịch). */
+html{scroll-padding-top:86px}
+.sgm,.sgm *,.sgm *::before,.sgm *::after{box-sizing:border-box}
+.sgm{--n:#0A1428;--g:#22B14C;--h:72px;--f:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;--fd:'Montserrat','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ position:sticky;top:0;z-index:900;display:block;float:none;width:auto;max-width:none;margin:0;padding:0;border:0;
+ background:rgba(10,20,40,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ color:#fff;font:500 14.5px/1.3 var(--f);letter-spacing:0;text-align:left;text-transform:none;-webkit-font-smoothing:antialiased}
+.sgm ul,.sgm li{list-style:none;margin:0;padding:0}
+.sgm li::before,.sgm li::marker{content:none}
+.sgm a,.sgm button{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;text-transform:none;-webkit-tap-highlight-color:transparent}
+.sgm button{-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;min-width:0;min-height:0;width:auto;text-align:left;cursor:pointer}
+.sgm button:hover,.sgm button:focus{background:none;border-color:transparent;box-shadow:none}
+.sgm img{display:block;max-width:none;margin:0;border:0;box-shadow:none}
+.sgm a:focus-visible,.sgm button:focus-visible{outline:3px solid #F26A21;outline-offset:2px;border-radius:8px}
+.sgm-in{display:flex;align-items:center;gap:26px;height:var(--h);width:min(1320px,100% - 80px);margin:0 auto}
+
+.sgm .sgm-logo{display:flex;align-items:center;gap:12px;flex:none;color:#fff;font:800 17px/1.1 var(--fd);letter-spacing:-.01em}
+.sgm .sgm-logo img{width:46px;height:46px;padding:4px;border-radius:10px;background:#fff;object-fit:contain}
+.sgm .sgm-logo small{display:block;margin-top:4px;font:500 11.5px/1 var(--f);letter-spacing:0;opacity:.7}
+
+.sgm-nav{margin-left:auto}
+.sgm-list{display:flex;align-items:center}
+.sgm-item{position:relative}
+.sgm .sgm-top{display:flex;align-items:center;gap:7px;height:var(--h);padding:0 12px;color:#fff;font:500 14.5px/1 var(--f);white-space:nowrap;opacity:.88;transition:color .15s,opacity .15s}
+.sgm .sgm-top:hover,.sgm .sgm-item.open>.sgm-top,.sgm .sgm-item.here>.sgm-top{color:var(--g);opacity:1}
+.sgm .sgm-top svg{flex:none;width:10px;height:10px;transition:transform .18s}
+.sgm .sgm-item.open>.sgm-top svg{transform:rotate(180deg)}
+.sgm-panel{display:none}
+.sgm .sgm-panel a{display:block;padding:11px 14px;border-radius:12px;color:var(--n);font:700 14.5px/1.25 var(--fd);letter-spacing:-.005em}
+.sgm .sgm-panel a small{display:block;margin-top:4px;color:#5E6A65;font:400 13px/1.35 var(--f);letter-spacing:0}
+.sgm .sgm-panel a svg{display:inline-block;width:10px;height:10px;margin-left:6px;vertical-align:1px;opacity:.55}
+.sgm-m{display:none}
+
+.sgm .sgm-tel{flex:none;color:#fff;font:700 15px/1 var(--fd);white-space:nowrap;transition:color .15s}
+.sgm .sgm-tel:hover{color:var(--g)}
+.sgm .sgm-cta{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 20px;border-radius:999px;background:var(--g);color:var(--n);font:700 14px/1.1 var(--fd);white-space:nowrap;transition:background .15s,transform .15s}
+.sgm .sgm-cta:hover{background:#fff;color:var(--n)}
+.sgm .sgm-cta:active{transform:scale(.97)}
+.sgm .sgm-burger{display:none;position:relative;flex:none;width:44px;height:44px;border:1.5px solid rgba(255,255,255,.3);border-radius:12px;color:#fff}
+.sgm .sgm-burger:hover,.sgm .sgm-burger:focus{border-color:rgba(255,255,255,.3)}
+.sgm-burger span,.sgm-burger span::before,.sgm-burger span::after{position:absolute;left:11px;width:20px;height:2px;border-radius:2px;background:currentColor;content:"";transition:transform .2s}
+.sgm-burger span{top:20px}.sgm-burger span::before{left:0;top:-6px}.sgm-burger span::after{left:0;top:6px}
+.sgm-burger[aria-expanded=true] span{background:transparent}
+.sgm-burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}
+.sgm-burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
+
+/* máy tính: menu thả */
+@media (min-width:1181px){
+ .sgm-panel{position:absolute;left:-6px;top:calc(100% - 4px);width:max-content;min-width:270px;max-width:340px;padding:8px;border-radius:18px;background:#fff;color:var(--n);box-shadow:0 24px 60px rgba(10,20,40,.26),0 0 0 1px rgba(10,20,40,.07)}
+ .sgm-panel.sgm-right{left:auto;right:-6px}
+ .sgm-panel.sgm-wide{width:600px;max-width:none}
+ .sgm-panel.sgm-wide ul{display:grid;grid-template-columns:1fr 1fr;gap:0 4px}
+ .sgm-item.open>.sgm-panel{display:block}
+ .sgm:not(.sgm-js) .sgm-item:hover>.sgm-panel,.sgm:not(.sgm-js) .sgm-item:focus-within>.sgm-panel{display:block}
+ .sgm .sgm-panel a:hover{background:#F3F5F2;color:#118847}
+ .sgm .sgm-panel a[aria-current]{background:#F3F5F2;box-shadow:inset 3px 0 0 var(--g)}
+}
+/* máy tính bảng, điện thoại: nút ☰ mở cả menu, mỗi nhóm bấm để xổ ra */
+@media (max-width:1180px){
+ .sgm .sgm-burger{display:block}
+ .sgm .sgm-tel{margin-left:auto}
+ .sgm-nav{display:none;position:absolute;left:0;right:0;top:100%;margin:0;padding:2px 40px 26px;border-top:1px solid rgba(255,255,255,.14);background:var(--n);max-height:calc(100vh - var(--h));max-height:calc(100dvh - var(--h));overflow-y:auto;overscroll-behavior:contain}
+ .sgm.sgm-open .sgm-nav{display:block}
+ .sgm-list{display:block}
+ .sgm .sgm-top{justify-content:space-between;width:100%;height:auto;min-height:56px;padding:0;border-bottom:1px solid rgba(255,255,255,.12);font-size:16.5px;opacity:1}
+ .sgm .sgm-top svg{width:12px;height:12px;opacity:.7}
+ .sgm .sgm-item.open>.sgm-top{border-bottom-color:transparent}
+ .sgm-item.open>.sgm-panel{display:block;padding:0 0 12px;border-bottom:1px solid rgba(255,255,255,.12)}
+ .sgm .sgm-panel a{padding:10px 0 10px 16px;border-radius:8px;color:#fff;font-size:15px}
+ .sgm .sgm-panel a small{color:rgba(255,255,255,.62)}
+ .sgm .sgm-panel a:hover,.sgm .sgm-panel a[aria-current]{color:var(--g)}
+}
+/* trình duyệt tắt JavaScript: bày sẵn cả menu thay cho nút ☰ */
+@media (max-width:1180px) and (scripting:none){
+ .sgm-in{height:auto;min-height:var(--h);flex-wrap:wrap;padding:8px 0}
+ .sgm-nav{display:block;position:static;order:9;width:100%;max-height:none;padding:0 0 12px;border-top:0}
+ .sgm-panel{display:block;padding:4px 0 10px}
+ .sgm .sgm-burger{display:none}
+}
+@media (max-width:760px){
+ html{scroll-padding-top:76px}
+ .sgm{--h:62px}
+ .sgm-in{gap:10px;width:calc(100% - 40px)}
+ .sgm .sgm-logo{gap:10px;font-size:15.5px}
+ .sgm .sgm-logo img{width:40px;height:40px}
+ .sgm .sgm-tel{display:none}
+ .sgm .sgm-cta{margin-left:auto;min-height:42px;padding:0 16px}
+ .sgm-nav{padding:2px 20px 24px}
+ .sgm-m{display:block}
+ .sgm .sgm-m a{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:18px;border:1.5px solid rgba(255,255,255,.32);border-radius:999px;color:#fff;font:700 15px/1 var(--fd)}
+}
+@media (max-width:380px){
+ .sgm-in{width:calc(100% - 28px);gap:8px}
+ .sgm .sgm-logo{font-size:14px;gap:8px}
+ .sgm .sgm-logo small{font-size:10.5px}
+ .sgm .sgm-cta{padding:0 12px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){.sgm *,.sgm *::before,.sgm *::after{transition:none!important}}
+@media print{.sgm{position:static}.sgm-nav,.sgm-burger,.sgm .sgm-cta{display:none!important}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["Organization","LocalBusiness"],"@id":"https://sensegroup.vn/#org","name":"Sense Group","legalName":"Công ty TNHH Giác Quan Đà Lạt","url":"https://sensegroup.vn/","logo":"https://sensegroup.vn/wp-content/uploads/2026/11/sense-group-logo-vuong.png","image":"https://sensegroup.vn/home-assets/g-hoi-nghi.jpg","telephone":"+84986338656","email":"sensegroup79@gmail.com","foundingDate":"2017","address":{"@type":"PostalAddress","streetAddress":"304 Hai Bà Trưng, Phường 6","addressLocality":"Đà Lạt","addressRegion":"Lâm Đồng","addressCountry":"VN"},"sameAs":["https://facebook.com/congtysensedalat"]},{"@type":"WebSite","@id":"https://sensegroup.vn/#web","url":"https://sensegroup.vn/","name":"Sense Group","inLanguage":"vi-VN","publisher":{"@id":"https://sensegroup.vn/#org"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#noi-dung">Bỏ qua đến nội dung</a>
-<header class="hd" id="hd">
-<div class="wrap hd-in">
-<a class="logo" href="#top" aria-label="Sense Group, về đầu trang"><img src="/wp-content/uploads/2026/11/sense-group-logo-vuong.png" width="46" height="46" alt=""><span>Sense Group<small>Giác Quan Đà Lạt</small></span></a>
-<nav class="nav" id="nav" aria-label="Menu chính">
-<a href="#dich-vu">Dịch vụ</a><a href="#du-an">Dự án</a><a href="#khach-hang">Khách hàng</a><a href="/blog/">Blog</a><a href="/di-da-lat/">Cẩm nang du lịch</a><a href="/photo/">Tìm ảnh sự kiện</a>
+<!--sgm:start-->
+<header class="sgm" id="sgm">
+<div class="sgm-in">
+<a class="sgm-logo" href="/" aria-label="Sense Group, về trang chủ"><img src="/wp-content/uploads/2026/11/sense-group-logo-vuong.png" width="46" height="46" alt=""><span>Sense Group<small>Giác Quan Đà Lạt</small></span></a>
+<nav class="sgm-nav" id="sgm-nav" aria-label="Menu chính">
+<ul class="sgm-list">
+<li class="sgm-item sgm-has"><button class="sgm-top" type="button" aria-expanded="false" aria-controls="sgm-p1">Dịch vụ<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="sgm-panel sgm-wide" id="sgm-p1"><ul>
+<li><a href="/sense-event/">Sense Event<small>Tổ chức sự kiện, hội nghị, tiệc cưới</small></a></li>
+<li><a href="/sense-media/">Sense Media<small>Quay phim, chụp ảnh, livestream</small></a></li>
+<li><a href="/#pane-brand">Sense Agency<small>Thương hiệu, marketing, quảng cáo</small></a></li>
+<li><a href="/#pane-tech">Sense Tech<small>Website, ứng dụng, chuyển đổi số</small></a></li>
+<li><a href="/sense-interior/">Sense Interior<small>Thiết kế không gian và nội thất</small></a></li>
+<li><a href="/sense-dream-land/">Sense Dream Land<small>Không gian trải nghiệm và giải trí</small></a></li>
+<li><a href="/sense-acoustic-cafe/">Sense Acoustic Cafe<small>Cà phê nhạc sống mỗi tối</small></a></li>
+</ul></div></li>
+<li class="sgm-item sgm-has"><button class="sgm-top" type="button" aria-expanded="false" aria-controls="sgm-p2">Dự án<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="sgm-panel" id="sgm-p2"><ul>
+<li><a href="/#du-an">Dự án tiêu biểu<small>Những việc Sense đã làm</small></a></li>
+<li><a href="/#khoanh-khac">Khoảnh khắc sự kiện<small>Ảnh từ các chương trình đã tổ chức</small></a></li>
+<li><a href="/#khach-hang">Khách hàng<small>Thương hiệu đã đồng hành cùng Sense</small></a></li>
+</ul></div></li>
+<li class="sgm-item sgm-has"><button class="sgm-top" type="button" aria-expanded="false" aria-controls="sgm-p3">Blog<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="sgm-panel" id="sgm-p3"><ul>
+<li><a href="/blog/" data-prefix>Tất cả bài viết</a></li>
+<li><a href="/category/sense-event/">Tổ chức sự kiện</a></li>
+<li><a href="/category/sense-media/">Quay phim, chụp ảnh</a></li>
+<li><a href="/category/dich-vu-cung-cap/">Marketing</a></li>
+<li><a href="/tim-kiem/">Tìm bài viết</a></li>
+</ul></div></li>
+<li class="sgm-item sgm-has"><button class="sgm-top" type="button" aria-expanded="false" aria-controls="sgm-p4">Tiện ích Đà Lạt<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="sgm-panel" id="sgm-p4"><ul>
+<li><a href="/di-da-lat/" data-prefix>Cẩm nang du lịch Đà Lạt<small>Hơn 500 địa điểm ăn, chơi, cà phê</small></a></li>
+<li><a href="https://dalatevent.com/" target="_blank" rel="noopener">DalatEvent<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>Lịch sự kiện ở Đà Lạt</small></a></li>
+<li><a href="https://dalatmap.com/" target="_blank" rel="noopener">DalatMap<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 8 8 2M3.5 2H8v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><small>Bản đồ số mùa mai anh đào</small></a></li>
+<li><a href="/photo/">Tìm ảnh sự kiện<small>Tìm ảnh của bạn bằng một tấm selfie</small></a></li>
+</ul></div></li>
+<li class="sgm-item sgm-has"><button class="sgm-top" type="button" aria-expanded="false" aria-controls="sgm-p5">Về Sense<svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="sgm-panel sgm-right" id="sgm-p5"><ul>
+<li><a href="/category/hoat-dong-cong-ty/">Hoạt động công ty</a></li>
+<li><a href="/category/cac-giai-thuong/">Giải thưởng</a></li>
+<li><a href="/category/bao-chi/">Báo chí viết về Sense</a></li>
+<li><a href="/category/tuyen-dung/">Tuyển dụng</a></li>
+<li><a href="/#lien-he">Liên hệ</a></li>
+</ul></div></li>
+<li class="sgm-m"><a href="tel:+84986338656" data-place="menu">Gọi 0986 338 656</a></li>
+</ul>
 </nav>
-<a class="hd-tel" href="tel:+84986338656" data-place="dau-trang">0986 338 656</a>
-<a class="btn btn-green hd-cta" href="#lien-he" data-brief="" data-place="dau-trang">Gửi yêu cầu</a>
-<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Mở menu"><span></span></button>
+<a class="sgm-tel" href="tel:+84986338656" data-place="dau-trang">0986 338 656</a>
+<a class="sgm-cta" href="/#lien-he" data-brief="" data-place="dau-trang">Gửi yêu cầu</a>
+<button class="sgm-burger" type="button" aria-expanded="false" aria-controls="sgm-nav" aria-label="Mở menu"><span></span></button>
 </div>
 </header>
+<script src="/sg-menu/menu.js?v=a3875911" defer></script>
+<!--sgm:end-->
 <main id="noi-dung">
 <section class="hero" id="top">
 <div class="wrap hero-in">
@@ -584,8 +705,7 @@ html:not(.js) .nojs-note{display:block;margin-top:10px}
 <section class="sec" id="tin-tuc">
 <div class="wrap">
 <div class="sec-head"><h2>Blog &amp;<br><em class="c-blue">tin tức.</em></h2><p>Kinh nghiệm tổ chức sự kiện, truyền thông và làm thương hiệu tại Đà Lạt từ đội ngũ Sense Group. <a href="/blog/">Xem tất cả bài viết</a></p></div>
-<ul class="wp-block-latest-posts__list is-grid columns-3 has-dates sx-blog">
-<li><div class="wp-block-latest-posts__featured-image"><a href="/dich-vu-to-chuc-year-end-party-yep-tai-da-lat-chuyen-nghiep-sang-tao-sense-media-event-2/" aria-label="Dịch vụ Tổ chức Year End Party (YEP) tại Đà Lạt | Chuyên nghiệp, Sáng tạo - Sense Media &amp; Event"><img loading="lazy" decoding="async" width="2000" height="1043" src="/wp-content/uploads/2026/12/image-25c4bac0.png" alt="Dịch vụ Tổ chức Year End Party (YEP) tại Đà Lạt | Chuyên nghiệp, Sáng tạo - Sense Media &amp; Event"></a></div><a class="wp-block-latest-posts__post-title" href="/dich-vu-to-chuc-year-end-party-yep-tai-da-lat-chuyen-nghiep-sang-tao-sense-media-event-2/">Dịch vụ Tổ chức Year End Party (YEP) tại Đà Lạt | Chuyên nghiệp, Sáng tạo - Sense Media &amp; Event</a><time datetime="2026-12-18T15:12:55+07:00" class="wp-block-latest-posts__post-date">18/12/2026</time></li>
+<ul class="wp-block-latest-posts__list is-grid columns-3 has-dates sx-blog"><li><div class="wp-block-latest-posts__featured-image"><a href="/dich-vu-to-chuc-year-end-party-yep-tai-da-lat-chuyen-nghiep-sang-tao-sense-media-event-2/" aria-label="Dịch vụ Tổ chức Year End Party (YEP) tại Đà Lạt | Chuyên nghiệp, Sáng tạo - Sense Media &amp; Event"><img loading="lazy" decoding="async" width="2000" height="1043" src="/wp-content/uploads/2026/12/image-25c4bac0.png" alt="Dịch vụ Tổ chức Year End Party (YEP) tại Đà Lạt | Chuyên nghiệp, Sáng tạo - Sense Media &amp; Event"></a></div><a class="wp-block-latest-posts__post-title" href="/dich-vu-to-chuc-year-end-party-yep-tai-da-lat-chuyen-nghiep-sang-tao-sense-media-event-2/">Dịch vụ Tổ chức Year End Party (YEP) tại Đà Lạt | Chuyên nghiệp, Sáng tạo - Sense Media &amp; Event</a><time datetime="2026-12-18T15:12:55+07:00" class="wp-block-latest-posts__post-date">18/12/2026</time></li>
 <li><div class="wp-block-latest-posts__featured-image"><a href="/to-chuc-tiec-cuoi-ngoai-troi-tai-da-lat-chon-venue-ung-pho-thoi-tiet/" aria-label="Tổ Chức Tiệc Cưới Ngoài Trời Tại Đà Lạt: Bí Quyết Chọn Venue Và Ứng Phó Thời Tiết Để Ngày Cưới Trọn Vẹn"><img loading="lazy" decoding="async" width="914" height="528" src="/wp-content/uploads/2026/08/bai3-cuoi-caukhon.png" alt="Tổ Chức Tiệc Cưới Ngoài Trời Tại Đà Lạt: Bí Quyết Chọn Venue Và Ứng Phó Thời Tiết Để Ngày Cưới Trọn Vẹn"></a></div><a class="wp-block-latest-posts__post-title" href="/to-chuc-tiec-cuoi-ngoai-troi-tai-da-lat-chon-venue-ung-pho-thoi-tiet/">Tổ Chức Tiệc Cưới Ngoài Trời Tại Đà Lạt: Bí Quyết Chọn Venue Và Ứng Phó Thời Tiết Để Ngày Cưới Trọn Vẹn</a><time datetime="2026-12-18T08:42:33+07:00" class="wp-block-latest-posts__post-date">18/12/2026</time></li>
 <li><div class="wp-block-latest-posts__featured-image"><a href="/to-chuc-su-kien-mice-tai-da-lat/" aria-label="Tổ Chức Sự Kiện MICE Tại Đà Lạt: Bí Quyết Kết Hợp Hội Nghị Và Trải Nghiệm Cho Đoàn Doanh Nghiệp"><img loading="lazy" decoding="async" width="914" height="527" src="/wp-content/uploads/2026/08/bai2-sukien-teambuilding.png" alt="Tổ Chức Sự Kiện MICE Tại Đà Lạt: Bí Quyết Kết Hợp Hội Nghị Và Trải Nghiệm Cho Đoàn Doanh Nghiệp"></a></div><a class="wp-block-latest-posts__post-title" href="/to-chuc-su-kien-mice-tai-da-lat/">Tổ Chức Sự Kiện MICE Tại Đà Lạt: Bí Quyết Kết Hợp Hội Nghị Và Trải Nghiệm Cho Đoàn Doanh Nghiệp</a><time datetime="2026-12-17T08:42:07+07:00" class="wp-block-latest-posts__post-date">17/12/2026</time></li>
 <li><div class="wp-block-latest-posts__featured-image"><a href="/thiet-ke-thi-cong-su-kien-showroom-booth-chuyen-nghiep-tai-da-lat-sense-dalat-2/" aria-label="Thiết Kế &amp; Thi Công Sự Kiện, Showroom, Booth Chuyên Nghiệp tại Đà Lạt | Sense Dalat"><img loading="lazy" decoding="async" width="2000" height="1500" src="/wp-content/uploads/2026/12/image-f54e77f0.png" alt="Thiết Kế &amp; Thi Công Sự Kiện, Showroom, Booth Chuyên Nghiệp tại Đà Lạt | Sense Dalat"></a></div><a class="wp-block-latest-posts__post-title" href="/thiet-ke-thi-cong-su-kien-showroom-booth-chuyen-nghiep-tai-da-lat-sense-dalat-2/">Thiết Kế &amp; Thi Công Sự Kiện, Showroom, Booth Chuyên Nghiệp tại Đà Lạt | Sense Dalat</a><time datetime="2026-12-16T15:48:04+07:00" class="wp-block-latest-posts__post-date">16/12/2026</time></li>
@@ -676,13 +796,6 @@ var NEED={
  cafe:{say:'đặt bàn ở Sense Acoustic Cafe',tel:'0912097502',whenL:'Ngày đến',when:['tối nay','cuối tuần này','một ngày khác'],sizeL:'Số người',sizes:['2 người','3 đến 5 người','6 đến 10 người','trên 10 người'],ph:'Ví dụ: tối thứ Bảy, muốn ngồi gần sân khấu'}
 };
 var cur=null;
-
-/* menu trên điện thoại */
-var burger=$('#burger'),nav=$('#nav');
-if(burger&&nav){
- burger.addEventListener('click',function(){var o=!nav.classList.contains('open');nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o?'true':'false');burger.setAttribute('aria-label',o?'Đóng menu':'Mở menu')});
- nav.addEventListener('click',function(e){if(e.target.closest('a')){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}});
-}
 
 /* chọn việc: nút ở phần mở đầu, thẻ dịch vụ và ô "Bạn cần" đi cùng nhau */
 var chips=$$('.chip[data-need]'),tabs=$$('.tab[data-need]'),panes=$$('.pane[data-need]'),tiles=$$('.mosaic span');
@@ -775,6 +888,16 @@ if(brief){
  $('#b-copy').addEventListener('click',function(){copy(text()).then(function(ok){say(ok?'Đã chép nội dung.':'Chưa chép được. Hãy bôi đen đoạn "Nội dung sẽ gửi" để chép.')});ev('brief_send',{method:'copy',need:cur||''})});
  opts();compose();
 }
+
+/* từ menu đầu trang: /#pane-tech, /#pane-brand... mở sẵn thẻ dịch vụ tương ứng rồi đưa mục Dịch vụ lên đầu màn hình */
+function hashNeed(){var m=/^#pane-([a-z]+)$/.exec(location.hash);return m&&NEED[m[1]]?m[1]:''}
+function toServices(how){var t=$('#dich-vu');if(t)t.scrollIntoView({block:'start',behavior:how})}
+if(hashNeed()){
+ pick(hashNeed(),'menu');
+ /* vào từ trang khác: trình duyệt tự cuộn tới thẻ sau khi tải xong, nên đặt lại vị trí sau đó */
+ window.addEventListener('load',function(){setTimeout(function(){toServices('instant')},0)});
+}
+window.addEventListener('hashchange',function(){var n=hashNeed();if(n){pick(n,'menu');toServices('auto')}});
 
 /* thanh Gọi, Zalo, Gửi yêu cầu trên điện thoại: hiện khi đã qua phần mở đầu, ẩn khi tới mục liên hệ */
 var bar=$('#mbar'),hero=$('#top'),ct=$('#lien-he');

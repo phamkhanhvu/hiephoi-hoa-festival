@@ -16,13 +16,6 @@ var NEED={
 };
 var cur=null;
 
-/* menu trên điện thoại */
-var burger=$('#burger'),nav=$('#nav');
-if(burger&&nav){
- burger.addEventListener('click',function(){var o=!nav.classList.contains('open');nav.classList.toggle('open',o);burger.setAttribute('aria-expanded',o?'true':'false');burger.setAttribute('aria-label',o?'Đóng menu':'Mở menu')});
- nav.addEventListener('click',function(e){if(e.target.closest('a')){nav.classList.remove('open');burger.setAttribute('aria-expanded','false')}});
-}
-
 /* chọn việc: nút ở phần mở đầu, thẻ dịch vụ và ô "Bạn cần" đi cùng nhau */
 var chips=$$('.chip[data-need]'),tabs=$$('.tab[data-need]'),panes=$$('.pane[data-need]'),tiles=$$('.mosaic span');
 function showPane(n){
@@ -114,6 +107,16 @@ if(brief){
  $('#b-copy').addEventListener('click',function(){copy(text()).then(function(ok){say(ok?'Đã chép nội dung.':'Chưa chép được. Hãy bôi đen đoạn "Nội dung sẽ gửi" để chép.')});ev('brief_send',{method:'copy',need:cur||''})});
  opts();compose();
 }
+
+/* từ menu đầu trang: /#pane-tech, /#pane-brand... mở sẵn thẻ dịch vụ tương ứng rồi đưa mục Dịch vụ lên đầu màn hình */
+function hashNeed(){var m=/^#pane-([a-z]+)$/.exec(location.hash);return m&&NEED[m[1]]?m[1]:''}
+function toServices(how){var t=$('#dich-vu');if(t)t.scrollIntoView({block:'start',behavior:how})}
+if(hashNeed()){
+ pick(hashNeed(),'menu');
+ /* vào từ trang khác: trình duyệt tự cuộn tới thẻ sau khi tải xong, nên đặt lại vị trí sau đó */
+ window.addEventListener('load',function(){setTimeout(function(){toServices('instant')},0)});
+}
+window.addEventListener('hashchange',function(){var n=hashNeed();if(n){pick(n,'menu');toServices('auto')}});
 
 /* thanh Gọi, Zalo, Gửi yêu cầu trên điện thoại: hiện khi đã qua phần mở đầu, ẩn khi tới mục liên hệ */
 var bar=$('#mbar'),hero=$('#top'),ct=$('#lien-he');

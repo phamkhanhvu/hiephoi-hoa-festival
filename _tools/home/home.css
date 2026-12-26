@@ -25,23 +25,9 @@ button{font:inherit}
 .more:hover{color:var(--green)}
 
 /* đầu trang */
-.hd{position:sticky;top:0;z-index:50;background:rgba(10,20,40,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
-.hd-in{display:flex;align-items:center;gap:26px;height:var(--hd)}
 .logo{display:flex;align-items:center;gap:12px;text-decoration:none;font:800 17px/1.1 'Montserrat',sans-serif;letter-spacing:-.01em;flex:none}
 .logo img{width:46px;height:46px;border-radius:10px;background:#fff;padding:4px;object-fit:contain}
 .logo small{display:block;font:500 11.5px/1 'Inter',sans-serif;opacity:.7;margin-top:4px;letter-spacing:0}
-.nav{display:flex;gap:24px;margin-left:auto;font-size:14.5px;font-weight:500}
-.nav a{text-decoration:none;opacity:.86;padding:8px 0;white-space:nowrap}
-.nav a:hover{opacity:1;color:var(--green2)}
-.hd-tel{font:700 15px/1 'Montserrat',sans-serif;text-decoration:none;white-space:nowrap}
-.hd-tel:hover{color:var(--green2)}
-.hd-cta{min-height:44px;padding:0 20px;font-size:14px;flex:none}
-.burger{display:none;width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.3);background:none;color:#fff;cursor:pointer;position:relative;flex:none}
-.burger span,.burger span::before,.burger span::after{position:absolute;left:11px;width:20px;height:2px;border-radius:2px;background:currentColor;content:"";transition:transform .2s,opacity .2s}
-.burger span{top:20px}.burger span::before{left:0;top:-6px}.burger span::after{left:0;top:6px}
-.burger[aria-expanded=true] span{background:transparent}
-.burger[aria-expanded=true] span::before{transform:translateY(6px) rotate(45deg)}
-.burger[aria-expanded=true] span::after{transform:translateY(-6px) rotate(-45deg)}
 
 /* mở đầu */
 .hero{background:var(--navy);color:#fff;padding:56px 0 76px;overflow:hidden}
@@ -240,11 +226,6 @@ html:not(.js) .nojs-note{display:block;margin-top:10px}
 .mbar{display:none}
 
 @media (max-width:1180px){
-  .nav{position:absolute;left:0;right:0;top:var(--hd);margin:0;flex-direction:column;gap:0;padding:8px 40px 18px;background:var(--navy);border-top:1px solid rgba(255,255,255,.14);display:none;font-size:16px}
-  .nav.open{display:flex}
-  .nav a{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12);opacity:1}
-  .hd-tel{margin-left:auto}
-  .burger{display:block}
   .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
   .logos{grid-template-columns:repeat(5,minmax(0,1fr))}
   .who-grid{grid-template-columns:200px minmax(0,1fr);gap:40px}
@@ -265,10 +246,6 @@ html:not(.js) .nojs-note{display:block;margin-top:10px}
   .wrap{width:calc(100% - 40px)}
   .logo{font-size:15.5px;gap:10px}
   .logo img{width:40px;height:40px}
-  .hd-in{gap:10px}
-  .hd-tel{display:none}
-  .hd-cta{margin-left:auto;min-height:42px;padding:0 16px}
-  .nav{padding:6px 20px 14px}
   .hero{padding:30px 0 48px}
   .hero-kick{margin-bottom:16px;font-size:13.5px}
   .hero h1{font-size:clamp(46px,14.4vw,64px)}

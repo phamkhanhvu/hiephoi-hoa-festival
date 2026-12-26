@@ -1,0 +1,42 @@
+{
+ "_ghi_chu": "Topmenu dùng chung cho mọi trang của sensegroup.vn. Sửa ở đây rồi chạy: python3 _tools/menu.py && python3 _tools/build_home.py && python3 _tools/gen.py .",
+ "logo": {"img": "/wp-content/uploads/2026/11/sense-group-logo-vuong.png", "name": "Sense Group", "sub": "Giác Quan Đà Lạt"},
+ "tel": ["+84986338656", "0986 338 656"],
+ "cta": ["Gửi yêu cầu", "/#lien-he"],
+ "items": [
+  {"label": "Dịch vụ", "wide": true, "sub": [
+   {"t": "Sense Event", "d": "Tổ chức sự kiện, hội nghị, tiệc cưới", "u": "/sense-event/"},
+   {"t": "Sense Media", "d": "Quay phim, chụp ảnh, livestream", "u": "/sense-media/"},
+   {"t": "Sense Agency", "d": "Thương hiệu, marketing, quảng cáo", "u": "/#pane-brand"},
+   {"t": "Sense Tech", "d": "Website, ứng dụng, chuyển đổi số", "u": "/#pane-tech"},
+   {"t": "Sense Interior", "d": "Thiết kế không gian và nội thất", "u": "/sense-interior/"},
+   {"t": "Sense Dream Land", "d": "Không gian trải nghiệm và giải trí", "u": "/sense-dream-land/"},
+   {"t": "Sense Acoustic Cafe", "d": "Cà phê nhạc sống mỗi tối", "u": "/sense-acoustic-cafe/"}
+  ]},
+  {"label": "Dự án", "sub": [
+   {"t": "Dự án tiêu biểu", "d": "Những việc Sense đã làm", "u": "/#du-an"},
+   {"t": "Khoảnh khắc sự kiện", "d": "Ảnh từ các chương trình đã tổ chức", "u": "/#khoanh-khac"},
+   {"t": "Khách hàng", "d": "Thương hiệu đã đồng hành cùng Sense", "u": "/#khach-hang"}
+  ]},
+  {"label": "Blog", "sub": [
+   {"t": "Tất cả bài viết", "u": "/blog/", "prefix": true},
+   {"t": "Tổ chức sự kiện", "u": "/category/sense-event/"},
+   {"t": "Quay phim, chụp ảnh", "u": "/category/sense-media/"},
+   {"t": "Marketing", "u": "/category/dich-vu-cung-cap/"},
+   {"t": "Tìm bài viết", "u": "/tim-kiem/"}
+  ]},
+  {"label": "Tiện ích Đà Lạt", "sub": [
+   {"t": "Cẩm nang du lịch Đà Lạt", "d": "Hơn 500 địa điểm ăn, chơi, cà phê", "u": "/di-da-lat/", "prefix": true},
+   {"t": "DalatEvent", "d": "Lịch sự kiện ở Đà Lạt", "u": "https://dalatevent.com/"},
+   {"t": "DalatMap", "d": "Bản đồ số mùa mai anh đào", "u": "https://dalatmap.com/"},
+   {"t": "Tìm ảnh sự kiện", "d": "Tìm ảnh của bạn bằng một tấm selfie", "u": "/photo/"}
+  ]},
+  {"label": "Về Sense", "right": true, "sub": [
+   {"t": "Hoạt động công ty", "u": "/category/hoat-dong-cong-ty/"},
+   {"t": "Giải thưởng", "u": "/category/cac-giai-thuong/"},
+   {"t": "Báo chí viết về Sense", "u": "/category/bao-chi/"},
+   {"t": "Tuyển dụng", "u": "/category/tuyen-dung/"},
+   {"t": "Liên hệ", "u": "/#lien-he"}
+  ]}
+ ]
+}

@@ -204,6 +204,8 @@ if CFG.get('theme'):
 CSS_HASH = hashlib.md5(CSS.encode()).hexdigest()[:8]
 JS = open(os.path.join(TOOLS, 'site.js'), encoding='utf-8').read()
 JS_HASH = hashlib.md5(JS.encode()).hexdigest()[:8]
+# topmenu dùng chung của cả site (do _tools/menu.py ghi ra); không có file này thì dùng menu mặc định của bộ dựng
+MENU = open(os.path.join(TOOLS, 'menu.html'), encoding='utf-8').read().strip() if os.path.exists(os.path.join(TOOLS, 'menu.html')) else ''
 
 
 def org_ld():
@@ -222,6 +224,13 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
     ga = CFG.get('ga4')
     ga_tag = f'<script async src="https://www.googletagmanager.com/gtag/js?id={ga}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());gtag("config","{ga}")</script>' if ga else ''
     full_title = title if CFG['name'] in title else f'{title} | {CFG["name"]}'
+    top = MENU or f'''<header class="top">
+ <div class="wrap top-in">
+  <a class="brand" href="/" aria-label="{E(CFG['name'])} - Trang chủ">{CFG.get('logoImgHtml') or '<img src="/favicon.svg" width="34" height="34" alt="">'}<span>{CFG['logoHtml']}</span></a>
+  <button class="menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">☰</button>
+  <nav id="nav" class="nav" aria-label="Menu chính">{nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>
+ </div>
+</header>'''
     return f'''<!doctype html>
 <html lang="vi">
 <head>
@@ -252,13 +261,7 @@ def layout(title, desc, path, body, *, image=None, ld=None, og_type='website', r
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua menu</a>
-<header class="top">
- <div class="wrap top-in">
-  <a class="brand" href="/" aria-label="{E(CFG['name'])} - Trang chủ">{CFG.get('logoImgHtml') or '<img src="/favicon.svg" width="34" height="34" alt="">'}<span>{CFG['logoHtml']}</span></a>
-  <button class="menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">☰</button>
-  <nav id="nav" class="nav" aria-label="Menu chính">{nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>
- </div>
-</header>
+{top}
 <main id="main">{body}</main>
 <footer class="foot">
  <div class="wrap foot-in">

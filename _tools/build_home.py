@@ -116,6 +116,11 @@ def latest_ul():
 def build():
     css = open(os.path.join(T, 'home.css'), encoding='utf-8').read()
     js = open(os.path.join(T, 'home.js'), encoding='utf-8').read()
+    # topmenu dùng chung của cả site (_tools/menu.py ghi ra). CSS của menu gộp luôn vào <style> của trang chủ
+    # cho đỡ một lượt tải, nên bỏ thẻ <link> trong đoạn menu.
+    menu = open(os.path.join(ROOT, '_tools', 'menu.html'), encoding='utf-8').read().strip()
+    menu = re.sub(r'<link rel="stylesheet" href="/sg-menu/menu\.css[^>]*>\n', '', menu)
+    css += open(os.path.join(ROOT, '_tools', 'menu', 'menu.css'), encoding='utf-8').read()
     o = []
     w = o.append
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -160,17 +165,7 @@ gtag('js',new Date());gtag('config','GT-WPFLBBVB');</script>
 </head>
 <body>
 <a class="skip" href="#noi-dung">Bỏ qua đến nội dung</a>
-<header class="hd" id="hd">
-<div class="wrap hd-in">
-<a class="logo" href="#top" aria-label="Sense Group, về đầu trang"><img src="/wp-content/uploads/2026/11/sense-group-logo-vuong.png" width="46" height="46" alt=""><span>Sense Group<small>Giác Quan Đà Lạt</small></span></a>
-<nav class="nav" id="nav" aria-label="Menu chính">
-<a href="#dich-vu">Dịch vụ</a><a href="#du-an">Dự án</a><a href="#khach-hang">Khách hàng</a><a href="/blog/">Blog</a><a href="/di-da-lat/">Cẩm nang du lịch</a><a href="/photo/">Tìm ảnh sự kiện</a>
-</nav>
-<a class="hd-tel" href="tel:{TEL1}" data-place="dau-trang">{TEL1T}</a>
-<a class="btn btn-green hd-cta" href="#lien-he" data-brief="" data-place="dau-trang">Gửi yêu cầu</a>
-<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Mở menu"><span></span></button>
-</div>
-</header>
+{menu}
 <main id="noi-dung">
 ''')
     # ----- mở đầu -----
