@@ -312,18 +312,18 @@ function custLimited(ip) { // mỗi địa chỉ: 8 lần / 10 phút, 40 lần /
   return over;
 }
 const clientIp = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '0';
-async function custSite(req, res, u, ctx) {
+async function custSite(req, res, u, ctx, base = CUST_PATH) {
   const pn = u.pathname, get = req.method === 'GET' || req.method === 'HEAD';
-  if (pn === CUST_PATH) { res.writeHead(301, { Location: CUST_PATH + '/' }); return res.end(); }
-  if (pn === CUST_PATH + '/' && get) {
+  if (pn === base) { res.writeHead(301, { Location: base + '/' }); return res.end(); }
+  if (pn === base + '/' && get) {
     const f = path.join(ctx.srcDir('pos'), 'khach.html');
     if (ctx.srcReady('pos') && fs.existsSync(f)) return ctx.sendFile(req, res, f);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=10><meta name=viewport content="width=device-width,initial-scale=1"><title>Sense Coffee & Acoustic</title><p style="font:16px sans-serif;padding:24px">Trang đang tải, vui lòng đợi vài giây…</p>');
   }
   try {
-    if (pn === CUST_PATH + '/lich.json' && get) return sendJson(res, 200, await custData());
-    if (pn === CUST_PATH + '/tra' && req.method === 'POST') {
+    if (pn === base + '/lich.json' && get) return sendJson(res, 200, await custData());
+    if (pn === base + '/tra' && req.method === 'POST') {
       const d = await custData();
       if (!d.loyalty.on) return sendJson(res, 200, { ok: false, error: 'off' });
       if (custLimited(clientIp(req))) return sendJson(res, 429, { ok: false, error: 'limit' });
@@ -338,9 +338,24 @@ async function custSite(req, res, u, ctx) {
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.');
 }
 
+// acoustic.sensegroup.vn: địa chỉ riêng của Sense Acoustic Cafe.
+//   /       trang giới thiệu quán (cùng nội dung với sensegroup.vn/sense-acoustic-cafe/, thẻ canonical vẫn trỏ về đó)
+//   /diem   trang khách xem điểm và lịch diễn (cùng trang với sensegroup.vn/sensecafe/diem)
+//   còn lại chuyển sang sensegroup.vn cùng đường dẫn (POS vẫn ở sensegroup.vn/pos).
+const CAFE_HOST = 'acoustic.sensegroup.vn', CAFE_HOME = '/sense-acoustic-cafe/';
+
 async function handle(req, res, u, ctx) {
-  const pn = u.pathname;
-  if ((req.headers.host || '').split(':')[0].toLowerCase() === 'work.sensegroup.vn') return workSite(req, res, u, ctx);
+  let pn = u.pathname;
+  const host = (req.headers.host || '').split(':')[0].toLowerCase();
+  if (host === 'work.sensegroup.vn') return workSite(req, res, u, ctx);
+  if (host === CAFE_HOST) {
+    if (pn === '/diem' || pn.startsWith('/diem/')) return custSite(req, res, u, ctx, '/diem');
+    if (pn.startsWith(CUST_PATH)) { res.writeHead(301, { Location: '/diem' + pn.slice(CUST_PATH.length) }); return res.end(); }
+    if (pn === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' }); return res.end('User-agent: *\nAllow: /\n'); }
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+    if (pn !== '/' && pn !== '/index.html') { res.writeHead(302, { Location: 'https://sensegroup.vn' + req.url }); return res.end(); }
+    pn = CAFE_HOME; // phát trang giới thiệu quán ngay tại / (phần phát file tĩnh bên dưới lo tiếp)
+  }
   if (pn === CUST_PATH || pn.startsWith(CUST_PATH + '/')) return custSite(req, res, u, ctx);
   if (/^\/_/.test(pn)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
   if (pn === '/pos/__import') return posImport(req, res, u);
