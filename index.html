@@ -174,8 +174,8 @@ a.pc:hover{transform:translateY(-5px)}
 .cli .sec-head h2{font-size:clamp(34px,4.2vw,56px)}
 .cli .sec-head p{color:rgba(255,255,255,.74);font-size:16px}
 .logos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
-.logos li{background:#fff;border-radius:16px;aspect-ratio:3/2;display:grid;place-items:center;padding:12px}
-.logos img{max-height:100%;max-width:100%;width:auto;height:auto;object-fit:contain}
+.logos li{position:relative;background:#fff;border-radius:16px;aspect-ratio:3/2;overflow:hidden}
+.logos img{position:absolute;left:12px;top:12px;width:calc(100% - 24px);height:calc(100% - 24px);max-width:none;object-fit:contain}
 
 /* tiện ích */
 .util{padding:104px 0 0}
