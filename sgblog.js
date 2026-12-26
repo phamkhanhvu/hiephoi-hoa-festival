@@ -119,6 +119,14 @@ async function session(ctx, req) {
 }
 const cookie = (v, maxAge) => `sgb=${v}; Path=/quan-tri; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 
+// Liên kết mời (/quan-tri/moi#<mã>): người nhận tự đặt mật khẩu cho tài khoản đăng bài của mình, dùng được một lần.
+// Trong mã chỉ có SHA-256 của mã bí mật (mã thật chỉ gửi riêng cho người nhận), hết hạn theo "until".
+// Mời thêm người: tạo mã mới, thêm một dòng rồi push. Tên đăng nhập đã có thì liên kết đặt lại mật khẩu của người đó.
+const INVITES = [
+  { user: 'nhung', name: 'Chế Mỹ Nhung', hash: '89148450566bde372b1d780ee057761de5c06ab900fae931e3a2e4af87cfbbea', until: '2027-01-02T23:59:59+07:00' },
+];
+const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
+
 // ---------- làm sạch HTML bài viết ----------
 const VOID = new Set(['br', 'hr', 'img']);
 const ALLOW = new Set(['p', 'br', 'hr', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'a', 'img', 'strong', 'b', 'em', 'i', 'u', 's', 'blockquote', 'figure', 'figcaption', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'div', 'pre', 'code', 'sup', 'sub', 'iframe']);
@@ -195,6 +203,31 @@ async function api(req, res, u, ctx, action) {
     return json(res, 200, { ok: true });
   }
   if (action === 'logout' && post) { res.setHeader('Set-Cookie', cookie('x', 0)); return json(res, 200, { ok: true }); }
+  if ((action === 'invite-check' || action === 'invite') && post) {
+    const f = fails.get(ip); if (f && now - f.t > 900e3) fails.delete(ip);
+    if ((fails.get(ip)?.n || 0) >= 8) return bad(res, 'Thử quá nhiều lần. Vui lòng thử lại sau 15 phút.', 429);
+    const b = await body(), tok = String(b.t ?? '');
+    const h = /^[A-Za-z0-9_-]{30,100}$/.test(tok) ? sha256(tok) : '';
+    const inv = h ? INVITES.find(x => safeEq(x.hash, h)) : null;
+    if (!inv) { const c = fails.get(ip) || { n: 0, t: now }; c.n++; fails.set(ip, c); await new Promise(r => setTimeout(r, 600)); return bad(res, 'Liên kết không đúng. Hãy mở lại đúng liên kết đã được gửi cho bạn.', 403); }
+    if (!(now <= Date.parse(inv.until))) return bad(res, 'Liên kết đã hết hạn. Hãy xin liên kết mới.', 410);
+    const used = (await ctx.kvGet('sgblog-invites-used', [])) || [];
+    if (used.includes(inv.hash)) return bad(res, 'Liên kết này đã được dùng. Hãy đăng nhập bằng mật khẩu đã đặt.', 410);
+    if (action === 'invite-check') return json(res, 200, { ok: true, user: inv.user, name: inv.name });
+    const pass = String(b.pass ?? '');
+    if (pass.length < 8) return bad(res, 'Mật khẩu tối thiểu 8 ký tự.');
+    if (pass.length > 200) return bad(res, 'Mật khẩu quá dài.');
+    if (pass.toLowerCase() === inv.user) return bad(res, 'Mật khẩu không được trùng tên đăng nhập.');
+    const list = await users(ctx);
+    let rec = list.find(x => x.user === inv.user);
+    if (!rec) { rec = { user: inv.user, name: inv.name, created: vnNow(now).slice(0, 10) }; list.push(rec); }
+    if (!rec.name) rec.name = inv.name;
+    rec.salt = crypto.randomBytes(16).toString('hex'); rec.hash = hashPass(pass, rec.salt);
+    await ctx.kvSet('sgblog-users', list);
+    await ctx.kvSet('sgblog-invites-used', used.concat(inv.hash));
+    res.setHeader('Set-Cookie', cookie(await sign(ctx, { u: rec.user, r: 'editor', k: rec.hash.slice(0, 12), exp: now + 14 * 86400e3 }), 14 * 86400));
+    return json(res, 200, { ok: true, user: rec.user });
+  }
   const ses = await session(ctx, req);
   if (action === 'state') {
     if (!ses) return json(res, 200, { ok: true, loggedIn: false });
@@ -324,7 +357,7 @@ async function handle(req, res, u, ctx) {
   }
   if (pn === '/quan-tri') { res.writeHead(301, { Location: '/quan-tri/' }); res.end(); return true; }
   if (!pn.startsWith('/quan-tri/')) return false;
-  if (pn === '/quan-tri/') {
+  if (pn === '/quan-tri/' || pn === '/quan-tri/moi') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' });
     res.end(req.method === 'HEAD' ? undefined : ADMIN_HTML); return true;
   }
