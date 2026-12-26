@@ -265,9 +265,83 @@ function workSite(req, res, u, ctx) {
   fs.createReadStream(f).pipe(res);
 }
 
+// ---------- Trang khách của quán (công khai, không cần mật khẩu): /sensecafe/diem ----------
+// Khách quét mã QR trên hoá đơn, nhập số điện thoại để xem điểm tích luỹ, và xem lịch diễn 7 ngày tới.
+// Giao diện là file khach.html trong repo sense-cafe-pos. Máy chủ chỉ trả ra SỐ ĐIỂM của số điện thoại được hỏi
+// (không tên, không số lần ghé, không tiền đã chi), và giới hạn số lần tra để không ai dò được danh sách khách.
+const CUST_PATH = '/sensecafe/diem';
+const phoneKey = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith('84') && d.length >= 11) d = '0' + d.slice(2); return d; }; // giống phoneKey trong POS
+const vnDay = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10);
+let custCache = null;
+async function custData() {
+  if (custCache && Date.now() - custCache.at < 60e3) return custCache.data;
+  const conf = parse(await dbGet('config', 'main'));
+  const showNames = conf.pubBand !== false; // Cài đặt trong POS: hiện tên người diễn hay chỉ ghi "có band diễn"
+  const days = Array.from({ length: 7 }, (_, i) => vnDay(Date.now() + i * 864e5));
+  const rota = await Promise.all(days.map(d => dbGet('bandrota', d)));
+  const shows = (await dbAll('shows')).map(r => parse(r.data)).filter(x => x.date >= days[0] && x.date <= days[6]);
+  const money = x => Math.max(0, Math.round(Number(x) || 0));
+  const schedule = days.map((d, i) => {
+    const r = parse(rota[i]), roles = { ...(r.roles && typeof r.roles === 'object' ? r.roles : {}) };
+    if (Array.isArray(roles.voice)) { roles.voice1 = roles.voice1 || roles.voice.slice(0, 1); roles.voice2 = roles.voice2 || roles.voice.slice(1, 2); }
+    const names = k => (Array.isArray(roles[k]) ? roles[k] : []).map(x => String(x).trim().slice(0, 40)).filter(Boolean);
+    const voice = [...names('voice1'), ...names('voice2')], guitar = names('guitar'), cajon = names('cajon'), other = names('khac');
+    const out = { day: d, off: !!r.off, live: !r.off && voice.length + guitar.length + cajon.length + other.length > 0 };
+    if (showNames && out.live) Object.assign(out, { voice, guitar, cajon, other });
+    const sh = shows.filter(x => x.date === d).sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')))[0];
+    if (sh) { out.show = { start: String(sh.start || '').slice(0, 5), end: String(sh.end || '').slice(0, 5), cover: money(sh.cover), minSpend: money(sh.minSpend) }; if (showNames && sh.artist) out.show.artist = String(sh.artist).slice(0, 120); if (!r.off) out.live = true; }
+    return out;
+  });
+  const data = {
+    cafe: { name: String(conf.name || '').slice(0, 80), address: String(conf.address || '').slice(0, 160), phone: String(conf.phone || '').slice(0, 40) },
+    loyalty: { on: conf.loyOn !== false, earn: money(conf.loyEarn) || 10000, value: conf.loyValue === undefined || conf.loyValue === null ? 1000 : money(conf.loyValue) }, // mặc định giống POS
+    schedule,
+  };
+  custCache = { at: Date.now(), data };
+  return data;
+}
+const custHits = new Map(); let custAll = [];
+function custLimited(ip) { // mỗi địa chỉ: 8 lần / 10 phút, 40 lần / ngày; cả trang: 300 lần / giờ
+  const now = Date.now();
+  custAll = custAll.filter(t => now - t < 3600e3);
+  const a = (custHits.get(ip) || []).filter(t => now - t < 864e5);
+  const over = custAll.length >= 300 || a.length >= 40 || a.filter(t => now - t < 600e3).length >= 8;
+  if (!over) { a.push(now); custAll.push(now); }
+  custHits.set(ip, a);
+  if (custHits.size > 5000) for (const [k, v] of custHits) if (!v.some(t => now - t < 864e5)) custHits.delete(k);
+  return over;
+}
+const clientIp = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '0';
+async function custSite(req, res, u, ctx) {
+  const pn = u.pathname, get = req.method === 'GET' || req.method === 'HEAD';
+  if (pn === CUST_PATH) { res.writeHead(301, { Location: CUST_PATH + '/' }); return res.end(); }
+  if (pn === CUST_PATH + '/' && get) {
+    const f = path.join(ctx.srcDir('pos'), 'khach.html');
+    if (ctx.srcReady('pos') && fs.existsSync(f)) return ctx.sendFile(req, res, f);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end('<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=10><meta name=viewport content="width=device-width,initial-scale=1"><title>Sense Coffee & Acoustic</title><p style="font:16px sans-serif;padding:24px">Trang đang tải, vui lòng đợi vài giây…</p>');
+  }
+  try {
+    if (pn === CUST_PATH + '/lich.json' && get) return sendJson(res, 200, await custData());
+    if (pn === CUST_PATH + '/tra' && req.method === 'POST') {
+      const d = await custData();
+      if (!d.loyalty.on) return sendJson(res, 200, { ok: false, error: 'off' });
+      if (custLimited(clientIp(req))) return sendJson(res, 429, { ok: false, error: 'limit' });
+      let inp; try { inp = JSON.parse(await readRaw(req, 300)); } catch (e) { inp = null; }
+      const k = phoneKey(inp && inp.phone);
+      if (!/^0\d{8,10}$/.test(k)) return sendJson(res, 400, { ok: false, error: 'phone' });
+      const c = parse(await dbGet('customers', k));
+      const points = Math.max(0, Math.floor(Number(c.points) || 0));
+      return sendJson(res, 200, { ok: true, points, value: points * d.loyalty.value });
+    }
+  } catch (e) { console.error('khach', e.message); return sendJson(res, 500, { ok: false, error: 'server' }); }
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.');
+}
+
 async function handle(req, res, u, ctx) {
   const pn = u.pathname;
   if ((req.headers.host || '').split(':')[0].toLowerCase() === 'work.sensegroup.vn') return workSite(req, res, u, ctx);
+  if (pn === CUST_PATH || pn.startsWith(CUST_PATH + '/')) return custSite(req, res, u, ctx);
   if (/^\/_/.test(pn)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy trang.'); }
   if (pn === '/pos/__import') return posImport(req, res, u);
   if (pn === '/pos/__ver') return posVer(res, ctx);
