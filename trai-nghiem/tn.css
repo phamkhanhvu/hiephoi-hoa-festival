@@ -100,3 +100,12 @@
 @media(max-width:700px){.rt-head h2{font-size:32px;letter-spacing:-1px}.rt-grid{grid-template-columns:1fr 1fr;grid-auto-rows:170px;gap:9px}.rt-card.big{grid-column:span 2;grid-row:span 1;}.rt-card.big h3{font-size:22px}.rt-txt h3{font-size:14.5px}.rt-txt small{display:none}.rt-map{grid-column:span 1}.rt-map .btn{display:none}.rt-stats div{min-width:0;padding:9px 11px}.rt-stats b{font-size:22px}.rt-actions .btn{width:100%}}
 /* ảnh đầu thẻ tuyến */
 .rc-img{height:170px;width:100%;object-fit:cover;display:block}
+/* trang từng tuyến */
+.tn-hero .rc-tags span{background:#ffffff22;color:#fff;border-color:#ffffff44}
+.rt-page{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin-top:22px;align-items:start}
+.rt-page aside{position:sticky;top:100px}
+#rmap{height:420px;border-radius:18px;border:1px solid var(--line);background:#e8eee6}
+.tl .go{font-size:12.5px;font-weight:700;color:var(--green);text-decoration:underline}
+.rt-pager{display:flex;justify-content:space-between;gap:10px;margin:26px 0 10px;flex-wrap:wrap}
+.rt-pager a{font-weight:700;color:var(--green);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+@media(max-width:900px){.rt-page{grid-template-columns:1fr}.rt-page aside{position:static}#rmap{height:320px}}

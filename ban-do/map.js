@@ -43,7 +43,7 @@ function setRoute(id,fit){
   route=id?X.routes.filter(function(r){return r.id===id})[0]:null;
   rsel.value=route?route.id:"";
   var u=new URL(location.href);u.searchParams.delete("diem");if(route)u.searchParams.set("tuyen",route.id);else u.searchParams.delete("tuyen");history.replaceState(null,"",u);
-  rinfo.innerHTML=route?'<div class="route-info"><b>'+route.name+'</b><br>'+route.intro+'<br><small>👥 '+route.who+' · 🗓 '+route.season+'</small><br><a href="/trai-nghiem/#tuyen-'+route.id+'">Xem lịch trình chi tiết →</a></div>':"";
+  rinfo.innerHTML=route?'<div class="route-info"><b>'+route.name+'</b><br>'+route.intro+'<br><small>👥 '+route.who+' · 🗓 '+route.season+'</small><br><a href="/trai-nghiem/tuyen-'+route.id+'/">Xem trang riêng của tuyến →</a></div>':"";
   draw(fit);
 }
 
