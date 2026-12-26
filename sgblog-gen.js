@@ -193,6 +193,8 @@ function build(opts) {
   if (CFG.theme) CSS += '\n:root{' + Object.entries(CFG.theme).map(([k, v]) => `--${k}:${v}`).join(';') + '}\n';
   const CSS_HASH = md5(CSS).slice(0, 8);
   const JS = read(path.join(TOOLS, 'site.js')), JS_HASH = md5(JS).slice(0, 8);
+  // topmenu dùng chung của cả site (nhánh nội dung tự ghi ra _tools/menu.html); không có file này thì dùng menu mặc định của bộ dựng
+  const MENU_FILE = path.join(TOOLS, 'menu.html'), MENU = fs.existsSync(MENU_FILE) ? read(MENU_FILE).replace(RE_TRIM, '') : '';
   const byCat = {};
   for (const p of posts) (byCat[p.cat[0]] = byCat[p.cat[0]] || []).push(p);
   const catName = p => cats[p.cat[0]] !== undefined ? cats[p.cat[0]] : p.cat[1];
@@ -211,6 +213,13 @@ function build(opts) {
     const ga = CFG.ga4;
     const gaTag = ga ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${ga}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${ga}")</script>` : '';
     const fullTitle = title.includes(CFG.name) ? title : `${title} | ${CFG.name}`;
+    const top = MENU || `<header class="top">
+ <div class="wrap top-in">
+  <a class="brand" href="/" aria-label="${E(CFG.name)} - Trang chủ">${CFG.logoImgHtml || '<img src="/favicon.svg" width="34" height="34" alt="">'}<span>${CFG.logoHtml}</span></a>
+  <button class="menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">☰</button>
+  <nav id="nav" class="nav" aria-label="Menu chính">${nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>
+ </div>
+</header>`;
     return `<!doctype html>
 <html lang="vi">
 <head>
@@ -241,13 +250,7 @@ ${gaTag}
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua menu</a>
-<header class="top">
- <div class="wrap top-in">
-  <a class="brand" href="/" aria-label="${E(CFG.name)} - Trang chủ">${CFG.logoImgHtml || '<img src="/favicon.svg" width="34" height="34" alt="">'}<span>${CFG.logoHtml}</span></a>
-  <button class="menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="nav">☰</button>
-  <nav id="nav" class="nav" aria-label="Menu chính">${nav}<a class="search-link" href="/tim-kiem/" aria-label="Tìm kiếm">⌕</a></nav>
- </div>
-</header>
+${top}
 <main id="main">${body}</main>
 <footer class="foot">
  <div class="wrap foot-in">
