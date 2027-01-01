@@ -24,6 +24,9 @@ let pending = [];      // ảnh mới chưa chèn (khi khách đang cuộn xem)
 let shown = 0;
 let viewing = -1;
 let ready = { id: null, file: null };
+// Link chọn ảnh (gửi riêng cho chủ tiệc): /photo/<ten-su-kien>#chon=<khoá>. Khoá nằm sau dấu # nên không theo khi khách chia sẻ album.
+const pickKey = (/[#&]chon=([a-f0-9]{20})/.exec(location.hash) || [])[1] || '';
+const P = { on: false, ids: new Set(), only: false, note: '', sent: 0, upd: 0, add: new Set(), del: new Set(), timer: 0, busy: false, err: false };
 
 function fmtDate(d) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
@@ -100,7 +103,7 @@ function render() {
         <h1>${esc(album.name)}</h1>
         <div class="rule" aria-hidden="true"></div>
         <p class="meta">${date ? `<span>${date.replace(/\//g, '.')}</span>` : ''}<span id="count"></span></p>
-        <p class="hint">Chạm vào ảnh để xem lớn, lưu về máy hoặc chia sẻ. Ảnh mới sẽ tự hiện lên.</p>
+        <p class="hint">${P.on ? 'Bấm trái tim ở những ảnh bạn muốn lấy, rồi bấm "Gửi cho ekip". Lựa chọn được lưu ngay, bạn có thể chọn dần.' : 'Chạm vào ảnh để xem lớn, lưu về máy hoặc chia sẻ. Ảnh mới sẽ tự hiện lên.'}</p>
         <div class="head-acts">${album.faces ? '<button class="btn primary" id="find">Tìm ảnh có tôi</button>' : ''}<button class="btn" id="dlall">Tải toàn bộ ảnh</button></div>
       </div>
     </header>
@@ -116,6 +119,8 @@ function render() {
     </footer>`;
   shown = 0;
   document.getElementById('grid').addEventListener('click', (e) => {
+    const h = e.target.closest('[data-heart]');
+    if (h) return togglePick(h.dataset.heart);
     const b = e.target.closest('button[data-id]');
     if (b) openViewer(photos.findIndex((p) => p.id === b.dataset.id));
   });
@@ -126,10 +131,15 @@ function render() {
   document.getElementById('mine-dl').addEventListener('click', () => zipPhotos(photos, document.getElementById('mine-dl'), `${album.slug || code}-anh-cua-toi.zip`));
   new IntersectionObserver((en) => en[0].isIntersecting && showMore(), { rootMargin: '600px' }).observe(document.getElementById('more'));
   paintMine();
+  paintPick();
   showMore();
   updateCount();
 }
 function tile(p, fresh) {
+  if (P.on) {
+    const on = P.ids.has(p.id);
+    return `<div class="pk${fresh ? ' fresh' : ''}" style="--ar:${(p.w / p.h || 1.5).toFixed(3)}"><button data-id="${p.id}" aria-label="Xem ảnh"><img src="${base}t/${p.id}.jpg" alt="" loading="lazy" decoding="async"></button><button class="hrt" data-heart="${p.id}" aria-pressed="${on}" aria-label="Chọn ảnh này">${HEART}</button></div>`;
+  }
   return `<button data-id="${p.id}"${fresh ? ' class="fresh"' : ''} style="--ar:${(p.w / p.h || 1.5).toFixed(3)}" aria-label="Xem ảnh"><img src="${base}t/${p.id}.jpg" alt="" loading="lazy" decoding="async"></button>`;
 }
 function showMore() {
@@ -173,7 +183,7 @@ function showPill() {
 }
 function redraw() {
   const keepShown = Math.max(shown, PAGE);
-  photos = mine ? all.filter((p) => mine.has(p.id)) : all;
+  photos = P.only ? all.filter((p) => P.ids.has(p.id)) : mine ? all.filter((p) => mine.has(p.id)) : all;
   pending = [];
   const pill = document.getElementById('pill');
   if (pill) pill.remove();
@@ -196,7 +206,7 @@ async function refresh() {
   all = list;
   if (removed || changed) return redraw();   // có ảnh bị ẩn/xoá hoặc đổi thông tin: vẽ lại cho chắc
   updateCount();
-  if (!fresh.length || mine) return;         // đang lọc "ảnh có tôi" thì không chèn ảnh lạ vào
+  if (!fresh.length || mine || P.only) return;         // đang lọc "ảnh có tôi" thì không chèn ảnh lạ vào
   pending = fresh.concat(pending).sort((a, b) => b.shot - a.shot);
   if (window.scrollY < 200 && viewing < 0) insertPending(); else showPill();
 }
@@ -215,13 +225,14 @@ function openViewer(i) {
     v.innerHTML = `<div class="stage"><img id="vimg" alt="Ảnh sự kiện"></div>
       <button class="nav prev" aria-label="Ảnh trước">‹</button><button class="nav next" aria-label="Ảnh sau">›</button>
       <button class="x" aria-label="Đóng">✕</button>
-      <div class="bar"><span class="count" id="vcount"></span><button class="btn" id="vshare">Chia sẻ</button><button class="btn primary" id="vsave">Lưu ảnh</button></div>`;
+      <div class="bar"><span class="count" id="vcount"></span>${P.on ? '<button class="btn hv" id="vheart" aria-pressed="false"></button>' : '<button class="btn" id="vshare">Chia sẻ</button>'}<button class="btn primary" id="vsave">Lưu ảnh</button></div>`;
     document.body.appendChild(v);
     v.querySelector('.x').addEventListener('click', closeViewer);
     v.querySelector('.prev').addEventListener('click', () => step(-1));
     v.querySelector('.next').addEventListener('click', () => step(1));
     v.querySelector('#vsave').addEventListener('click', save);
-    v.querySelector('#vshare').addEventListener('click', share);
+    if (P.on) v.querySelector('#vheart').addEventListener('click', () => photos[viewing] && togglePick(photos[viewing].id));
+    else v.querySelector('#vshare').addEventListener('click', share);
     let sx = null, sy = null;
     const st = v.querySelector('.stage');
     st.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -244,6 +255,7 @@ function showPhoto() {
   const url = fullUrl(p);
   document.getElementById('vimg').src = url;
   document.getElementById('vcount').textContent = `${viewing + 1} / ${photos.length}`;
+  paintHeart(p.id);
   track('view', p.id);
   // tải sẵn file để nút "Lưu ảnh" / "Chia sẻ" mở được bảng chia sẻ ngay khi chạm (iPhone yêu cầu vậy)
   ready = { id: p.id, file: null };
@@ -363,6 +375,7 @@ function confirmBig(n) {
 }
 function setMine(ids) {
   mine = ids;
+  P.only = false;
   redraw();
   window.scrollTo({ top: 0 });
 }
@@ -428,6 +441,133 @@ async function findMe(file) {
   }
 }
 
+// ---------- khách chọn ảnh (thả tim) ----------
+const HEART = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20.5s-7.8-4.7-9.6-9.3C1 7.4 3.3 4.2 6.7 4.2c2.200 0 4 1.200 5.300 3.100 1.300-1.900 3.100-3.100 5.300-3.100 3.400 0 5.700 3.200 4.300 7C19.800 15.800 12 20.5 12 20.5z"/></svg>';
+const pickStore = () => `sp.pick.${code}.${pickKey.slice(0, 6)}`;
+function keepLocal() {
+  try {
+    if (P.add.size || P.del.size) localStorage.setItem(pickStore(), JSON.stringify({ a: [...P.add], d: [...P.del] }));
+    else localStorage.removeItem(pickStore());
+  } catch (e) { /* bỏ qua */ }
+}
+async function pickApi(a, json) {
+  const r = await fetch(`${ROOT}api/index.php?a=${a}&e=${code}`, { method: json ? 'POST' : 'GET', cache: 'no-store', keepalive: !!json && json.add.length < 500,
+    headers: { 'X-Pick': pickKey, ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: json ? JSON.stringify(json) : undefined });
+  const j = await r.json();
+  if (!j.ok) throw Object.assign(new Error(j.error || 'Lỗi máy chủ.'), { status: r.status });
+  return j;
+}
+function takePicks(j) {
+  P.ids = new Set(j.ids);
+  for (const id of P.add) P.ids.add(id);      // thay đổi chưa gửi kịp vẫn giữ
+  for (const id of P.del) P.ids.delete(id);
+  P.note = j.note; P.sent = j.sent; P.upd = j.upd;
+}
+async function startPick() {
+  const j = await pickApi('pick_get');
+  try {
+    const o = JSON.parse(localStorage.getItem(pickStore()) || 'null');
+    if (o) { P.add = new Set(o.a); P.del = new Set(o.d); }
+  } catch (e) { /* bỏ qua */ }
+  P.on = true;
+  takePicks(j);
+  document.body.classList.add('picking');
+  if (P.add.size || P.del.size) queuePick(0);
+}
+function togglePick(id) {
+  const on = !P.ids.has(id);
+  if (on) { P.ids.add(id); P.add.add(id); P.del.delete(id); } else { P.ids.delete(id); P.del.add(id); P.add.delete(id); }
+  keepLocal();
+  paintHeart(id);
+  paintPick();
+  queuePick(700);
+}
+function queuePick(ms) { clearTimeout(P.timer); P.timer = setTimeout(() => savePicks().catch(() => {}), ms); }
+/** Gửi phần thay đổi lên máy chủ. Nhiều người cùng chọn trên một link thì các lựa chọn được gộp lại. */
+async function savePicks(extra) {
+  while (P.busy) await new Promise((r) => setTimeout(r, 120));
+  const add = [...P.add], del = [...P.del];
+  if (!add.length && !del.length && !extra) return;
+  P.busy = true;
+  clearTimeout(P.timer);
+  try {
+    const j = await pickApi('pick_save', { add, del, ...extra });
+    for (const id of add) if (P.ids.has(id)) P.add.delete(id);
+    for (const id of del) if (!P.ids.has(id)) P.del.delete(id);
+    P.err = false;
+    takePicks(j);
+    keepLocal();
+    if (P.add.size || P.del.size) queuePick(300);
+  } catch (e) {
+    P.err = true;
+    if (!e.status || e.status >= 500) queuePick(6000);
+    else toast(e.message, 7000);
+    throw e;
+  } finally {
+    P.busy = false;
+    paintPick();
+  }
+}
+function paintHeart(id) {
+  if (!P.on) return;
+  const on = P.ids.has(id), t = document.querySelector(`[data-heart="${id}"]`), v = document.getElementById('vheart');
+  if (t) t.setAttribute('aria-pressed', String(on));
+  if (v && photos[viewing] && photos[viewing].id === id) { v.setAttribute('aria-pressed', String(on)); v.innerHTML = `${HEART}${on ? 'Đã chọn' : 'Chọn'}`; }
+}
+function paintPick() {
+  if (!P.on) return;
+  let b = document.getElementById('pickbar');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'pickbar';
+    b.className = 'pickbar';
+    b.innerHTML = '<div class="pb-t"><b id="pb-n"></b><span id="pb-s" role="status"></span></div><button class="btn" id="pb-only"></button><button class="btn primary" id="pb-send">Gửi cho ekip</button>';
+    document.body.appendChild(b);
+    b.querySelector('#pb-only').addEventListener('click', () => { P.only = !P.only; mine = null; redraw(); window.scrollTo({ top: 0 }); });
+    b.querySelector('#pb-send').addEventListener('click', openSend);
+  }
+  const dirty = P.add.size || P.del.size;
+  b.querySelector('#pb-n').textContent = `Chọn ${P.ids.size} ảnh`;
+  b.querySelector('#pb-s').textContent = P.err ? 'Mạng yếu, sẽ tự lưu lại' : dirty ? 'Đang lưu…' : P.sent && P.upd > P.sent ? 'Có thay đổi chưa gửi' : P.sent ? 'Đã gửi cho ekip' : P.ids.size ? 'Đã lưu, chưa gửi' : 'Bấm trái tim để chọn';
+  b.querySelector('#pb-only').textContent = P.only ? 'Xem tất cả' : 'Xem ảnh chọn';
+  b.querySelector('#pb-only').disabled = !P.only && !P.ids.size;
+  b.querySelector('#pb-send').disabled = !P.ids.size;
+}
+function openSend() {
+  closeFind();
+  const s = document.createElement('div');
+  s.id = 'sheet';
+  s.className = 'sheet';
+  s.setAttribute('role', 'dialog');
+  s.setAttribute('aria-label', 'Gửi ảnh đã chọn');
+  s.innerHTML = `<div class="sheet-box">
+    <h2>Gửi ${P.ids.size} ảnh đã chọn</h2>
+    <p>Ekip nhận được danh sách này ngay. Bạn vẫn có thể đổi ảnh rồi gửi lại.</p>
+    <label class="pick-note"><span>Lời nhắn cho ekip (không bắt buộc)</span><textarea id="pick-note" rows="3" maxlength="1000" placeholder="Ví dụ: làm sáng ảnh gia đình, in lớn tấm cổng hoa"></textarea></label>
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="pick-go">Gửi cho ekip</button><button class="btn" id="sheet-x">Đóng</button></div>
+    <p class="note" id="pick-state" role="status"></p></div>`;
+  document.body.appendChild(s);
+  const ta = s.querySelector('#pick-note'), go = s.querySelector('#pick-go');
+  ta.value = P.note;
+  s.querySelector('#sheet-x').addEventListener('click', closeFind);
+  s.addEventListener('click', (e) => e.target === s && closeFind());
+  go.addEventListener('click', async () => {
+    go.disabled = true;
+    go.textContent = 'Đang gửi…';
+    try {
+      await savePicks({ note: ta.value, send: true });
+      closeFind();
+      toast(`Đã gửi ${P.ids.size} ảnh cho ekip. Cảm ơn bạn!`, 5000);
+    } catch (e) {
+      go.disabled = false;
+      go.textContent = 'Gửi lại';
+      s.querySelector('#pick-state').textContent = e.status ? e.message : 'Chưa gửi được vì mạng yếu. Lựa chọn của bạn vẫn còn, bấm "Gửi lại".';
+    }
+  });
+}
+window.addEventListener('hashchange', () => { if (/[#&]chon=/.test(location.hash)) location.reload(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && P.on && (P.add.size || P.del.size)) savePicks().catch(() => {}); });
+
 // ---------- khởi động ----------
 (async function start() {
   if (!okCode && !okSlug) {
@@ -443,7 +583,10 @@ async function findMe(file) {
   if (album.expired) return message(...EXPIRED);
   all = sorted(album.photos);
   photos = all;
+  let pickErr = '';
+  if (pickKey) try { await startPick(); } catch (e) { pickErr = e.status ? e.message : 'Chưa mở được phần chọn ảnh vì mạng yếu. Bạn tải lại trang nhé.'; }
   render();
+  if (pickErr) toast(pickErr, 9000);
   track('open');
   // đến từ nút "Tìm ảnh có tôi" ở trang các sự kiện: mở ngay phần tìm bằng selfie
   if (location.hash === '#tim' && album.faces) { history.replaceState(null, '', location.pathname + location.search); openFind(); }

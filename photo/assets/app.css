@@ -318,3 +318,30 @@ body.album .ev-meta { display: flex; color: var(--gold-ink); font-size: 12px; le
 body.album .ev-meta span { padding: 0 10px; }
 body.album .ev-meta span + span { border-left: 1px solid var(--hair); }
 body.album .ev-tag { font-size: 12px; color: var(--muted); }
+
+/* Khách chọn ảnh: trái tim trên từng ảnh và thanh gửi ở đáy trang */
+body.album.picking { padding-bottom: 96px; }
+body.album .grid .pk { position: relative; flex: 1 1 calc(var(--row) * var(--ar, 1.5)); height: var(--row); max-width: calc(var(--row) * var(--ar, 1.5) * 1.9); min-width: 92px; }
+body.album .grid .pk > button[data-id] { display: block; width: 100%; height: 100%; max-width: none; }
+body.album .grid .pk .hrt {
+  position: absolute; right: 0; bottom: 0; width: 48px; height: 48px; max-width: none; flex: none; background: none; border-radius: 0;
+  display: grid; place-items: center; overflow: visible; cursor: pointer;
+}
+.hrt svg { fill: rgba(14, 42, 31, .32); stroke: #fff; stroke-width: 1.8; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .45)); transition: transform .18s; }
+.hrt[aria-pressed="true"] svg { fill: #d3263b; transform: scale(1.14); }
+.hv svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.hv[aria-pressed="true"] svg { fill: #d3263b; stroke: #d3263b; }
+body.album .grid .pk:has(.hrt[aria-pressed="true"]) > button[data-id]::after { content: ''; position: absolute; inset: 0; border: 3px solid #d3263b; }
+body.album .pickbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; gap: 8px; justify-content: center;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--hair); box-shadow: 0 -8px 26px rgba(14, 42, 31, .1);
+}
+body.album .pickbar .pb-t { flex: 1; min-width: 0; max-width: 420px; line-height: 1.3; }
+body.album .pickbar b { display: block; font-size: 15px; font-weight: 600; }
+body.album .pickbar span { display: block; font-size: 12px; color: var(--muted); }
+body.album.picking .toast { bottom: 96px; }
+body.album .pick-note { display: block; margin-top: 16px; text-align: left; }
+body.album .pick-note span { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+body.album .pick-note textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 14px; background: #fff; color: var(--ink); font: inherit; resize: vertical; }
+@media (max-width: 480px) { body.album .pickbar .btn { padding: 0 13px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .hrt svg { transition: none; } }

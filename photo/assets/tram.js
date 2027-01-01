@@ -3,6 +3,7 @@
 import { processImage, loadFaceModel, face, loadFaceId, faceId, LOOK0, lookFor, renderLook, readCamera } from './pipeline.js?v=6';
 import { ZipWriter } from './zip.js?v=3';
 import { drive, connect, tokenValid, ensureFolder, folderAlive, uploadFile } from './drive.js?v=5';
+import { matchOriginals, listFiles, copyAll } from './picks.js?v=1';
 import { GOOGLE_ACCOUNT } from './config.js?v=5';
 
 const API = '../api/index.php';
@@ -214,6 +215,8 @@ function stopEvent() {
   if (S.timer) clearInterval(S.timer);
   if (S.gdTimer) clearInterval(S.gdTimer);
   S.gdTimer = null;
+  clearInterval(S.pickTimer);
+  S.picks = null;
   Object.assign(S, { event: null, items: new Map(), queue: [], upQueue: [], serverPhotos: [], known: new Set(), handled: new Set(), sizes: new Map(), dir: null, timer: null, logo: null, frameL: null, frameP: null, tab: 'all', driveQ: [], driveFail: 0 });
 }
 async function openEvent(code) {
@@ -235,6 +238,8 @@ async function openEvent(code) {
   try { S.rejected = new Set(JSON.parse(ls.get(`sp.rej.${code}`) || '[]')); } catch (e) { S.rejected = new Set(); }
   history.replaceState(null, '', `./?e=${code}`);
   renderEvent();
+  loadPicks();
+  S.pickTimer = setInterval(() => S.event && S.event.pick && !document.hidden && loadPicks(), 30000);
   for (const kind of Object.keys(ASSETS)) loadAsset(kind);
   loadFaceModel().then(paintFace);
   if (S.event.settings.faces) loadFaceId().then(paintFace);
@@ -277,6 +282,7 @@ function renderEvent() {
           <button role="tab" data-tab="all" aria-selected="true">Phiên này</button>
           <button role="tab" data-tab="review" aria-selected="false">Cần xem lại <span id="t-rev"></span></button>
           <button role="tab" data-tab="album" aria-selected="false">Trong album <span id="t-alb"></span></button>
+          <button role="tab" data-tab="picked" aria-selected="false">Khách chọn <span id="t-pick"></span></button>
           <span style="flex:1"></span><button class="btn small" id="zip">Tải cả album (.zip)</button><button class="btn small danger" id="clear-all">Xoá hết ảnh</button>
         </div>
         <div class="items" id="items"></div>
@@ -291,6 +297,7 @@ function renderEvent() {
           <div class="row" style="margin-top:8px"><a class="btn small" href="${esc(showUrl())}" target="_blank" rel="noopener">Màn hình trình chiếu</a><a class="btn small" href="report.html?e=${ev.code}" target="_blank" rel="noopener">Báo cáo</a></div>
           <p class="note">Màn hình trình chiếu: mở trên máy nối LED hoặc máy chiếu, ảnh mới tự chạy kèm mã QR.</p>
         </div>
+        <div class="card"><h2>Khách chọn ảnh</h2><div id="pick-box"></div></div>
         <div class="card"><h2>Google Drive</h2><div id="drive-box"></div></div>
         <div class="card"><h2>Ảnh nguyên bản</h2>
           <label class="set check"><input type="checkbox" id="s-link"${s.link ? ' checked' : ''}> Ảnh trên Drive đã chỉnh sẵn: chỉ cần dán link, album mở ảnh thẳng từ Drive</label>
@@ -379,7 +386,9 @@ function renderEvent() {
     $(`#${kind}-file`).addEventListener('change', (e) => uploadAsset(kind, e));
     $(`#${kind}-del`).addEventListener('click', (e) => confirmClick(e.currentTarget, 'Bấm lần nữa để gỡ', () => removeAsset(kind)));
   }
-  $('#zip').addEventListener('click', downloadAlbum);
+  $('#zip').addEventListener('click', () => downloadAlbum());
+  $('#pick-box').addEventListener('click', onPickClick);
+  paintPicks();
   app.querySelector('.tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
   $('#items').addEventListener('click', onItemClick);
   $('#album-items').addEventListener('click', onAlbumClick);
@@ -500,13 +509,12 @@ async function removeAsset(kind) {
 }
 
 // ---------- tải cả album về máy (zip không nén, ghi tuần tự) ----------
-async function downloadAlbum() {
-  const btn = $('#zip');
+async function downloadAlbum(only, btn = $('#zip')) {
   if (btn.dataset.busy) return;
-  const list = S.serverPhotos.filter((p) => !p.hidden).sort((a, b) => a.shot - b.shot);
+  const list = S.serverPhotos.filter((p) => !p.hidden && (!only || only.has(p.id))).sort((a, b) => a.shot - b.shot);
   if (!list.length) return toast('Album chưa có ảnh nào để tải.');
   if (list.length > 60000) return toast('Album quá lớn để gói thành một file zip.');
-  const name = `${S.event.slug || S.event.code}.zip`;
+  const name = `${S.event.slug || S.event.code}${only ? '-khach-chon' : ''}.zip`;
   let write = null, finish = null;
   if (window.showSaveFilePicker) {
     try {
@@ -1184,6 +1192,7 @@ function paintBlank() {
   let msg = '';
   if (S.tab === 'all' && !S.items.size) msg = CAN_WATCH ? 'Chưa có ảnh trong phiên này. Chọn thư mục ảnh, bấm "Thêm ảnh lẻ" hoặc kéo ảnh thả vào đây.' : 'Chưa có ảnh trong phiên này. Bấm "Chọn ảnh từ máy" ở trên để bắt đầu.';
   else if (S.tab === 'review' && ![...S.items.values()].some((i) => i.status === 'review')) msg = 'Không có ảnh nào cần xem lại.';
+  else if (S.tab === 'picked' && !pickedIds().size) msg = S.event.pick ? 'Khách chưa chọn ảnh nào.' : 'Chưa tạo link chọn ảnh. Bấm "Tạo link chọn ảnh" ở mục "Khách chọn ảnh".';
   else if (S.tab === 'album' && !S.serverPhotos.length) msg = 'Album chưa có ảnh.';
   b.hidden = !msg;
   b.textContent = msg;
@@ -1191,19 +1200,21 @@ function paintBlank() {
 function setTab(tab) {
   S.tab = tab;
   app.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-  $('#items').hidden = tab === 'album';
-  $('#album-items').hidden = tab !== 'album';
-  if (tab === 'album') renderAlbum();
+  const inAlbum = tab === 'album' || tab === 'picked';
+  $('#items').hidden = inAlbum;
+  $('#album-items').hidden = !inAlbum;
+  if (inAlbum) renderAlbum();
   else $('#items').querySelectorAll('.item').forEach(applyFilter);
   paintBlank();
 }
 function renderAlbum() {
-  const list = S.serverPhotos.slice().sort((a, b) => b.shot - a.shot).slice(0, 400);
+  const pk = pickedIds(), pool = S.tab === 'picked' ? S.serverPhotos.filter((p) => pk.has(p.id)) : S.serverPhotos;
+  const list = pool.slice().sort((a, b) => b.shot - a.shot).slice(0, 400);
   $('#album-items').innerHTML = list.map((p) => `<div class="item${p.hidden ? ' dim' : ''}" data-id="${p.id}">
       <button class="pic" aria-label="Xem ảnh"><img src="${dataUrl(`t/${p.id}.jpg`)}" alt="" loading="lazy"></button>
-      <div class="cap"><div class="name">${esc(p.name || p.id)}</div><div class="st${p.hidden ? '' : ' done'}">${p.hidden ? 'Đang ẩn với khách' : 'Khách đang thấy'}</div>
+      <div class="cap"><div class="name">${esc(p.name || p.id)}</div><div class="st${p.hidden ? '' : ' done'}">${p.hidden ? 'Đang ẩn với khách' : pk.has(p.id) ? '♥ Khách chọn' : 'Khách đang thấy'}</div>
       <div class="acts"><button class="btn small" data-act="hide">${p.hidden ? 'Hiện lại' : 'Ẩn'}</button><button class="btn small danger" data-act="del">Xoá</button></div></div></div>`).join('')
-    + (S.serverPhotos.length > 400 ? `<p class="note">Đang hiện 400 ảnh mới nhất trong ${num(S.serverPhotos.length)} ảnh.</p>` : '');
+    + (pool.length > 400 ? `<p class="note">Đang hiện 400 ảnh mới nhất trong ${num(pool.length)} ảnh.</p>` : '');
 }
 function onItemClick(e) {
   const el = e.target.closest('.item');
@@ -1248,6 +1259,95 @@ async function onAlbumClick(e) {
       } catch (err) { toast(err.message); }
     });
   }
+}
+// ---------- khách chọn ảnh (link riêng) ----------
+const pickedIds = () => new Set(((S.picks && S.picks.items) || []).filter((i) => !i.gone).map((i) => i.id));
+const pickUrl = () => `${albumUrl()}#chon=${S.event.pick}`;
+const fmtClock = (ts) => `${new Date(ts * 1000).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ngày ${fmtDay(ts)}`;
+async function loadPicks() {
+  const code = S.event.code;
+  let j;
+  try { j = await api('picks', { e: code }); } catch (e) { return; }
+  if (!S.event || S.event.code !== code) return;
+  const old = S.picks;
+  S.picks = j;
+  S.event.pick = j.pick;
+  if (old && old.sent === j.sent && old.upd === j.upd && old.pick === j.pick && old.items.length === j.items.length) return;
+  if (old && j.sent > old.sent) toast(`Khách vừa gửi ${num(j.items.length)} ảnh đã chọn.`, 7000);
+  if (!$('.modal')) paintPicks();
+  if (S.tab === 'picked') { renderAlbum(); paintBlank(); }
+}
+function paintPicks() {
+  const el = $('#pick-box');
+  if (!el) return;
+  const j = S.picks || { items: [], note: '', sent: 0, upd: 0 }, n = j.items.length, on = !!S.event.pick;
+  $('#t-pick').textContent = n ? `(${num(n)})` : '';
+  const keep = S.event.settings.keepDays;
+  el.innerHTML = (on
+    ? `<p class="link">${esc(pickUrl())}</p>
+       <div class="row" style="margin-top:12px"><button class="btn small primary" data-pick="copy">Sao chép link chọn ảnh</button></div>
+       <p class="note">Chỉ gửi link này cho chủ tiệc hoặc cô dâu chú rể, đừng in lên QR: ai có link đều sửa được lựa chọn.${keep ? ` Khách cần chọn trước khi album tự xoá${S.event.expires ? ` (${fmtDay(S.event.expires)})` : ` (sau ${keep} ngày)`}.` : ''}</p>`
+    : `<p class="note">Tạo một link riêng cho chủ tiệc thả tim những ảnh muốn lấy. Danh sách hiện ngay ở đây, rồi trạm gom đúng file RAW cho thợ chỉnh.</p>
+       <button class="btn primary" data-pick="on" style="margin-top:12px">Tạo link chọn ảnh</button>`)
+    + (n ? `<p style="margin-top:16px;font-weight:600"><span class="dot ${j.sent ? 'ok' : ''}"></span>${num(n)} ảnh khách đã chọn</p>
+       <p class="note" style="margin-top:4px">${!j.sent ? 'Khách đang chọn, chưa bấm gửi.' : `Khách gửi lúc ${fmtClock(j.sent)}.${j.upd > j.sent ? ' Sau đó khách có đổi thêm, chưa gửi lại.' : ''}`}</p>
+       ${j.note ? `<p class="note" style="white-space:pre-wrap;color:var(--ink)">Lời nhắn: ${esc(j.note)}</p>` : ''}
+       <div class="row" style="margin-top:12px">${CAN_WATCH ? '<button class="btn small primary" data-pick="raw">Gom file RAW</button>' : ''}<button class="btn small" data-pick="names">Chép tên file</button><button class="btn small" data-pick="zip">Tải ảnh đã chọn</button></div>
+       ${CAN_WATCH ? '' : '<p class="note">Muốn trạm tự gom file RAW thì mở trạm bằng Chrome hoặc Edge trên máy tính.</p>'}` : '')
+    + (on ? `<div class="row" style="margin-top:14px"><button class="btn small" data-pick="new">Đổi link</button><button class="btn small danger" data-pick="off">Đóng link</button></div>` : '');
+}
+async function onPickClick(e) {
+  const b = e.target.closest('[data-pick]');
+  if (!b) return;
+  const act = b.dataset.pick;
+  const link = async (op, msg) => {
+    try { S.event.pick = (await api('pick_link', { e: S.event.code, json: { op } })).pick; await loadPicks(); paintPicks(); paintBlank(); toast(msg); } catch (err) { toast(err.message); }
+  };
+  if (act === 'on') return link('on', 'Đã tạo link chọn ảnh.');
+  if (act === 'new') return confirmClick(b, 'Link cũ sẽ hết dùng, bấm lần nữa', () => link('new', 'Đã đổi link. Link cũ không dùng được nữa.'));
+  if (act === 'off') return confirmClick(b, 'Bấm lần nữa để đóng', () => link('off', 'Đã đóng link. Danh sách khách chọn vẫn còn.'));
+  if (act === 'copy') return copy(pickUrl(), 'Đã sao chép link chọn ảnh.');
+  if (act === 'names') return copy([...new Set(S.picks.items.map((i) => (i.name || i.id).replace(/\.[^.]+$/, '')))].join(', '), 'Đã chép tên file. Dán vào ô tìm theo tên file trong Lightroom.');
+  if (act === 'zip') return downloadAlbum(pickedIds(), b);
+  if (act === 'raw') return openRaw();
+}
+/** Hai bước, vì trình duyệt chỉ cho mở hộp chọn thư mục ngay sau một lần bấm. */
+function openRaw() {
+  const names = [...new Set(S.picks.items.map((i) => i.name).filter(Boolean))], sub = `khach-chon-${S.event.slug || S.event.code}`;
+  const m = document.createElement('div');
+  m.className = 'modal';
+  m.setAttribute('role', 'dialog');
+  m.setAttribute('aria-label', 'Gom file RAW');
+  m.innerHTML = `<div class="view"><div class="card" style="width:100%;max-width:560px;max-height:100%;overflow:auto"><h2>Gom file RAW</h2>
+      <p class="note">Trạm so tên file của ${num(names.length)} ảnh khách chọn với thẻ nhớ hoặc thư mục ảnh gốc, rồi chép sang thư mục "${esc(sub)}". File gốc giữ nguyên.</p>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="raw-src">1. Chọn thư mục ảnh gốc</button><button class="btn" id="raw-dst" disabled>2. Chọn nơi lưu và chép</button></div>
+      <p class="note" id="raw-st" role="status"></p><p class="note" id="raw-miss"></p></div></div>
+    <div class="bar"><button class="btn" id="raw-x">Đóng</button></div>`;
+  document.body.appendChild(m);
+  const q = (x) => m.querySelector(x), say = (t) => { q('#raw-st').textContent = t; };
+  let found = null, busyCopy = false;
+  q('#raw-x').addEventListener('click', () => { if (busyCopy) return say('Đang chép file, đợi xong rồi hãy đóng.'); m.remove(); paintPicks(); });
+  q('#raw-src').addEventListener('click', async () => {
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: 'sense-raw-src', mode: 'read' }); } catch (e) { return; }
+    say('Đang đọc thư mục…');
+    try { found = matchOriginals(names, await listFiles(dir, sub)); } catch (e) { return say('Không đọc được thư mục này. Hãy chọn lại.'); }
+    say(found.copy.length ? `Tìm thấy ${num(found.raw)} ảnh có file RAW${found.jpg ? `, ${num(found.jpg)} ảnh chỉ có file JPEG` : ''}. Tổng ${num(found.copy.length)} file cần chép.` : 'Không thấy file nào trùng tên. Kiểm tra đã chọn đúng thẻ nhớ chưa.');
+    q('#raw-miss').textContent = found.missing.length ? `Chưa thấy ${num(found.missing.length)} ảnh: ${found.missing.slice(0, 30).join(', ')}${found.missing.length > 30 ? '…' : ''}` : '';
+    q('#raw-dst').disabled = !found.copy.length;
+  });
+  q('#raw-dst').addEventListener('click', async () => {
+    let dst;
+    try { dst = await window.showDirectoryPicker({ id: 'sense-raw-dst', mode: 'readwrite' }); } catch (e) { return; }
+    busyCopy = true;
+    q('#raw-src').disabled = q('#raw-dst').disabled = true;
+    try {
+      const r = await copyAll(found.copy, dst, sub, (i) => say(`Đang chép ${num(i)}/${num(found.copy.length)}…`));
+      say(`Đã chép ${num(r.done)} file vào "${dst.name}/${sub}".${r.failed.length ? ` ${num(r.failed.length)} file lỗi: ${r.failed.slice(0, 10).join(', ')}` : ''}`);
+    } catch (e) { say(`Chưa chép xong: ${e.message || e}`); }
+    busyCopy = false;
+    q('#raw-src').disabled = q('#raw-dst').disabled = false;
+  });
 }
 function openCompare(it) {
   let after = null, made = false;
