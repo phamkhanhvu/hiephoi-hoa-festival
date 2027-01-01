@@ -1,6 +1,13 @@
 /* Bản đồ mai anh đào: giao diện kiểu tạp chí (tiêu đề, danh sách, trang chi tiết điểm) và các chức năng thêm:
    check-in tại điểm, "đang nở gần tôi", lộ trình ngắm hoa, mở thẳng một điểm bằng ?diem=ID. */
 (function ($) {
+  /* Nhúng trong DalatEvent (?embed=1): ẩn nhận diện Dalat Map, giữ nguyên chức năng bản đồ */
+  if (/[?&]embed=1\b/.test(location.search)) {
+    document.documentElement.className += ' mad-embed';
+    var st = document.createElement('style');
+    st.textContent = '.mad-embed .art-brand{display:none!important}.mad-embed .art-mast-m,.mad-embed .art-head{justify-content:flex-start!important}';
+    document.head.appendChild(st);
+  }
   var EN = window.MAD && MAD.EN, T = function (vi, en) { return EN ? en : vi; };
   var BLOOM = { nhieu: 1, vua: 1, it: 1 }, ORDER = { nhieu: 0, vua: 1, it: 2 }, me = null, picked = [], nearOn = false;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
