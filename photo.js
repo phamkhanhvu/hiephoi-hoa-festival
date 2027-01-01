@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const VERSION = '1.13.0-vibe';
+const VERSION = '1.14.0-vibe';
 const CAP_DEFAULT_GB = 3;
 const FACE_T = 0.46, ARC_T = 0.30, ARC_GAP = 0.18;
 const MAX_UPLOAD = 16 * 1048576;
@@ -281,8 +281,34 @@ async function maybeCleanup() { if (Date.now() - lastCleanup < 3600e3) return; l
 function publicEvent(ev, list) {
   let bytes = 0, hidden = 0;
   for (const ph of list) { bytes += parseInt(ph.b || 0, 10); if (ph.hidden) hidden++; }
-  return { code: ev.code, slug: String(ev.slug || ''), name: ev.name, date: ev.date, created: ev.created, logo: parseInt(ev.logo || 0, 10), frameL: parseInt(ev.frameL || 0, 10), frameP: parseInt(ev.frameP || 0, 10), settings: cleanSettings(ev.settings), count: list.length, hidden, bytes, expires: eventExpires(ev, list), expired: parseInt(ev.expired || 0, 10), expiredCount: parseInt(ev.expiredCount || 0, 10), drive: isObj(ev.drive) ? ev.drive : null, driveLeft: driveLeft(ev, list), driveSrc: String(ev.driveSrc || '') };
+  return { code: ev.code, slug: String(ev.slug || ''), name: ev.name, date: ev.date, created: ev.created, logo: parseInt(ev.logo || 0, 10), frameL: parseInt(ev.frameL || 0, 10), frameP: parseInt(ev.frameP || 0, 10), settings: cleanSettings(ev.settings), count: list.length, hidden, bytes, expires: eventExpires(ev, list), expired: parseInt(ev.expired || 0, 10), expiredCount: parseInt(ev.expiredCount || 0, 10), drive: isObj(ev.drive) ? ev.drive : null, driveLeft: driveLeft(ev, list), driveSrc: String(ev.driveSrc || ''), pick: String(ev.pick || '') };
 }
+
+// ---------- khách chọn ảnh (link riêng, khác link QR của khách mời) ----------
+// data/e/<mã>/pick.php: { items: { <id>: { n: tên file, t: lúc chọn } }, note, sent, upd }. Giữ kèm tên file để vẫn gom được ảnh gốc khi album đã hết hạn.
+async function readPicks(code) {
+  const d = await rd(evDir(code) + '/pick.php', {});
+  return { items: isObj(d.items) ? d.items : {}, note: String(d.note || ''), sent: parseInt(d.sent || 0, 10), upd: parseInt(d.upd || 0, 10) };
+}
+/** Ảnh được tải lại sau khi chỉnh sẽ có mã mới: tìm lại theo tên file (chỉ khi tên đó là duy nhất trong album). */
+function resolvePicks(pk, list) {
+  const byId = new Map(list.map(ph => [String(ph.id), ph])), byName = new Map();
+  for (const ph of list) if (ph.name) byName.set(ph.name, byName.has(ph.name) ? null : ph);
+  const res = [], seen = new Set();
+  for (const [id, v] of Object.entries(pk.items)) {
+    const ph = byId.get(id) || (v.n && byName.get(v.n)) || null;
+    const key = ph ? String(ph.id) : id;
+    if (seen.has(key)) continue; seen.add(key);
+    res.push({ key: id, id: key, name: ph ? String(ph.name || v.n || '') : String(v.n || ''), t: parseInt(v.t || 0, 10), gone: !ph, hidden: !!(ph && ph.hidden) });
+  }
+  return res;
+}
+function needPick(x, ev) {
+  const t = x.hdr('x-pick');
+  if (!ev.pick || !/^[a-f0-9]{20}$/.test(t) || !safeEq(ev.pick, t)) fail('Link chọn ảnh này đã được đóng hoặc không đúng.', 403);
+  if (ev.expired) fail('Album đã hết hạn lưu.', 410);
+}
+const pickView = (pk, list) => ({ ok: true, ids: resolvePicks(pk, list).filter(r => !r.gone && !r.hidden).map(r => r.id), note: pk.note, sent: pk.sent, upd: pk.upd });
 
 // ---------- API ----------
 async function api(req, res, u) {
@@ -507,6 +533,32 @@ async function api(req, res, u) {
       if (dim === 512) { hits.sort((p, q) => q[1] - p[1]); if (hits.length) { const cap = Math.min(0.40, hits[0][1] - ARC_GAP); hits = hits.filter(h => h[1] >= cap); } }
       else { hits.sort((p, q) => p[1] - q[1]); if (hits.length) { const cap = hits[0][1] + 0.12; hits = hits.filter(h => h[1] <= cap); } }
       out({ ok: true, ids: hits.map(h => h[0]), dist: hits.map(h => h[1]), photosWithFaces: withDim }); }
+    case 'pick_link': { needPost(); const ev = await getEvent(x); await needEventAccess(x, ev);
+      const op = String(x.p('op')); if (!['on', 'new', 'off'].includes(op)) fail('Thao tác không hợp lệ.');
+      return locked(async () => {
+        const all = await events(); const e = all[ev.code]; if (!e) fail('Không tìm thấy sự kiện.', 404);
+        if (op === 'off') e.pick = ''; else if (op === 'new' || !e.pick) e.pick = hex(10);
+        await wr('data/events.php', all); out({ ok: true, pick: e.pick });
+      }); }
+    case 'picks': { const ev = await getEvent(x); await needEventAccess(x, ev);
+      const pk = await readPicks(ev.code);
+      out({ ok: true, pick: String(ev.pick || ''), items: resolvePicks(pk, await photos(ev.code)).map(({ key, ...o }) => o), note: pk.note, sent: pk.sent, upd: pk.upd }); }
+    case 'pick_get': { const ev = await getEvent(x); needPick(x, ev); out(pickView(await readPicks(ev.code), await photos(ev.code))); }
+    case 'pick_save': { needPost(); const ev0 = await getEvent(x); needPick(x, ev0);
+      const idsOf = v => (Array.isArray(v) ? v : []).filter(validId).slice(0, 5000);
+      const add = idsOf(body.add), del = idsOf(body.del);
+      return locked(async () => {
+        const ev = await getEvent(x); needPick(x, ev);
+        const list = await photos(ev.code), pk = await readPicks(ev.code);
+        const ok = new Map(list.filter(ph => !ph.hidden).map(ph => [String(ph.id), ph]));
+        const have = new Map(resolvePicks(pk, list).map(r => [r.id, r.key]));
+        for (const id of del) { const k = have.get(id); if (k) { delete pk.items[k]; have.delete(id); } }
+        for (const id of add) if (ok.has(id) && !have.has(id)) { pk.items[id] = { n: String(ok.get(id).name || ''), t: now() }; have.set(id, id); }
+        if (typeof body.note === 'string') pk.note = msub(body.note.replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim(), 1000);
+        pk.upd = now(); if (body.send === true) pk.sent = pk.upd;
+        await wr(evDir(ev.code) + '/pick.php', pk);
+        out(pickView(pk, list));
+      }); }
     case 'hit': { needPost();
       let j; try { j = JSON.parse((body.__raw || Buffer.alloc(0)).toString('utf8')); } catch (e) { j = null; }
       const code = isObj(j) ? j.e : '';
