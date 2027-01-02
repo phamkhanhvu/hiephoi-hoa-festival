@@ -571,9 +571,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && P.o
 // ---------- khởi động ----------
 (async function start() {
   if (!okCode && !okSlug) {
-    // không có tên sự kiện trong đường dẫn: hiện trang các sự kiện
-    const dir = await import(`${ROOT}assets/events.js?v=4`);
-    return dir.renderDirectory(app, ROOT);
+    // không có tên sự kiện trong đường dẫn: về trang chính Sense Photoshow
+    return location.replace(ROOT);
   }
   try {
     album = await load();
