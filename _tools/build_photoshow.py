@@ -3,7 +3,7 @@
 photo.js (nhánh main) điền danh sách sự kiện và ảnh vào các chỗ {{...}}. Sửa chữ ở đây rồi chạy: python3 _tools/build_photoshow.py"""
 import os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'photo')
-V = 2
+V = 3
 T = {
  'vi': dict(
   lang='vi', locale='vi_VN', self='https://sensegroup.vn/photo/', other='?lang=en', otherlang='en', othername='English',

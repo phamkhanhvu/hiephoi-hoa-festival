@@ -25,15 +25,22 @@
   if (qs.get('q')) { q.value = qs.get('q'); filter(); }
 
   // bấm máy
-  const shots = JSON.parse($('#shots').textContent), vf = $('#vf'), roll = $('#roll');
+  const shots = JSON.parse($('#shots').textContent).map((s) => (Array.isArray(s) ? s : [s, s])), vf = $('#vf'), roll = $('#roll');
   let i = 0, n = 2, busy = false;
-  addEventListener('load', () => shots.forEach((u) => { new Image().src = u; }));
+  // màn LED: hiện bản nhẹ ngay, tải xong bản nét thì thay vào
+  const led = (k) => {
+    vf.src = shots[k][0];
+    const big = new Image();
+    big.onload = () => { if (i === k) vf.src = big.src; };
+    big.src = shots[k][1];
+  };
+  addEventListener('load', () => { shots.forEach((s) => { new Image().src = s[0]; }); led(0); });
   const shoot = async (byUser) => {
     if (busy) return;
     busy = true;
     i = (i + 1) % shots.length;
-    const src = shots[i], a = vf.getBoundingClientRect();
-    vf.src = src;
+    const src = shots[i][0], a = vf.getBoundingClientRect();
+    led(i);
     const pic = new Image(600, 400);
     pic.src = src; pic.alt = '';
     roll.prepend(pic);
