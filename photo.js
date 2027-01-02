@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const VERSION = '1.15.0-vibe';
+const VERSION = '1.15.1-vibe';
 const CAP_DEFAULT_GB = 3;
 const FACE_T = 0.46, ARC_T = 0.30, ARC_GAP = 0.18;
 const MAX_UPLOAD = 16 * 1048576;
@@ -625,12 +625,13 @@ async function showPhotos() {
   const ev = (await events())[SHOW_EVENT], live = ev && !ev.expired ? new Set((await photos(SHOW_EVENT)).filter(p => !p.hidden).map(p => String(p.id))) : null;
   const ok = [];
   for (const id of SHOW_IDS) {
-    const dst = `data/show/${id}.jpg`;
-    if (live && !live.has(id)) { await delPath(dst); continue; }
+    const dst = `data/show/${id}.jpg`, big = `data/show/${id}-l.jpg`; // bản -l: ảnh lớn cho màn LED
+    if (live && !live.has(id)) { await delPath(dst); await delPath(big); continue; }
     if (!(await exists(dst))) { const r = live && await getBuf(`${evDir(SHOW_EVENT)}/t/${id}.jpg`); if (!r) continue; await putBuf(dst, r.data); }
-    ok.push('/photo/' + dst);
+    if (live && !(await exists(big))) { const r = await getBuf(`${evDir(SHOW_EVENT)}/f/${id}.jpg`); if (r) await putBuf(big, r.data); }
+    ok.push(['/photo/' + dst, '/photo/' + ((await exists(big)) ? big : dst)]);
   }
-  const list = ok.concat(SHOW_SPARE).slice(0, 8);
+  const list = ok.concat(SHOW_SPARE.map(f => [f, f])).slice(0, 8);
   showCache = { t: Date.now(), list };
   return list;
 }
@@ -663,8 +664,8 @@ async function eventsPage(req, res, u, root) {
         <a class="ev-go" href="${h}${e.faces ? '#tim' : ''}">${e.faces ? (en ? 'Find photos of me' : 'Tìm ảnh có tôi') : (en ? 'Open album' : 'Xem album')}</a></div></article>`; }).join('\n')
     || `<p>${en ? 'No albums yet. They appear here as soon as the first photo is up.' : 'Chưa có album nào. Album sẽ hiện ở đây ngay khi có ảnh đầu tiên.'}</p>`;
   const shots = await showPhotos();
-  const fill = { DESC: esc(desc), LD: js(ld), EVENTS: cards, OG: esc(shots[0]), SHOTS: js(shots) };
-  shots.forEach((s, i) => { fill['S' + i] = esc(s); });
+  const fill = { DESC: esc(desc), LD: js(ld), EVENTS: cards, OG: esc(shots[0][1]), SHOTS: js(shots) };
+  shots.forEach((s, i) => { fill['S' + i] = esc(s[0]); });
   const tpl = await fs.promises.readFile(path.join(root, en ? 'home.en.html' : 'home.vi.html'), 'utf8');
   const html = tpl.replace(/\{\{([A-Z]+\d?)\}\}/g, (m, k) => (k in fill ? fill[k] : ''));
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -689,7 +690,7 @@ async function dataFile(req, res, rel) {
   const r = await getBuf(rel);
   if (!r) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không tìm thấy.'); }
   const ext = path.extname(rel).toLowerCase();
-  const immut = /\/[ft]\/[a-f0-9]{12}\.jpg$/.test(rel);
+  const immut = /\/(?:[ft]|show)\/[a-f0-9]{12}(?:-l)?\.jpg$/.test(rel);
   res.writeHead(200, { 'Content-Type': DATA_MIME[ext] || 'application/octet-stream', 'Content-Length': r.data.length, 'Cache-Control': immut ? 'public, max-age=31536000, immutable' : 'no-cache', 'X-Content-Type-Options': 'nosniff', 'Last-Modified': new Date(Number(r.mtime) * 1000).toUTCString() });
   return res.end(req.method === 'HEAD' ? undefined : r.data);
 }
