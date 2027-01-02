@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const VERSION = '1.14.0-vibe';
+const VERSION = '1.15.0-vibe';
 const CAP_DEFAULT_GB = 3;
 const FACE_T = 0.46, ARC_T = 0.30, ARC_GAP = 0.18;
 const MAX_UPLOAD = 16 * 1048576;
@@ -614,7 +614,27 @@ async function api(req, res, u) {
 // ---------- trang các sự kiện (events.php) và sitemap ----------
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-async function eventsPage(req, res, u) {
+// Ảnh minh hoạ ở trang chính: ảnh sân khấu chọn tay từ Gala 20 năm Hiệp hội Hoa (18/12/2026).
+// Ảnh nhỏ được chép sang data/show/ để còn dùng khi album hết hạn; ảnh bị ẩn hoặc xoá khỏi album còn hạn thì cũng gỡ khỏi trang.
+const SHOW_EVENT = 'g8bxmuad';
+const SHOW_IDS = ['5d0f0e93cb22', 'b43a9ac723cc', 'a26a28b7e136', '4003fe0e3b4a', 'f2f2f26fdb77', 'b01b485cc75d', '2223358395bc', 'a5385301bd54'];
+const SHOW_SPARE = ['g-key-moment', 'g-workshop', 'g-am-nhac', 'g-dong-tho', 'g-team-building', 'g-hoi-nghi', 'g-yep', 'g-hoi-thao'].map(n => `/home-assets/${n}.jpg`);
+let showCache = { t: 0, list: [] };
+async function showPhotos() {
+  if (Date.now() - showCache.t < 10 * 60e3) return showCache.list;
+  const ev = (await events())[SHOW_EVENT], live = ev && !ev.expired ? new Set((await photos(SHOW_EVENT)).filter(p => !p.hidden).map(p => String(p.id))) : null;
+  const ok = [];
+  for (const id of SHOW_IDS) {
+    const dst = `data/show/${id}.jpg`;
+    if (live && !live.has(id)) { await delPath(dst); continue; }
+    if (!(await exists(dst))) { const r = live && await getBuf(`${evDir(SHOW_EVENT)}/t/${id}.jpg`); if (!r) continue; await putBuf(dst, r.data); }
+    ok.push('/photo/' + dst);
+  }
+  const list = ok.concat(SHOW_SPARE).slice(0, 8);
+  showCache = { t: Date.now(), list };
+  return list;
+}
+async function eventsPage(req, res, u, root) {
   if (u.searchParams.has('e') || u.searchParams.has('s')) {
     const q = new URLSearchParams(); for (const k of ['e', 's']) if (u.searchParams.has(k)) q.set(k, u.searchParams.get(k));
     res.writeHead(302, { Location: 'index.html?' + q.toString() }); return res.end();
@@ -625,77 +645,28 @@ async function eventsPage(req, res, u) {
   const doc = await rd('data/events.json', null);
   const list = isObj(doc) && Array.isArray(doc.events) ? doc.events : [];
   const date = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); if (!m) return ''; return en ? `${MONTHS[parseInt(m[2], 10) - 1]} ${parseInt(m[3], 10)}, ${m[1]}` : `${parseInt(m[3], 10)} tháng ${parseInt(m[2], 10)}, ${m[1]}`; };
-  const link = e => e.slug ? ROOT + encodeURIComponent(e.slug) : ROOT + 'index.html?e=' + encodeURIComponent(e.code);
-  const cover = e => e.cover ? ROOT + 'data/e/' + encodeURIComponent(e.code) + '/t/' + encodeURIComponent(e.cover) + '.jpg' : '';
-  const title = en ? 'Event photos in Da Lat – find yours with a selfie | Sense Group' : 'Ảnh sự kiện Đà Lạt – Tìm ảnh của bạn bằng selfie | Sense Group';
-  let desc = en ? 'See and download photos from events and festivals in Da Lat shot by Sense Group: the Flower Festival, concerts, conferences. Type the event name, upload one selfie to find the photos you are in, and download the originals for free.' : 'Xem và tải ảnh các sự kiện, lễ hội ở Đà Lạt do Sense Group chụp: Festival Hoa, đêm nhạc, hội nghị. Gõ tên sự kiện, tải một tấm selfie là lọc ra ảnh có bạn, tải ảnh gốc miễn phí.';
-  const names = list.slice(0, 6).map(e => e.name);
-  if (names.length) desc += (en ? ' Events: ' : ' Có: ') + names.join('; ') + '.';
-  const ogImg = list.length ? cover(list[0]) : '';
-  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Ảnh sự kiện Sense Group', description: desc, inLanguage: en ? 'en' : 'vi', url: self,
-    publisher: { '@type': 'Organization', name: 'Sense Group', url: 'https://www.sensegroup.vn' },
-    mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((e, i) => { const it = { '@type': 'ImageGallery', name: e.name, url: link(e), numberOfItems: parseInt(e.n, 10) }; if (e.date) it.datePublished = e.date; if (cover(e)) it.image = cover(e); return { '@type': 'ListItem', position: i + 1, item: it }; }) } };
-  const ldJson = JSON.stringify(ld).replace(/</g, '\\u003C').replace(/>/g, '\\u003E');
+  const rel = e => e.slug ? encodeURIComponent(e.slug) : 'index.html?e=' + encodeURIComponent(e.code);
+  const cover = e => e.cover ? 'data/e/' + encodeURIComponent(e.code) + '/t/' + encodeURIComponent(e.cover) + '.jpg' : '';
+  let desc = en ? 'Event photography in Da Lat by Sense Group: guests scan a QR code and get their photos on the spot, or find them with one selfie. Galas, conferences, weddings, festivals.' : 'Chụp ảnh sự kiện Đà Lạt của Sense Group: khách quét QR có ảnh ngay tại tiệc, tìm ảnh có mình bằng một tấm selfie. Gala, hội nghị, tiệc cưới, lễ hội.';
+  const names = list.slice(0, 3).map(e => e.name);
+  if (names.length) desc += (en ? ' Albums: ' : ' Album mới: ') + names.join('; ') + '.';
+  const org = { '@type': 'Organization', name: 'Sense Group', url: 'https://sensegroup.vn/', telephone: '+84986338656' };
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Service', name: 'Sense Photoshow', serviceType: en ? 'Event photography' : 'Chụp ảnh sự kiện', areaServed: 'Đà Lạt, Lâm Đồng', url: self, provider: org },
+    { '@type': 'CollectionPage', name: 'Sense Photoshow', description: desc, inLanguage: en ? 'en' : 'vi', url: self, publisher: org,
+      mainEntity: { '@type': 'ItemList', numberOfItems: list.length, itemListElement: list.map((e, i) => { const it = { '@type': 'ImageGallery', name: e.name, url: ROOT + rel(e), numberOfItems: parseInt(e.n, 10) }; if (e.date) it.datePublished = e.date; if (cover(e)) it.image = ROOT + cover(e); return { '@type': 'ListItem', position: i + 1, item: it }; }) } }] };
+  const js = o => JSON.stringify(o).replace(/</g, '\\u003C').replace(/>/g, '\\u003E');
   const fmtN = n => en ? Number(n).toLocaleString('en-US') : Number(n).toLocaleString('en-US').replace(/,/g, '.');
-  const cards = list.map(e => { const c = cover(e), d = date(e.date);
-    return `      <a class="ev" href="${esc(link(e))}">
-        <span class="ev-img">${c ? `<img src="${esc(c)}" alt="Ảnh sự kiện ${esc(e.name)}" loading="lazy" decoding="async">` : ''}</span>
-        <span class="ev-name">${esc(e.name)}</span>
-        <span class="ev-meta">${d ? `<span>${esc(d)}</span>` : ''}<span>${fmtN(parseInt(e.n, 10) || 0) + (en ? ' photos' : ' ảnh')}</span>${e.faces ? `<span class="ev-face">${en ? 'Searchable by selfie' : 'Tìm được bằng selfie'}</span>` : ''}</span>
-      </a>`; }).join('\n');
-  const html = `<!DOCTYPE html>
-<html lang="${en ? 'en' : 'vi'}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#ffffff">
-<title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(self)}">
-<link rel="alternate" hreflang="vi" href="${esc(ROOT)}">
-<link rel="alternate" hreflang="en" href="${esc(ROOT)}?lang=en">
-<link rel="alternate" hreflang="x-default" href="${esc(ROOT)}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Sense Group">
-<meta property="og:locale" content="${en ? 'en_US' : 'vi_VN'}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(self)}">
-${ogImg ? `<meta property="og:image" content="${esc(ogImg)}">
-<meta name="twitter:card" content="summary_large_image">
-` : ''}<script type="application/ld+json">${ldJson}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/events.css?v=2">
-</head>
-<body class="dir">
-<div id="app">
-  <header class="hero">
-    <div class="hero-in">
-      <a class="brand" href="https://www.sensegroup.vn">Sense Group</a>
-      <h1>${en ? 'Your photos from events in Da Lat' : 'Ảnh của bạn ở các sự kiện Đà Lạt'}</h1>
-      <p class="lead">${en ? 'Type the name of the event you went to. In the album, one selfie is enough to pick out the photos you are in, and download the originals.' : 'Gõ tên sự kiện bạn đã đến. Trong album, một tấm selfie là đủ để lọc ra những ảnh có bạn, tải về đúng bản gốc.'}</p>
-      <p><a href="${esc(en ? ROOT : ROOT + '?lang=en')}" lang="${en ? 'vi' : 'en'}">${en ? 'Tiếng Việt' : 'English'}</a></p>
-    </div>
-  </header>
-  <main class="body">
-    <section class="evs" aria-label="Các sự kiện">
-${cards}
-    </section>
-  </main>
-  <footer class="foot">
-    <p>Ảnh do <a href="https://www.sensegroup.vn">Sense Group</a> chụp tại sự kiện. Không thấy sự kiện của bạn? Quét mã QR ở khu vực chụp ảnh, hoặc hỏi nhân viên Sense.</p>
-    <p><a href="privacy.html">Quyền riêng tư</a></p>
-  </footer>
-</div>
-<script type="module">
-import { renderDirectory } from './assets/events.js?v=4';
-renderDirectory(document.getElementById('app'), new URL('./', location.href).href.replace(/events\\.php$/, ''));
-</script>
-</body>
-</html>`;
+  const cards = list.map((e, i) => { const c = cover(e), d = date(e.date), h = esc(rel(e));
+    return `      <article class="ev"><a class="ev-img" href="${h}" tabindex="-1" aria-hidden="true">${c ? `<img src="${esc(c)}" alt=""${i ? ' loading="lazy"' : ''} decoding="async">` : ''}</a>
+        <div><h3><a href="${h}">${esc(e.name)}</a></h3><p class="ev-meta">${d ? `<span>${esc(d)}</span>` : ''}<span>${fmtN(parseInt(e.n, 10) || 0) + (en ? ' photos' : ' ảnh')}</span></p>
+        <a class="ev-go" href="${h}${e.faces ? '#tim' : ''}">${e.faces ? (en ? 'Find photos of me' : 'Tìm ảnh có tôi') : (en ? 'Open album' : 'Xem album')}</a></div></article>`; }).join('\n')
+    || `<p>${en ? 'No albums yet. They appear here as soon as the first photo is up.' : 'Chưa có album nào. Album sẽ hiện ở đây ngay khi có ảnh đầu tiên.'}</p>`;
+  const shots = await showPhotos();
+  const fill = { DESC: esc(desc), LD: js(ld), EVENTS: cards, OG: esc(shots[0]), SHOTS: js(shots) };
+  shots.forEach((s, i) => { fill['S' + i] = esc(s); });
+  const tpl = await fs.promises.readFile(path.join(root, en ? 'home.en.html' : 'home.vi.html'), 'utf8');
+  const html = tpl.replace(/\{\{([A-Z]+\d?)\}\}/g, (m, k) => (k in fill ? fill[k] : ''));
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   return res.end(req.method === 'HEAD' ? '' : html);
 }
@@ -746,7 +717,7 @@ async function handle(req, res, u, root) {
   try {
     if (rel === 'api/index.php' || rel === 'api/' || rel === 'api') return await api(req, res, u);
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
-    if (rel === '' || rel === 'events.php') return await eventsPage(req, res, u);
+    if (rel === '' || rel === 'events.php') return await eventsPage(req, res, u, root);
     if (rel === 'sitemap.xml' || rel === 'sitemap.php') return await sitemap(req, res);
     if (rel.startsWith('data/')) return await dataFile(req, res, rel);
     if (rel.split('/').some(p => p.startsWith('.')) || /\.php$/i.test(rel)) { res.writeHead(404); return res.end(); }
