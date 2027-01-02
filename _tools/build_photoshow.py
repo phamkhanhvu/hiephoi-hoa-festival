@@ -3,7 +3,7 @@
 photo.js (nhánh main) điền danh sách sự kiện và ảnh vào các chỗ {{...}}. Sửa chữ ở đây rồi chạy: python3 _tools/build_photoshow.py"""
 import os
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'photo')
-V = 1
+V = 2
 T = {
  'vi': dict(
   lang='vi', locale='vi_VN', self='https://sensegroup.vn/photo/', other='?lang=en', otherlang='en', othername='English',
@@ -12,7 +12,7 @@ T = {
   h1='Khách cầm ảnh về khi tiệc còn đang vui',
   lead='Sense Photoshow là dịch vụ chụp ảnh sự kiện ở Đà Lạt của Sense Group. Ảnh vừa chụp được chỉnh rồi đưa lên album, khách quét mã QR để xem và tải, không cần cài ứng dụng.',
   cta1='Tìm ảnh của bạn', cta2='Mời Sense đến sự kiện',
-  shutter='Bấm máy', vf='Khung ngắm máy ảnh', album='Album của khách', count='ảnh', sent='Ảnh đã sang điện thoại khách', demo='Thử bấm máy: ảnh chuyển từ máy chụp sang điện thoại khách',
+  shutter='Bấm máy', vf='Màn hình LED đang chiếu ảnh mới nhất', live='Ảnh mới nhất', scan='Quét để nhận ảnh', scan2='Mở camera điện thoại và đưa vào mã', before='Ảnh gốc', aft='Đã chỉnh', drag='Kéo để so sánh', ill='Minh hoạ', match='Có bạn trong ảnh', spon='Nhà tài trợ', cap='Đêm gala thật vui! #TenSuKien #SenseGroup', hid='Đã ẩn', album='Album của khách', count='ảnh', sent='Ảnh đã sang điện thoại khách', demo='Thử bấm máy: ảnh lên màn hình LED rồi sang điện thoại khách',
   ev_h='Bạn vừa dự sự kiện nào?', ev_p='Gõ tên sự kiện, không cần dấu. Trong album, chụp một tấm selfie là lọc ra những ảnh có bạn.',
   ev_label='Tên sự kiện', ev_ph='Ví dụ: gala hiệp hội hoa', ev_none='Không có sự kiện nào khớp. Thử gõ ít chữ hơn, hoặc quét lại mã QR ở khu vực chụp ảnh.',
   in_h='Trong sự kiện', in_alt='Bàn điều khiển của Sense Media tại một hội nghị',
@@ -44,7 +44,7 @@ T = {
   h1='Guests take their photos home while the party is still on',
   lead='Sense Photoshow is Sense Group’s event photography service in Da Lat. Photos are edited and added to an album as they are shot. Guests scan a QR code to view and download them, with no app to install.',
   cta1='Find your photos', cta2='Bring Sense to your event',
-  shutter='Take a photo', vf='Camera viewfinder', album='Guest album', count='photos', sent='Photo sent to the guest’s phone', demo='Try it: a photo goes from the camera to the guest’s phone',
+  shutter='Take a photo', vf='LED screen showing the newest photo', live='Newest photo', scan='Scan for your photos', scan2='Point your phone camera at the code', before='Original', aft='Edited', drag='Drag to compare', ill='Illustration', match='You are in this one', spon='Sponsor', cap='What a gala night! #EventName #SenseGroup', hid='Hidden', album='Guest album', count='photos', sent='Photo sent to the guest’s phone', demo='Try it: a photo goes to the LED screen and the guest’s phone',
   ev_h='Which event were you at?', ev_p='Type the event name, accents optional. In the album, one selfie picks out the photos you are in.',
   ev_label='Event name', ev_ph='For example: gala hiep hoi hoa', ev_none='No event matches. Try fewer words, or scan the QR code at the photo area again.',
   in_h='During the event', in_alt='Sense Media control desk at a conference',
@@ -73,8 +73,20 @@ T = {
 HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.8-4.7-9.6-9.3C1 7.4 3.3 4.2 6.7 4.2c2.2 0 4 1.200 5.300 3.100 1.300-1.900 3.100-3.100 5.300-3.100 3.400 0 5.700 3.200 4.300 7C19.800 15.800 12 20.500 12 20.500z"/></svg>'
 FILES = ['DSC_0412.ARW', 'DSC_0437.ARW', 'DSC_0455.ARW', 'DSC_0468.ARW', 'DSC_0490.ARW', 'DSC_0513.ARW']
 def page(t):
-    steps = ''.join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a, b in t['steps'])
-    org = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in t['org'])
+    st, og = t['steps'], t['org']
+    S = lambda i: '{{S%d}}' % i
+    im = lambda i, c='': f'<img{c} src="{S(i)}" alt="" width="600" height="400" loading="lazy" decoding="async">'
+    cap = lambda x, n: f'<div class="t-c"><h3><span>{n}</span>{x[0]}</h3><p>{x[1]}</p></div>'
+    steps = f'''<ol class="bento">
+      <li class="t t1"><div class="t-v"><img src="/home-assets/p-media.jpg" alt="{t['in_alt']}" width="800" height="600" loading="lazy" decoding="async"></div>{cap(st[0], 1)}</li>
+      <li class="t t2"><div class="t-v ba" style="--x:50%">{im(4)}{im(4, ' class="raw"')}<span class="tag l">{t['before']}</span><span class="tag r">{t['aft']}</span><i aria-hidden="true"></i><input type="range" min="0" max="100" value="50" aria-label="{t['drag']}"><span class="ill">{t['ill']}</span></div>{cap(st[1], 2)}</li>
+      <li class="t t3"><div class="t-v fan">{im(2)}{im(0)}{im(3)}<div class="mini"><img src="assets/qr-photoshow.svg" alt="" width="120" height="120"><b>{t['scan']}</b></div></div>{cap(st[2], 3)}</li>
+      <li class="t t4"><div class="t-v face"><div class="grid6">{im(1)}{im(5, ' class="me"')}{im(3)}{im(7, ' class="me"')}{im(2)}{im(6, ' class="me"')}</div><svg class="self" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37"/><path d="M12 26V14h12M56 14h12v12M68 54v12H56M24 66H12V54"/><path d="M30 34v3M50 34v3M29 48c6 7 16 7 22 0"/></svg><span class="tag ok">{t['match']}</span></div>{cap(st[3], 4)}</li></ol>'''
+    vis = [f'<div class="o-v frame">{im(3)}<p><i></i><i></i><i></i>{t["spon"]}</p></div>',
+           f'<div class="o-v share">{im(0)}<p>{t["cap"]}</p></div>',
+           '<div class="o-v rep"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+           f'<div class="o-v hide">{im(1)}{im(2)}{im(4)}<span class="tag">{t["hid"]}</span></div>']
+    org = ''.join(f'<li>{v}<h3>{a}</h3><p>{b}</p></li>' for v, (a, b) in zip(vis, og))
     faq = ''.join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a, b in t['faq'])
     picks = ''.join(f'<div class="pk"><img src="{{{{S{i + 2}}}}}" alt="" width="600" height="400" loading="lazy" decoding="async"><button type="button" aria-pressed="{"true" if i in (1,) else "false"}" aria-label="{t["af_heart"]} {i + 1}" data-file="{f}">{HEART}</button></div>' for i, f in enumerate(FILES))
     return f'''<!DOCTYPE html>
@@ -83,7 +95,7 @@ def page(t):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#118847">
+<meta name="theme-color" content="#0a1428">
 <title>{t['title']}</title>
 <meta name="description" content="{{{{DESC}}}}">
 <link rel="canonical" href="{t['self']}">
@@ -107,26 +119,26 @@ def page(t):
 </head>
 <body>
 <a class="skip" href="#anh">{t['skip']}</a>
-<header class="hero">
-  <div class="bar wrap">
+<header class="bar"><div class="wrap">
     <a class="brand" href="./"><img src="/wp-content/uploads/2026/11/sense-group-logo-vuong.png" alt="" width="40" height="40">Sense Photoshow</a>
     <nav><a href="#anh">{t['nav_find']}</a><a href="#cach">{t['nav_how']}</a><a href="#lien-he">{t['nav_contact']}</a></nav>
-    <a class="lang" href="{t['other']}" lang="{t['otherlang']}" data-lang="{t['otherlang']}">{t['othername']}</a>
+    <a class="lang" href="{t['other']}" lang="{t['otherlang']}">{t['othername']}</a>
+</div></header>
+<div class="hero">
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="wrap say">
+    <h1>{t['h1']}</h1>
+    <p>{t['lead']}</p>
+    <div class="acts"><a class="b b-g" href="#anh">{t['cta1']}</a><a class="b b-l" href="#lien-he">{t['cta2']}</a></div>
   </div>
-  <div class="wrap hero-in">
-    <div class="say">
-      <h1>{t['h1']}</h1>
-      <p>{t['lead']}</p>
-      <div class="acts"><a class="b b-w" href="#anh">{t['cta1']}</a><a class="b b-l" href="#lien-he">{t['cta2']}</a></div>
-    </div>
-    <div class="demo" id="demo" role="group" aria-label="{t['demo']}">
-      <div class="vf"><img id="vf" src="{{{{S0}}}}" alt="{t['vf']}" width="600" height="400"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><span class="flash" id="flash"></span></div>
-      <button class="shot" id="shot" type="button"><span aria-hidden="true"></span>{t['shutter']}</button>
-      <div class="phone"><p><b>{t['album']}</b><span><span id="n">2</span> {t['count']}</span></p><div class="roll" id="roll"><img src="{{{{S4}}}}" alt="" width="600" height="400"><img src="{{{{S5}}}}" alt="" width="600" height="400"></div></div>
-      <p class="sr" id="say" role="status" data-t="{t['sent']}"></p>
-    </div>
+  <div class="stage" id="demo" role="group" aria-label="{t['demo']}">
+    <div class="led"><img id="vf" src="{{{{S0}}}}" alt="{t['vf']}" width="600" height="400"><span class="flash" id="flash"></span><p><i></i>{t['live']}</p><img class="led-qr" src="assets/qr-photoshow.svg" alt="" width="120" height="120"></div>
+    <div class="stand"><b>{t['scan']}</b><img src="assets/qr-photoshow.svg" alt="QR: sensegroup.vn/photo" width="200" height="200"><p>{t['scan2']}</p></div>
+    <button class="shot" id="shot" type="button"><span aria-hidden="true"></span>{t['shutter']}</button>
+    <div class="phone"><p><b>{t['album']}</b><span><span id="n">2</span> {t['count']}</span></p><div class="roll" id="roll"><img src="{{{{S4}}}}" alt="" width="600" height="400"><img src="{{{{S5}}}}" alt="" width="600" height="400"></div></div>
+    <p class="sr" id="say" role="status" data-t="{t['sent']}"></p>
   </div>
-</header>
+</div>
 <main>
   <section class="wrap sec" id="anh">
     <div class="find">
@@ -138,10 +150,7 @@ def page(t):
     </div>
     <p class="none" id="none" role="status" hidden>{t['ev_none']}</p>
   </section>
-  <section class="wrap sec in" id="cach">
-    <img src="/home-assets/p-media.jpg" alt="{t['in_alt']}" width="800" height="600" loading="lazy" decoding="async">
-    <div><h2>{t['in_h']}</h2><ol>{steps}</ol></div>
-  </section>
+  <section class="wrap sec" id="cach"><h2>{t['in_h']}</h2>{steps}</section>
   <section class="after">
     <div class="wrap sec">
       <div class="af-t"><h2>{t['af_h']}</h2><p>{t['af_p']}</p></div>
@@ -151,9 +160,9 @@ def page(t):
       </div>
     </div>
   </section>
-  <section class="wrap sec org"><h2>{t['org_h']}</h2><dl>{org}</dl></section>
-  <section class="wrap sec org"><h2>{t['faq_h']}</h2><div class="faq">{faq}</div></section>
-  <section class="contact" id="lien-he"><div class="wrap sec"><h2>{t['ct_h']}</h2><p>{t['ct_p']}</p><div class="acts"><a class="b b-w" href="tel:+84986338656">{t['call']}</a><a class="b b-l" href="https://zalo.me/0986338656" target="_blank" rel="noopener">{t['zalo']}</a></div></div></section>
+  <section class="wrap sec"><h2>{t['org_h']}</h2><ul class="org">{org}</ul></section>
+  <section class="wrap sec two"><h2>{t['faq_h']}</h2><div class="faq">{faq}</div></section>
+  <section class="contact" id="lien-he"><div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="wrap sec"><h2>{t['ct_h']}</h2><p>{t['ct_p']}</p><div class="acts"><a class="b b-g" href="tel:+84986338656">{t['call']}</a><a class="b b-l" href="https://zalo.me/0986338656" target="_blank" rel="noopener">{t['zalo']}</a></div></div></section>
 </main>
 <footer class="wrap foot"><p>{t['foot']}</p><p>{t['foot2']} <a href="privacy.html">{t['privacy']}</a></p></footer>
 <script type="application/json" id="shots">{{{{SHOTS}}}}</script>

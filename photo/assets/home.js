@@ -27,12 +27,13 @@
   // bấm máy
   const shots = JSON.parse($('#shots').textContent), vf = $('#vf'), roll = $('#roll');
   let i = 0, n = 2, busy = false;
+  addEventListener('load', () => shots.forEach((u) => { new Image().src = u; }));
   const shoot = async (byUser) => {
     if (busy) return;
     busy = true;
-    const src = shots[i], a = vf.getBoundingClientRect(), next = new Image();
     i = (i + 1) % shots.length;
-    next.src = shots[i];
+    const src = shots[i], a = vf.getBoundingClientRect();
+    vf.src = src;
     const pic = new Image(600, 400);
     pic.src = src; pic.alt = '';
     roll.prepend(pic);
@@ -44,11 +45,10 @@
       document.body.append(f);
       pic.style.opacity = 0;
       $('#flash').animate([{ opacity: 0.95 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
-      vf.src = shots[i];
-      await f.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width}, ${b.height / a.height})` }], { duration: 720, delay: 160, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).finished.catch(() => {});
+      await f.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width}, ${b.height / a.height})` }], { duration: 820, delay: 420, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'both' }).finished.catch(() => {});
       pic.style.opacity = '';
       f.remove();
-    } else vf.src = shots[i];
+    }
     $('#n').textContent = ++n;
     if (byUser) $('#say').textContent = `${$('#say').dataset.t} (${n})`;
     busy = false;
@@ -56,6 +56,10 @@
   $('#shot').addEventListener('click', () => shoot(true));
   // tự bấm một lần để người xem hiểu nút này làm gì
   if (!calm) addEventListener('load', () => setTimeout(() => { if (n === 2 && scrollY < 200) shoot(false); }, 1400));
+
+  // so sánh trước và sau khi chỉnh
+  const ba = $('.ba'), rg = ba.querySelector('input');
+  rg.addEventListener('input', () => ba.style.setProperty('--x', `${rg.value}%`));
 
   // thả tim
   const files = $('#files'), fn = $('#fn');
